@@ -18,7 +18,7 @@ export interface LiveData { db: Db; loading: boolean; error: string | null }
 const EMPTY_DB: Db = {
   ready: false, sessionUserId: null, users: [], services: [], projects: [], proposals: [], orders: [], payments: [],
   convs: [], notifs: [], reviews: [], favs: [], resets: [], payouts: [], disputes: [], reports: [], audit: [], contacts: [],
-  settings: { clientFeeBps: 500, freelancerFeeBps: 500, requireModeration: false },
+  settings: { clientFeeBps: 500, freelancerFeeBps: 500, requireModeration: false, autoCompleteDays: 3 },
 };
 const SERVER: LiveData = { db: EMPTY_DB, loading: true, error: null };
 
@@ -85,7 +85,7 @@ async function fetchAll(): Promise<Db> {
     name: p.display_name, username: p.username, isClient: p.is_client, isFreelancer: p.is_freelancer,
     isAdmin: emails.get(p.id)?.is_admin ?? (p.id === me ? admin : false), suspended: p.suspended,
     country: p.country, headline: p.headline, bio: p.bio, skills: p.skills ?? [], languages: p.languages ?? [],
-    level: p.level, timezone: p.timezone, available: p.available, createdAt: p.created_at, portfolio: portfolioBy.get(p.id) ?? [], avatarUrl: p.avatar_url ?? "",
+    level: p.level, timezone: p.timezone, available: p.available, createdAt: p.created_at, portfolio: portfolioBy.get(p.id) ?? [], avatarUrl: p.avatar_url ?? "", emailNotifications: p.email_notifications ?? true,
   }));
 
   const proposalProject = new Map(proposals.map((p) => [p.id as string, p.project_id as string]));
@@ -150,6 +150,7 @@ async function fetchAll(): Promise<Db> {
       clientFeeBps: Number(fees.client_fee_bps ?? 500),
       freelancerFeeBps: Number(fees.freelancer_fee_bps ?? 500),
       requireModeration: Boolean(moderation.require ?? false),
+      autoCompleteDays: Number(settings.find((s) => s.key === "auto_complete")?.value?.days ?? 3),
     },
   };
 }
@@ -178,6 +179,14 @@ function start() {
     if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED") setTimeout(() => void reloadLive(), 0);
   });
   window.addEventListener("focus", () => void reloadLive());
+  // New messages and notifications arrive at once (row level security decides what each person receives).
+  let soon: ReturnType<typeof setTimeout> | null = null;
+  const nudge = () => { if (soon) clearTimeout(soon); soon = setTimeout(() => void reloadLive(), 250); };
+  supabase()
+    .channel("mylance-live")
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, nudge)
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications" }, nudge)
+    .subscribe();
   setInterval(() => { if (document.visibilityState === "visible") void reloadLive(); }, 30_000);
 }
 

@@ -22,6 +22,7 @@ export interface User {
   level: string; timezone: string; available: boolean; createdAt: string;
   portfolio?: PortfolioItem[];
   avatarUrl?: string;
+  emailNotifications?: boolean;
 }
 export interface PortfolioItem { id: string; title: string; url: string; description: string; imageUrl?: string }
 export interface FavRec { userId: string; serviceId: string }
@@ -74,7 +75,7 @@ export interface Db {
   orders: OrderRec[]; payments: PaymentRec[]; convs: ConvRec[]; notifs: NotifRec[]; reviews: ReviewRec[];
   favs: FavRec[]; resets: ResetRec[];
   payouts: PayoutRec[]; disputes: DisputeRec[]; reports: ReportRec[]; audit: AuditRec[]; contacts: ContactRec[];
-  settings: { clientFeeBps: number; freelancerFeeBps: number; requireModeration: boolean };
+  settings: { clientFeeBps: number; freelancerFeeBps: number; requireModeration: boolean; autoCompleteDays?: number };
 }
 
 const blank = (ready: boolean): Db => ({

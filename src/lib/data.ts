@@ -194,9 +194,13 @@ export async function openDispute(id: string, reason: string) {
   if (!LIVE) return local(demo.openDispute(id, reason));
   return rpc("open_dispute", { p_order: id, p_reason: reason });
 }
-export async function resolveDispute(id: string, outcome: "completed" | "refunded" | "cancelled") {
-  if (!LIVE) return local(demo.resolveDispute(id, outcome));
-  return rpc("resolve_dispute", { p_dispute: id, p_outcome: outcome });
+/** Live: goes through the server, which refunds the card payment on Stripe when the outcome is "refunded". */
+export async function resolveDispute(id: string, outcome: "completed" | "refunded" | "cancelled"): Promise<Res<undefined>> {
+  if (!LIVE) { const r = demo.resolveDispute(id, outcome); return r.ok ? ok(undefined) : r; }
+  const res = await fetch("/api/admin/resolve-dispute", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ disputeId: id, outcome }) });
+  const body = (await res.json().catch(() => ({}))) as { error?: string };
+  await reloadLive();
+  return res.ok ? ok(undefined) : fail(body.error ?? "Could not settle the dispute.");
 }
 
 // ---------- projects & proposals ----------
@@ -332,6 +336,11 @@ export async function updateSettings(clientFeeBps: number, freelancerFeeBps: num
   if (!LIVE) return local(demo.updateSettings(clientFeeBps, freelancerFeeBps, requireModeration));
   for (const v of [clientFeeBps, freelancerFeeBps]) if (!Number.isInteger(v) || v < 0 || v > 10000) return fail("Fee must be between 0% and 100%.");
   return rpc("admin_update_settings", { p_client_bps: clientFeeBps, p_freelancer_bps: freelancerFeeBps, p_require_moderation: requireModeration });
+}
+export async function setAutoCompleteDays(days: number) {
+  if (!LIVE) return ok(undefined);
+  if (!Number.isInteger(days) || days < 1 || days > 30) return fail("Choose between 1 and 30 days.");
+  return rpc("admin_set_auto_complete_days", { p_days: days });
 }
 export async function claimAdminLocal() {
   if (!LIVE) return local(demo.claimAdminLocal());

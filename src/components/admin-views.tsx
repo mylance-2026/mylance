@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
-import { moderateService, resolveDispute, resolveReport, reviewPayout, setSuspended, updateSettings } from "@/lib/data";
+import { moderateService, resolveDispute, resolveReport, reviewPayout, setAutoCompleteDays, setSuspended, updateSettings } from "@/lib/data";
 import { useSession, type Db } from "@/lib/demo/store";
 import { label, money } from "@/lib/format";
 import { BASE_CURRENCY, toMinorUnits } from "@/lib/domain/money";
@@ -45,6 +45,7 @@ export function AdminView({ slug }: { slug: string }) {
   const [cf, setCf] = useState<string | null>(null);
   const [ff, setFf] = useState<string | null>(null);
   const [mod, setMod] = useState<boolean | null>(null);
+  const [days, setDays] = useState<string | null>(null);
   if (!db.ready) return null;
   const btn = (text: string, fn: () => void, danger?: boolean) => <button className={`btn-secondary px-3 py-1.5 ${danger ? "text-danger" : ""}`} onClick={fn}>{text}</button>;
 
@@ -115,7 +116,12 @@ export function AdminView({ slug }: { slug: string }) {
         <form className="space-y-6" onSubmit={(e) => {
           e.preventDefault();
           const c = Math.round(Number(cf ?? db.settings.clientFeeBps / 100) * 100), f = Math.round(Number(ff ?? db.settings.freelancerFeeBps / 100) * 100);
-          toast(updateSettings(c, f, mod ?? db.settings.requireModeration), "Settings saved and logged.");
+          const dd = Number(days ?? db.settings.autoCompleteDays ?? 3);
+          void (async () => {
+            if (!(await toast(updateSettings(c, f, mod ?? db.settings.requireModeration)))) return;
+            if (dd !== (db.settings.autoCompleteDays ?? 3)) { if (!(await toast(setAutoCompleteDays(dd)))) return; }
+            toast({ ok: true, data: undefined }, "Settings saved and logged.");
+          })();
         }}>
           <h1 className="text-2xl font-bold">Settings</h1>
           <section className="card space-y-4 p-6">
@@ -126,6 +132,11 @@ export function AdminView({ slug }: { slug: string }) {
               <Field id="ff" label="Freelancer fee (%)"><input id="ff" type="number" step="0.01" min={0} max={100} value={ff ?? db.settings.freelancerFeeBps / 100} onChange={(e) => setFf(e.target.value)} className="input" /></Field>
             </div>
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={mod ?? db.settings.requireModeration} onChange={(e) => setMod(e.target.checked)} /> Require admin approval before services go public</label>
+          </section>
+          <section className="card space-y-4 p-6">
+            <h2 className="font-semibold">Automatic approval</h2>
+            <p className="text-sm text-muted">A delivered order is approved automatically when the client neither approves it nor asks for a revision within this many days.</p>
+            <Field id="acd" label="Days after delivery"><input id="acd" type="number" min={1} max={30} step={1} value={days ?? db.settings.autoCompleteDays ?? 3} onChange={(e) => setDays(e.target.value)} className="input max-w-32" /></Field>
           </section>
           <button type="submit" className="btn-primary">Save settings</button>
           {db.contacts.length > 0 && (

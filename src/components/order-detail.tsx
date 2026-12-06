@@ -37,6 +37,9 @@ export function OrderDetail({ id }: { id: string }) {
   const myReview = db.reviews.find((r) => r.orderId === o.id && r.fromId === user.id);
   const reviews = db.reviews.filter((r) => r.orderId === o.id);
   const total = o.baseMinor + o.clientFeeMinor;
+  const lastDelivery = o.deliveries[o.deliveries.length - 1];
+  const autoDays = db.settings.autoCompleteDays ?? 3;
+  const autoOn = lastDelivery && LIVE ? new Date(new Date(lastDelivery.at).getTime() + autoDays * 86_400_000) : null;
   const s = o.status;
   const act = (r: ReturnType<typeof approveOrder>, ok: string) => toast(r, ok);
   const pay = () => act(payOrderLocal(o.id), LIVE ? "" : "Test payment confirmed.");
@@ -100,7 +103,8 @@ export function OrderDetail({ id }: { id: string }) {
                 <button className="btn-secondary" onClick={() => { const n = prompt(`Revision notes (${o.revisionsAllowed - o.revisionsUsed} left)`); if (n !== null) act(requestRevision(o.id, n), "Revision requested."); }}>Request revision</button>
               </div>
             )}
-            {s === "delivered" && !isClient && <p className="text-sm text-muted">Waiting for the client to review the delivery.</p>}
+            {s === "delivered" && !isClient && <p className="text-sm text-muted">Waiting for the client to review the delivery.{autoOn && ` If they do not reply, it is approved automatically on ${autoOn.toLocaleDateString()}.`}</p>}
+            {s === "delivered" && isClient && autoOn && <p className="text-sm text-muted">Please review it: without a reply, the delivery is approved automatically on <strong className="text-fg">{autoOn.toLocaleDateString()}</strong>.</p>}
             <div className="flex flex-wrap gap-3">
               {s === "pending_payment" && (isClient || user.isAdmin) && <button className="btn-secondary" onClick={() => confirm("Cancel this order?") && act(cancelOrder(o.id), "Order cancelled.")}>Cancel order</button>}
               {["in_progress", "delivered", "revision_requested"].includes(s) && (isClient || isFreelancer) && (

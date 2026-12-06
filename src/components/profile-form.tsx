@@ -1,5 +1,7 @@
 "use client";
 
+import { LIVE } from "@/lib/backend";
+
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { deleteAccount, updateProfile } from "@/lib/auth";
@@ -30,6 +32,7 @@ export function ProfileForm({ onboarding }: { onboarding?: boolean }) {
       headline: String(f.get("headline")), bio: String(f.get("bio") ?? ""), timezone: String(f.get("timezone") ?? ""),
       level: String(f.get("level")), skills: list(f.get("skills")), languages: list(f.get("languages")),
       available: f.get("available") === "on" || onboarding === true,
+      ...(LIVE && !onboarding ? { emailNotifications: f.get("emails") === "on" } : {}),
       ...(onboarding ? { isClient: type !== "freelancer", isFreelancer: type !== "client" } : {}),
     });
     setBusy(false);
@@ -67,6 +70,7 @@ export function ProfileForm({ onboarding }: { onboarding?: boolean }) {
               <Field id="timezone" label="Time zone"><input id="timezone" name="timezone" defaultValue={user.timezone} placeholder="e.g. Asia/Kolkata" className="input" /></Field>
             </div>
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="available" defaultChecked={user.available} /> Available for work</label>
+            {LIVE && <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="emails" defaultChecked={user.emailNotifications !== false} /> Email me about orders, messages, proposals and payouts</label>}
           </>
         )}
       </section>
