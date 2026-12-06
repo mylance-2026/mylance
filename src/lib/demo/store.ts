@@ -1,7 +1,9 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import type { OrderStatus, Package } from "../types";
+import { LIVE } from "../backend";
+import { useLiveSession } from "../live/session";
 
 /**
  * Local preview data layer. Everything lives in this browser's localStorage so the whole
@@ -9,7 +11,7 @@ import type { OrderStatus, Package } from "../types";
  * with NEXT_PUBLIC_DEMO_MODE=1 and must be replaced by the server-backed adapter.
  * Nothing here moves real money.
  */
-export const DEMO = process.env.NEXT_PUBLIC_DEMO_MODE === "1";
+export const DEMO = !LIVE && process.env.NEXT_PUBLIC_DEMO_MODE === "1";
 const KEY = "mylance.local.v1";
 
 export interface User {
@@ -118,8 +120,22 @@ export function read(): Db { return snapshot(); }
 export function useDb(): Db {
   return useSyncExternalStore((cb) => { subs.add(cb); return () => subs.delete(cb); }, snapshot, () => EMPTY);
 }
+const LIVE_DB = blank(true);
+
+/**
+ * The signed-in person. With Supabase connected (LIVE) it comes from Supabase Auth; the other
+ * collections stay empty until each feature is moved over. LIVE is fixed at build time, so the
+ * same hooks run on every render.
+ */
 export function useSession() {
+  /* eslint-disable react-hooks/rules-of-hooks */
+  if (LIVE) {
+    const s = useLiveSession();
+    const db = useMemo<Db>(() => (s.user ? { ...LIVE_DB, ready: s.ready, sessionUserId: s.user.id, users: [s.user] } : { ...LIVE_DB, ready: s.ready }), [s]);
+    return { db, user: s.user, ready: s.ready };
+  }
   const db = useDb();
+  /* eslint-enable react-hooks/rules-of-hooks */
   const user = db.users.find((u) => u.id === db.sessionUserId) ?? null;
   return { db, user, ready: db.ready };
 }

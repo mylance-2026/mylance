@@ -1,8 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import type { FormEvent } from "react";
-import { deleteAccount, updateProfile } from "@/lib/demo/actions";
+import { useState, type FormEvent } from "react";
+import { deleteAccount, updateProfile } from "@/lib/auth";
 import { useSession } from "@/lib/demo/store";
 import { Field } from "./ui";
 import { Loading } from "./guards";
@@ -17,19 +17,22 @@ export function ProfileForm({ onboarding }: { onboarding?: boolean }) {
   const { user, ready } = useSession();
   const router = useRouter();
   const toast = useResult();
+  const [busy, setBusy] = useState(false);
   if (!ready || !user) return <Loading />;
 
-  const save = (e: FormEvent<HTMLFormElement>) => {
+  const save = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     const type = String(f.get("type") ?? "");
-    const r = updateProfile({
+    setBusy(true);
+    const r = await updateProfile({
       name: String(f.get("name")), username: String(f.get("username")), country: String(f.get("country")).toUpperCase().slice(0, 2),
       headline: String(f.get("headline")), bio: String(f.get("bio") ?? ""), timezone: String(f.get("timezone") ?? ""),
       level: String(f.get("level")), skills: list(f.get("skills")), languages: list(f.get("languages")),
       available: f.get("available") === "on" || onboarding === true,
       ...(onboarding ? { isClient: type !== "freelancer", isFreelancer: type !== "client" } : {}),
     });
+    setBusy(false);
     if (toast(r, onboarding ? "Profile saved." : "Changes saved.") && onboarding) router.push("/dashboard");
   };
 
@@ -70,15 +73,15 @@ export function ProfileForm({ onboarding }: { onboarding?: boolean }) {
       {!onboarding && <section className="card p-6"><UploadPicker id="avatar" label="Profile photo" accept="image/png,image/jpeg,image/webp" hint="Square image, up to 2 MB." /></section>}
       {!onboarding && <PortfolioEditor />}
       <div className="flex flex-wrap gap-3">
-        <button type="submit" className="btn-primary">{onboarding ? "Finish" : "Save changes"}</button>
+        <button type="submit" disabled={busy} className="btn-primary">{busy ? "Saving…" : onboarding ? "Finish" : "Save changes"}</button>
         {onboarding && <button type="button" onClick={() => router.push("/dashboard")} className="btn-secondary">Do this later</button>}
       </div>
       {!onboarding && (
         <section className="card space-y-3 p-6">
           <h2 className="font-semibold">Account</h2>
           <p className="text-sm text-muted">Signed in as {user.email}</p>
-          <button type="button" className="btn-secondary text-danger" onClick={() => {
-            if (confirm("Delete your account? This cannot be undone.")) { if (toast(deleteAccount(), "Account deleted.")) router.push("/"); }
+          <button type="button" className="btn-secondary text-danger" onClick={async () => {
+            if (confirm("Delete your account? This cannot be undone.")) { if (toast(await deleteAccount(), "Account deleted.")) router.push("/"); }
           }}>Delete account</button>
         </section>
       )}

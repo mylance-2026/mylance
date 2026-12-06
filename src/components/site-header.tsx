@@ -7,7 +7,7 @@ import { Bell, Menu, X } from "lucide-react";
 import { Logo } from "./logo";
 import { NAV } from "@/lib/site";
 import { useSession } from "@/lib/demo/store";
-import { logOut } from "@/lib/demo/actions";
+import { logOut } from "@/lib/auth";
 import { useResult } from "./toast";
 
 /**
@@ -21,7 +21,7 @@ export function SiteHeader() {
   const router = useRouter();
   const toast = useResult();
   const unread = user ? db.notifs.filter((n) => n.userId === user.id && !n.read).length : 0;
-  const out = () => { toast(logOut(), "Logged out."); setOpen(false); router.push("/"); };
+  const out = async () => { toast(await logOut(), "Logged out."); setOpen(false); router.push("/"); };
 
   const account = !ready ? <span className="h-10 w-44" aria-hidden /> : user ? (
     <>

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { claimAdminLocal } from "@/lib/demo/actions";
 import { DEMO, useSession } from "@/lib/demo/store";
+import { LIVE } from "@/lib/backend";
 import { useResult } from "./toast";
 
 export function Loading() {
@@ -42,7 +43,7 @@ export function RequireAuth({ admin, children }: { admin?: boolean; children: Re
 export function PreviewBanner() {
   return (
     <p className="mx-3 mt-3 rounded-full border border-line bg-elevated px-4 py-1.5 text-center text-xs text-muted md:mx-auto md:w-[calc(100%-3rem)] md:max-w-[1344px] lg:w-[calc(100%-6rem)]">
-      {DEMO ? "Local preview mode: your data stays in this browser. Payments and emails are not real." : "Backend not connected yet: accounts, orders and payments are disabled."}
+      {LIVE ? "Accounts are live. Services, orders, messages and payments are being connected step by step." : DEMO ? "Local preview mode: your data stays in this browser. Payments and emails are not real." : "Backend not connected yet: accounts, orders and payments are disabled."}
     </p>
   );
 }
