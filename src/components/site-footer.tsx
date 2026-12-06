@@ -4,7 +4,7 @@ import { FOOTER } from "@/lib/site";
 
 export function SiteFooter() {
   return (
-    <footer className="card mx-3 mb-3 mt-24 rounded-[2.5rem] md:mx-auto md:max-w-6xl">
+    <footer className="card mx-3 mb-3 mt-24 rounded-[2.5rem] md:mx-auto md:w-full md:max-w-6xl">
       <div className="mx-auto grid max-w-6xl gap-10 px-6 py-12 sm:grid-cols-2 md:grid-cols-4 md:px-10">
         <div className="md:col-span-1">
           <Logo />

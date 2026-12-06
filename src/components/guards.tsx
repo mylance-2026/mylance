@@ -41,7 +41,7 @@ export function RequireAuth({ admin, children }: { admin?: boolean; children: Re
 
 export function PreviewBanner() {
   return (
-    <p className="mx-3 mt-3 rounded-full border border-line bg-elevated px-4 py-1.5 text-center text-xs text-muted md:mx-auto md:max-w-6xl">
+    <p className="mx-3 mt-3 rounded-full border border-line bg-elevated px-4 py-1.5 text-center text-xs text-muted md:mx-auto md:w-full md:max-w-6xl">
       {DEMO ? "Local preview mode: your data stays in this browser. Payments and emails are not real." : "Backend not connected yet: accounts, orders and payments are disabled."}
     </p>
   );
