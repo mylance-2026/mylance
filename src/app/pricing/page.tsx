@@ -20,7 +20,7 @@ export default function PricingPage() {
         </section>
       </div>
       <p className="mx-auto max-w-6xl px-4 text-sm text-muted">
-        Example: on a 1,000 order, the client pays 1,040 and the freelancer receives 960. Rates are configurable and may change; the rate in force when an order is created is the one that applies to it.
+        Example: on a €1,000 order, the client pays €1,050 and the freelancer receives €950. Rates are configurable and may change; the rate in force when an order is created is the one that applies to it.
       </p>
     </>
   );
