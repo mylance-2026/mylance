@@ -165,7 +165,7 @@ export async function placeServiceOrder(serviceId: string, tier: string, require
 }
 /** Preview: a local test payment. Live: opens Stripe's secure payment page for the order's total. */
 export async function payOrderLocal(id: string): Promise<Res<undefined>> {
-  if (!LIVE) return local(demo.payOrderLocal(id));
+  if (!LIVE) { const r = demo.payOrderLocal(id); return r.ok ? ok(undefined) : r; }
   const res = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ orderId: id }) });
   const body = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
   if (!res.ok || !body.url) return fail(body.error ?? "Could not start the payment. Please try again.");
