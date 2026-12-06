@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { Suspense, useState, type ReactNode } from "react";
 import { Bell, Menu, X } from "lucide-react";
 import { Logo } from "./logo";
 import { NAV } from "@/lib/site";
@@ -19,11 +19,9 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const { db, user, ready } = useSession();
   const router = useRouter();
-  const path = usePathname();
   const toast = useResult();
   const unread = user ? db.notifs.filter((n) => n.userId === user.id && !n.read).length : 0;
   const out = () => { toast(logOut(), "Logged out."); setOpen(false); router.push("/"); };
-  const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
 
   const account = !ready ? <span className="h-10 w-44" aria-hidden /> : user ? (
     <>
@@ -46,19 +44,7 @@ export function SiteHeader() {
       <div className="grid h-16 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 px-4 md:px-5">
         <Logo />
         <nav aria-label="Primary" className="hidden min-w-0 justify-center overflow-hidden xl:flex">
-          <ul className="flex min-w-0 items-center gap-1 rounded-full bg-white/[0.04] p-1 ring-1 ring-white/5">
-            {NAV.map((n) => (
-              <li key={n.href} className="min-w-0">
-                <Link
-                  href={n.href}
-                  aria-current={isActive(n.href) ? "page" : undefined}
-                  className={`block truncate rounded-full px-3.5 py-1.5 text-sm transition-colors ${isActive(n.href) ? "bg-primary/20 text-fg ring-1 ring-accent/40" : "text-muted hover:bg-white/5 hover:text-fg"}`}
-                >
-                  {n.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <Suspense fallback={<DesktopLinks path="" />}><WithPath>{(p) => <DesktopLinks path={p} />}</WithPath></Suspense>
         </nav>
         <div className="col-start-3 hidden items-center justify-end gap-2.5 xl:flex">{account}</div>
         <button
@@ -74,23 +60,56 @@ export function SiteHeader() {
       </div>
       {open && (
         <nav id="mobile-nav" aria-label="Mobile" className="border-t border-white/10 px-4 pb-4 xl:hidden">
-          <ul className="grid gap-1 py-3 sm:grid-cols-2">
-            {NAV.map((n) => (
-              <li key={n.href}>
-                <Link
-                  href={n.href}
-                  onClick={() => setOpen(false)}
-                  aria-current={isActive(n.href) ? "page" : undefined}
-                  className={`block rounded-2xl px-4 py-3 ${isActive(n.href) ? "bg-primary/20 text-fg" : "text-fg hover:bg-white/5"}`}
-                >
-                  {n.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <Suspense fallback={<MobileLinks path="" close={() => setOpen(false)} />}><WithPath>{(p) => <MobileLinks path={p} close={() => setOpen(false)} />}</WithPath></Suspense>
           <div className="flex flex-wrap items-center gap-3" onClick={(e) => { if ((e.target as HTMLElement).closest("a")) setOpen(false); }}>{account}</div>
         </nav>
       )}
     </header>
+  );
+}
+
+const isActive = (path: string, href: string) => path === href || path.startsWith(`${href}/`);
+
+/** Reads the current path; kept inside <Suspense> so pages can still be prerendered. */
+function WithPath({ children }: { children: (path: string) => ReactNode }) {
+  return <>{children(usePathname() ?? "")}</>;
+}
+
+function DesktopLinks({ path }: { path: string }) {
+  return (
+    <ul className="flex min-w-0 items-center gap-1 rounded-full bg-white/[0.04] p-1 ring-1 ring-white/5">
+      {NAV.map((n) => {
+        const on = isActive(path, n.href);
+        return (
+          <li key={n.href} className="min-w-0">
+            <Link
+              href={n.href}
+              aria-current={on ? "page" : undefined}
+              className={`block truncate rounded-full px-3.5 py-1.5 text-sm transition-colors ${on ? "bg-primary/20 text-fg ring-1 ring-accent/40" : "text-muted hover:bg-white/5 hover:text-fg"}`}
+            >
+              {n.label}
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function MobileLinks({ path, close }: { path: string; close: () => void }) {
+  return (
+    <ul className="grid gap-1 py-3 sm:grid-cols-2">
+      {NAV.map((n) => {
+        const on = isActive(path, n.href);
+        return (
+          <li key={n.href}>
+            <Link href={n.href} onClick={close} aria-current={on ? "page" : undefined}
+              className={`block rounded-2xl px-4 py-3 ${on ? "bg-primary/20 text-fg" : "text-fg hover:bg-white/5"}`}>
+              {n.label}
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
