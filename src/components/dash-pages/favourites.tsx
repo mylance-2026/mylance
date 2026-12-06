@@ -1,7 +1,7 @@
 "use client";
 
 import { Heart } from "lucide-react";
-import { isPublic } from "@/lib/demo/actions";
+import { isPublic } from "@/lib/data";
 import { useSession } from "@/lib/demo/store";
 import { EmptyState } from "@/components/ui";
 import { Loading } from "@/components/guards";

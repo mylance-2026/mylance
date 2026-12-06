@@ -22,6 +22,8 @@ export default function Terms() {
           <li>The price, any client fee and the total are shown before you pay. Fees are recorded with each order and do not change after the order is placed.</li>
           <li>Freelancers see the platform fee deducted from their earnings before they accept work.</li>
           <li>Payments are processed by a third-party payment provider. Mylance does not store card details.</li>
+          <li>Prices are set in euros (EUR). Prices shown in your local currency are converted by our payment provider and may include a conversion margin.</li>
+          <li>Freelancer balances are kept in euros. Payouts are sent in the freelancer&apos;s currency; transfer and currency conversion fees are deducted from the amount paid out.</li>
         </ul>
         <h2>4. Delivery, revisions and completion</h2>
         <p>Freelancers deliver work through the order page. Clients may approve the delivery or request revisions up to the number included in the package. Approval completes the order and releases earnings to the freelancer&apos;s balance.</p>

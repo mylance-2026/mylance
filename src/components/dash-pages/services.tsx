@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Package } from "lucide-react";
-import { setServiceStatus } from "@/lib/demo/actions";
+import { setServiceStatus } from "@/lib/data";
 import { useSession } from "@/lib/demo/store";
 import { EmptyState } from "@/components/ui";
 import { Loading } from "@/components/guards";

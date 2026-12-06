@@ -3,7 +3,7 @@
 import { useEffect, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { claimAdminLocal } from "@/lib/demo/actions";
+import { claimAdminLocal } from "@/lib/data";
 import { DEMO, useSession } from "@/lib/demo/store";
 import { LIVE } from "@/lib/backend";
 import { useResult } from "./toast";

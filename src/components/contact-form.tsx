@@ -1,17 +1,17 @@
 "use client";
 
 import type { FormEvent } from "react";
-import { sendContact } from "@/lib/demo/actions";
+import { sendContact } from "@/lib/data";
 import { Field } from "./ui";
 import { useResult } from "./toast";
 
 export function ContactForm() {
   const toast = useResult();
-  const submit = (e: FormEvent<HTMLFormElement>) => {
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
     const f = new FormData(form);
-    if (toast(sendContact(String(f.get("name")), String(f.get("email")), String(f.get("message"))), "Message received. We will reply by email.")) form.reset();
+    if (await toast(sendContact(String(f.get("name")), String(f.get("email")), String(f.get("message"))), "Message received. We will reply by email.")) form.reset();
   };
   return (
     <form onSubmit={submit} className="card space-y-4 p-6">

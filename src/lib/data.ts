@@ -1,0 +1,327 @@
+"use client";
+
+import { LIVE } from "./backend";
+import * as demo from "./demo/actions";
+import type { Res } from "./demo/actions";
+import type { ServiceRec } from "./demo/store";
+import { BASE_CURRENCY } from "./domain/money";
+import { reloadLive } from "./live/data";
+import { refreshLiveUser } from "./live/session";
+import { supabase } from "./supabase/browser";
+
+/**
+ * Every data action the pages use. With Supabase connected they write to the database (its
+ * row level security and functions enforce the rules again on the server); otherwise they run
+ * in the browser-only preview layer. All return a promise of the same result shape.
+ */
+export { isPublic, balanceOf } from "./demo/actions";
+export type { Res } from "./demo/actions";
+
+const ok = <T,>(data: T): Res<T> => ({ ok: true, data });
+const fail = (error: string): Res<never> => ({ ok: false, error });
+const local = async <T,>(r: Res<T>): Promise<Res<T>> => r;
+
+/** Database error codes and function exceptions, in plain words. */
+const MESSAGES: Record<string, string> = {
+  not_allowed: "Please log in with an active account.",
+  suspended: "This account is suspended.",
+  forbidden: "You are not allowed to do this.",
+  not_found: "Not found, or you no longer have access to it.",
+  service_unavailable: "This service is not available.",
+  own_service: "You cannot buy your own service.",
+  package_not_found: "That package no longer exists.",
+  requirements_too_short: "Describe what you need (at least 10 characters).",
+  not_acceptable: "This proposal can no longer be accepted.",
+  reason_too_short: "Explain why (at least 10 characters).",
+  use_open_dispute: "Open a dispute instead.",
+  system_only: "Only a confirmed payment can do this.",
+  no_revisions_left: "No revisions left on this order.",
+  delivery_notes_required: "Add delivery notes.",
+  not_cancellable: "Cancellation can only be requested on active paid orders.",
+  bad_amount: "Enter an amount.",
+  insufficient_balance: "That is more than your available balance.",
+  self_conversation: "You cannot message yourself.",
+  cannot_suspend_self: "You cannot suspend yourself.",
+  bad_fee: "Check the fee amounts.",
+  payout_currency_required: "Enter the currency the freelancer received (3 letters, e.g. INR).",
+  payout_amount_required: "Enter the amount the freelancer received.",
+  not_pending: "This payout was already handled.",
+  portfolio_limit: "You can list up to 12 portfolio items.",
+  illegal_transition: "This step is not possible in the order's current state.",
+};
+function explain(e: { message?: string; code?: string } | null): string {
+  if (!e) return "Something went wrong. Please try again.";
+  if (e.code === "23505") return "That already exists.";
+  if (e.code === "42501" || /row-level security/i.test(e.message ?? "")) return "You are not allowed to do this.";
+  if (e.code === "23514") return "Some values are not accepted. Check the lengths and amounts.";
+  const key = Object.keys(MESSAGES).find((k) => e.message?.startsWith(k));
+  return key ? MESSAGES[key] : e.message || "Something went wrong. Please try again.";
+}
+
+async function me(): Promise<string | null> {
+  const { data } = await supabase().auth.getUser();
+  return data.user?.id ?? null;
+}
+/** Runs a Supabase write, then reloads the page data. */
+async function write<T>(fn: (uid: string) => Promise<{ data?: T; error: { message?: string; code?: string } | null }>, opts: { auth?: boolean } = {}): Promise<Res<T>> {
+  const uid = await me();
+  if (opts.auth !== false && !uid) return fail("Please log in first.");
+  const { data, error } = await fn(uid ?? "");
+  if (error) return fail(explain(error));
+  await reloadLive();
+  return ok(data as T);
+}
+const rpc = <T = unknown,>(name: string, args: Record<string, unknown>) =>
+  write<T>(async () => { const r = await supabase().rpc(name, args); return { data: r.data as T, error: r.error }; });
+
+const slugify = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "service";
+
+// ---------- portfolio & favourites ----------
+export async function addPortfolioItem(i: { title: string; url: string; description: string }) {
+  if (!LIVE) return local(demo.addPortfolioItem(i));
+  if (i.title.trim().length < 2) return fail("Give the item a title.");
+  let url = i.url.trim();
+  if (url && !/^https?:\/\//i.test(url)) url = "https://" + url;
+  try { if (url) new URL(url); } catch { return fail("Enter a valid link."); }
+  const r = await write((uid) => supabase().from("portfolio_items").insert({ profile_id: uid, title: i.title.trim().slice(0, 80), url, description: i.description.trim().slice(0, 500) }));
+  if (r.ok) await refreshLiveUser();
+  return r;
+}
+export async function removePortfolioItem(id: string) {
+  if (!LIVE) return local(demo.removePortfolioItem(id));
+  return write(() => supabase().from("portfolio_items").delete().eq("id", id));
+}
+export async function toggleFavourite(serviceId: string): Promise<Res<boolean>> {
+  if (!LIVE) return demo.toggleFavourite(serviceId);
+  const uid = await me();
+  if (!uid) return fail("Log in to save favourites.");
+  const sb = supabase();
+  const { data: existing } = await sb.from("favourites").select("service_id").eq("user_id", uid).eq("service_id", serviceId).maybeSingle();
+  const { error } = existing
+    ? await sb.from("favourites").delete().eq("user_id", uid).eq("service_id", serviceId)
+    : await sb.from("favourites").insert({ user_id: uid, service_id: serviceId });
+  if (error) return fail(explain(error));
+  await reloadLive();
+  return ok(!existing);
+}
+
+// ---------- services ----------
+type ServiceInput = Omit<ServiceRec, "id" | "slug" | "sellerId" | "status" | "moderation" | "createdAt"> & { id?: string };
+export async function saveService(i: ServiceInput, publish: boolean): Promise<Res<string>> {
+  if (!LIVE) return demo.saveService(i, publish);
+  if (i.title.trim().length < 5) return fail("Title must be at least 5 characters.");
+  if (!i.categorySlug) return fail("Choose a category.");
+  if (i.description.trim().length < 20) return fail("Describe the service in at least 20 characters.");
+  if (!i.packages.length) return fail("Add at least one package with a price.");
+  for (const p of i.packages) if (p.priceMinor <= 0 || p.deliveryDays < 1) return fail("Each package needs a price and delivery time.");
+  const uid = await me();
+  if (!uid) return fail("Please log in first.");
+  const sb = supabase();
+  const fields = {
+    category_slug: i.categorySlug, title: i.title.trim().slice(0, 120), description: i.description.trim().slice(0, 8000),
+    tags: i.tags.slice(0, 10), requirements: i.requirements.trim(), status: publish ? "published" : "draft",
+  };
+  let id = i.id;
+  let slug = "";
+  if (id) {
+    const { data, error } = await sb.from("services").update(fields).eq("id", id).eq("seller_id", uid).select("slug").single();
+    if (error) return fail(explain(error));
+    slug = data.slug;
+  } else {
+    for (let attempt = 0; attempt < 4 && !id; attempt++) {
+      slug = slugify(i.title) + (attempt ? `-${Math.random().toString(36).slice(2, 6)}` : "");
+      const { data, error } = await sb.from("services").insert({ ...fields, seller_id: uid, slug }).select("id").single();
+      if (error && error.code !== "23505") return fail(explain(error));
+      id = data?.id;
+    }
+    if (!id) return fail("Could not create the service. Try a different title.");
+  }
+  const { error: delErr } = await sb.from("service_packages").delete().eq("service_id", id);
+  if (delErr) return fail(explain(delErr));
+  const { error: pkgErr } = await sb.from("service_packages").insert(i.packages.map((p) => ({
+    service_id: id, tier: p.tier, price_minor: p.priceMinor, currency: BASE_CURRENCY, delivery_days: p.deliveryDays,
+    revisions: p.revisions, description: p.description, features: p.features,
+  })));
+  if (pkgErr) return fail(explain(pkgErr));
+  await Promise.all([reloadLive(), refreshLiveUser()]);
+  return ok(slug);
+}
+export async function setServiceStatus(id: string, status: ServiceRec["status"]) {
+  if (!LIVE) return local(demo.setServiceStatus(id, status));
+  return write((uid) => supabase().from("services").update({ status }).eq("id", id).eq("seller_id", uid));
+}
+export async function moderateService(id: string, approve: boolean) {
+  if (!LIVE) return local(demo.moderateService(id, approve));
+  return rpc("admin_moderate_service", { p_service: id, p_decision: approve ? "approved" : "rejected" });
+}
+
+// ---------- orders ----------
+export async function placeServiceOrder(serviceId: string, tier: string, requirements: string): Promise<Res<string>> {
+  if (!LIVE) return demo.placeServiceOrder(serviceId, tier, requirements);
+  return rpc<string>("place_service_order", { p_service: serviceId, p_tier: tier, p_requirements: requirements });
+}
+export async function payOrderLocal(id: string) {
+  if (!LIVE) return local(demo.payOrderLocal(id));
+  return fail("Card payments are being connected. Your order is saved and will be payable soon.");
+}
+const move = (id: string, to: string, note = "") => rpc("order_transition", { p_order: id, p_to: to, p_note: note });
+export async function startOrder(id: string) { return LIVE ? move(id, "in_progress") : local(demo.startOrder(id)); }
+export async function deliverOrder(id: string, notes: string) {
+  if (!LIVE) return local(demo.deliverOrder(id, notes));
+  if (notes.trim().length < 3) return fail("Add delivery notes.");
+  return move(id, "delivered", notes.trim());
+}
+export async function approveOrder(id: string) { return LIVE ? move(id, "completed") : local(demo.approveOrder(id)); }
+export async function requestRevision(id: string, note: string) { return LIVE ? move(id, "revision_requested", note.trim()) : local(demo.requestRevision(id, note)); }
+export async function cancelOrder(id: string) { return LIVE ? move(id, "cancelled") : local(demo.cancelOrder(id)); }
+export async function requestCancellation(id: string, reason: string) {
+  if (!LIVE) return local(demo.requestCancellation(id, reason));
+  return rpc("request_cancellation", { p_order: id, p_reason: reason });
+}
+export async function openDispute(id: string, reason: string) {
+  if (!LIVE) return local(demo.openDispute(id, reason));
+  return rpc("open_dispute", { p_order: id, p_reason: reason });
+}
+export async function resolveDispute(id: string, outcome: "completed" | "refunded" | "cancelled") {
+  if (!LIVE) return local(demo.resolveDispute(id, outcome));
+  return rpc("resolve_dispute", { p_dispute: id, p_outcome: outcome });
+}
+
+// ---------- projects & proposals ----------
+type ProjectInput = { title: string; description: string; categorySlug: string; skills: string[]; budgetType: "fixed" | "hourly"; minMinor: number; maxMinor: number; currency: string; deadline: string };
+export async function saveProject(i: ProjectInput, publish: boolean): Promise<Res<string>> {
+  if (!LIVE) return demo.saveProject(i, publish);
+  if (i.title.trim().length < 5) return fail("Title must be at least 5 characters.");
+  if (i.description.trim().length < 20) return fail("Describe the project in at least 20 characters.");
+  if (!i.categorySlug) return fail("Choose a category.");
+  if (i.maxMinor < i.minMinor) return fail("Maximum budget must be at least the minimum.");
+  return write<string>(async (uid) => {
+    const r = await supabase().from("projects").insert({
+      owner_id: uid, category_slug: i.categorySlug, title: i.title.trim().slice(0, 150), description: i.description.trim().slice(0, 10000),
+      skills: i.skills.slice(0, 20), budget_type: i.budgetType, budget_min_minor: i.minMinor, budget_max_minor: i.maxMinor,
+      currency: BASE_CURRENCY, deadline: i.deadline || null, status: publish ? "published" : "draft",
+    }).select("id").single();
+    return { data: r.data?.id as string, error: r.error };
+  });
+}
+export async function publishProject(id: string) {
+  if (!LIVE) return local(demo.publishProject(id));
+  return write((uid) => supabase().from("projects").update({ status: "published" }).eq("id", id).eq("owner_id", uid));
+}
+export async function cancelProject(id: string) {
+  if (!LIVE) return local(demo.cancelProject(id));
+  return write((uid) => supabase().from("projects").update({ status: "cancelled" }).eq("id", id).eq("owner_id", uid));
+}
+export async function submitProposal(i: { projectId: string; cover: string; priceMinor: number; days: number }) {
+  if (!LIVE) return local(demo.submitProposal(i));
+  if (i.cover.trim().length < 20) return fail("Cover letter must be at least 20 characters.");
+  if (!(i.priceMinor > 0) || !(i.days >= 1)) return fail("Enter a price and delivery time.");
+  const r = await write((uid) => supabase().from("proposals").insert({
+    project_id: i.projectId, freelancer_id: uid, cover_letter: i.cover.trim().slice(0, 5000), price_minor: i.priceMinor,
+    currency: BASE_CURRENCY, delivery_days: i.days, status: "submitted",
+  }));
+  if (!r.ok && /already exists/.test(r.error)) return fail("You already have an active proposal on this project.");
+  if (!r.ok && /not allowed/.test(r.error)) return fail("This project is not open for proposals, or it is your own project.");
+  return r;
+}
+export async function setProposalStatus(id: string, status: "viewed" | "shortlisted" | "rejected" | "withdrawn") {
+  if (!LIVE) return local(demo.setProposalStatus(id, status));
+  return write(() => supabase().from("proposals").update({ status }).eq("id", id));
+}
+export async function acceptProposal(id: string): Promise<Res<string>> {
+  if (!LIVE) return demo.acceptProposal(id);
+  return rpc<string>("accept_proposal", { p_proposal: id });
+}
+
+// ---------- messaging ----------
+export async function startConversation(otherId: string, context: string): Promise<Res<string>> {
+  if (!LIVE) return demo.startConversation(otherId, context);
+  return rpc<string>("start_conversation", { p_other: otherId, p_context: context });
+}
+export async function sendMessage(convId: string, text: string) {
+  if (!LIVE) return local(demo.sendMessage(convId, text));
+  const t = text.trim();
+  if (!t) return fail("Write a message first.");
+  if (t.length > 4000) return fail("Message is too long.");
+  return write(async (uid) => {
+    const sb = supabase();
+    const r = await sb.from("messages").insert({ conversation_id: convId, sender_id: uid, body: t });
+    if (!r.error) await sb.from("conversation_reads").upsert({ conversation_id: convId, user_id: uid, read_at: new Date().toISOString() });
+    return r;
+  });
+}
+export async function markConversationRead(convId: string) {
+  if (!LIVE) return demo.markConversationRead(convId);
+  const uid = await me();
+  if (!uid) return;
+  await supabase().from("conversation_reads").upsert({ conversation_id: convId, user_id: uid, read_at: new Date().toISOString() });
+  await reloadLive();
+}
+
+// ---------- reviews, notifications, reports, contact ----------
+export async function submitReview(orderId: string, rating: number, text: string) {
+  if (!LIVE) return local(demo.submitReview(orderId, rating, text));
+  if (!Number.isInteger(rating) || rating < 1 || rating > 5) return fail("Choose a rating from 1 to 5.");
+  const uid = await me();
+  if (!uid) return fail("Please log in first.");
+  const { data: o } = await supabase().from("orders").select("client_id, freelancer_id, status").eq("id", orderId).maybeSingle();
+  if (!o) return fail("Order not found.");
+  if (o.status !== "completed") return fail("You can review only completed orders.");
+  const to = o.client_id === uid ? o.freelancer_id : o.client_id;
+  const r = await write(() => supabase().from("reviews").insert({ order_id: orderId, from_id: uid, to_id: to, rating, text: text.trim().slice(0, 2000) }));
+  return !r.ok && /already exists/.test(r.error) ? fail("You already reviewed this order.") : r;
+}
+export async function markNotifRead(id: string) {
+  if (!LIVE) return local(demo.markNotifRead(id));
+  return write((uid) => supabase().from("notifications").update({ read: true }).eq("id", id).eq("user_id", uid));
+}
+export async function markAllNotifsRead() {
+  if (!LIVE) return local(demo.markAllNotifsRead());
+  return write((uid) => supabase().from("notifications").update({ read: true }).eq("user_id", uid).eq("read", false));
+}
+export async function reportService(serviceId: string, reason: string) {
+  if (!LIVE) return local(demo.reportService(serviceId, reason));
+  if (reason.trim().length < 10) return fail("Tell us what is wrong (at least 10 characters).");
+  return write((uid) => supabase().from("reports").insert({ reporter_id: uid, service_id: serviceId, reason: reason.trim().slice(0, 1000) }));
+}
+export async function resolveReport(id: string) {
+  if (!LIVE) return local(demo.resolveReport(id));
+  return rpc("admin_resolve_report", { p_report: id });
+}
+export async function sendContact(name: string, email: string, message: string) {
+  if (!LIVE) return local(demo.sendContact(name, email, message));
+  if (!name.trim() || !/^\S+@\S+\.\S+$/.test(email) || message.trim().length < 10) return fail("Fill in your name, a valid email and a message of at least 10 characters.");
+  const { error } = await supabase().from("contact_messages").insert({ name: name.trim().slice(0, 100), email: email.trim().slice(0, 200), message: message.trim().slice(0, 4000) });
+  return error ? fail(explain(error)) : ok(undefined);
+}
+
+// ---------- payouts ----------
+export async function requestPayout(amountMinor: number, currency = BASE_CURRENCY) {
+  if (!LIVE) return local(demo.requestPayout(amountMinor, currency));
+  if (!(amountMinor > 0)) return fail("Enter an amount.");
+  return rpc("request_payout", { p_amount: amountMinor, p_currency: currency });
+}
+export type PayoutReview = { feeMinor: number; payoutCurrency: string; payoutAmountMinor: number; fxRate?: number; provider: string; ref: string; note?: string };
+export async function reviewPayout(id: string, approve: boolean, sent?: PayoutReview) {
+  if (!LIVE) return local(demo.reviewPayout(id, approve));
+  return rpc("admin_review_payout", {
+    p_payout: id, p_status: approve ? "paid" : "rejected", p_fee: sent?.feeMinor ?? 0,
+    p_payout_currency: sent?.payoutCurrency ?? null, p_payout_amount: sent?.payoutAmountMinor ?? null,
+    p_fx_rate: sent?.fxRate ?? null, p_provider: sent?.provider ?? "", p_ref: sent?.ref ?? "", p_note: sent?.note ?? "",
+  });
+}
+
+// ---------- admin ----------
+export async function setSuspended(userId: string, suspended: boolean) {
+  if (!LIVE) return local(demo.setSuspended(userId, suspended));
+  return rpc("admin_set_suspended", { p_user: userId, p_suspended: suspended });
+}
+export async function updateSettings(clientFeeBps: number, freelancerFeeBps: number, requireModeration: boolean) {
+  if (!LIVE) return local(demo.updateSettings(clientFeeBps, freelancerFeeBps, requireModeration));
+  for (const v of [clientFeeBps, freelancerFeeBps]) if (!Number.isInteger(v) || v < 0 || v > 10000) return fail("Fee must be between 0% and 100%.");
+  return rpc("admin_update_settings", { p_client_bps: clientFeeBps, p_freelancer_bps: freelancerFeeBps, p_require_moderation: requireModeration });
+}
+export async function claimAdminLocal() {
+  if (!LIVE) return local(demo.claimAdminLocal());
+  return fail("Admin rights are granted by the site owner in the database.");
+}

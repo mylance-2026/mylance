@@ -4,7 +4,7 @@ import { UploadPicker } from "./upload-picker";
 import { useRouter } from "next/navigation";
 import type { FormEvent } from "react";
 import { CATEGORIES } from "@/lib/site";
-import { saveService } from "@/lib/demo/actions";
+import { saveService } from "@/lib/data";
 import { useSession } from "@/lib/demo/store";
 import { BASE_CURRENCY, minorUnitExponent, toMinorUnits } from "@/lib/domain/money";
 import type { Package, Tier } from "@/lib/types";
@@ -23,7 +23,7 @@ export function ServiceForm({ id }: { id?: string }) {
   if (id && !existing) return <p className="text-muted">Service not found.</p>;
   const cur = BASE_CURRENCY;
 
-  const handle = (e: FormEvent<HTMLFormElement>) => {
+  const handle = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const sub = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
     const publish = sub?.value === "publish";
@@ -45,7 +45,7 @@ export function ServiceForm({ id }: { id?: string }) {
       toast({ ok: false, error: err instanceof Error ? `Price: ${err.message}. Use up to ${minorUnitExponent(currency)} decimals.` : "Invalid price." });
       return;
     }
-    const r = saveService({
+    const r = await saveService({
       id, title: String(f.get("title")), description: String(f.get("desc")), categorySlug: String(f.get("cat") ?? ""),
       tags: String(f.get("tags") ?? "").split(",").map((x) => x.trim()).filter(Boolean), requirements: String(f.get("req") ?? ""), packages,
     }, publish);

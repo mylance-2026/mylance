@@ -4,6 +4,7 @@ import { useMemo, useSyncExternalStore } from "react";
 import type { OrderStatus, Package } from "../types";
 import { LIVE } from "../backend";
 import { useLiveSession } from "../live/session";
+import { useLiveData } from "../live/data";
 
 /**
  * Local preview data layer. Everything lives in this browser's localStorage so the whole
@@ -52,7 +53,11 @@ export interface PaymentRec { id: string; orderId: string; ref: string; status: 
 export interface ConvRec { id: string; a: string; b: string; context: string; messages: { id: string; from: string; text: string; at: string }[]; reads: Record<string, string> }
 export interface NotifRec { id: string; userId: string; text: string; href: string; read: boolean; at: string }
 export interface ReviewRec { id: string; orderId: string; fromId: string; toId: string; rating: number; text: string; at: string }
-export interface PayoutRec { id: string; userId: string; amountMinor: number; currency: string; status: "pending" | "paid" | "rejected"; at: string }
+export interface PayoutRec {
+  id: string; userId: string; amountMinor: number; currency: string; status: "pending" | "paid" | "rejected"; at: string;
+  /** Filled in when the payout is sent: transfer fee (paid by the freelancer), what arrived, the rate and the service used. */
+  feeMinor?: number; payoutCurrency?: string; payoutAmountMinor?: number; fxRate?: number; provider?: string; providerRef?: string; paidAt?: string;
+}
 export interface DisputeRec { id: string; orderId: string; openedBy: string; reason: string; status: "open" | "resolved"; resolution: string; at: string }
 export interface ReportRec { id: string; reporterId: string; serviceId: string; reason: string; status: "open" | "resolved"; at: string }
 export interface AuditRec { id: string; at: string; actor: string; action: string; entity: string }
@@ -118,20 +123,28 @@ export function mutate(fn: (d: Db) => void) {
 export function read(): Db { return snapshot(); }
 
 export function useDb(): Db {
+  /* eslint-disable react-hooks/rules-of-hooks */
+  if (LIVE) return useLiveData().db;
   return useSyncExternalStore((cb) => { subs.add(cb); return () => subs.delete(cb); }, snapshot, () => EMPTY);
+  /* eslint-enable react-hooks/rules-of-hooks */
 }
-const LIVE_DB = blank(true);
-
 /**
- * The signed-in person. With Supabase connected (LIVE) it comes from Supabase Auth; the other
- * collections stay empty until each feature is moved over. LIVE is fixed at build time, so the
- * same hooks run on every render.
+ * The signed-in person and everything they may see. With Supabase connected (LIVE) the person
+ * comes from Supabase Auth and the data from src/lib/live/data.ts. LIVE is fixed at build time,
+ * so the same hooks run on every render.
  */
 export function useSession() {
   /* eslint-disable react-hooks/rules-of-hooks */
   if (LIVE) {
     const s = useLiveSession();
-    const db = useMemo<Db>(() => (s.user ? { ...LIVE_DB, ready: s.ready, sessionUserId: s.user.id, users: [s.user] } : { ...LIVE_DB, ready: s.ready }), [s]);
+    const live = useLiveData();
+    const db = useMemo<Db>(() => {
+      if (!s.user) return { ...live.db, ready: s.ready && !live.loading, sessionUserId: null };
+      const users = live.db.users.some((u) => u.id === s.user!.id)
+        ? live.db.users.map((u) => (u.id === s.user!.id ? { ...u, email: s.user!.email, isAdmin: s.user!.isAdmin } : u))
+        : [...live.db.users, s.user];
+      return { ...live.db, ready: s.ready, sessionUserId: s.user.id, users };
+    }, [s, live]);
     return { db, user: s.user, ready: s.ready };
   }
   const db = useDb();

@@ -1,12 +1,14 @@
 "use client";
 
+import { LIVE } from "@/lib/backend";
+
 import Link from "next/link";
 import { notFound, useRouter } from "next/navigation";
 import { useState } from "react";
 import { Star } from "lucide-react";
 import {
   approveOrder, cancelOrder, deliverOrder, openDispute, payOrderLocal, requestCancellation, requestRevision, startConversation, startOrder, submitReview,
-} from "@/lib/demo/actions";
+} from "@/lib/data";
 import { useSession } from "@/lib/demo/store";
 import { label, money } from "@/lib/format";
 import { Field } from "./ui";
@@ -34,10 +36,11 @@ export function OrderDetail({ id }: { id: string }) {
   const total = o.baseMinor + o.clientFeeMinor;
   const s = o.status;
   const act = (r: ReturnType<typeof approveOrder>, ok: string) => toast(r, ok);
+  const pay = LIVE ? null : () => act(payOrderLocal(o.id), "Test payment confirmed.");
 
-  const message = () => {
+  const message = async () => {
     if (!other) return;
-    const r = startConversation(other.id, o.title);
+    const r = await startConversation(other.id, o.title);
     if (toast(r)) router.push(`/dashboard/messages?c=${(r as { data: string }).data}`);
   };
 
@@ -57,8 +60,14 @@ export function OrderDetail({ id }: { id: string }) {
             <h2 className="font-semibold">Actions</h2>
             {s === "pending_payment" && isClient && (
               <div className="space-y-2">
-                <p className="text-sm text-muted">Pay {money(total, cur)} to start the order. Real payments are not connected, so this confirms a local test payment only.</p>
-                <button className="btn-primary" onClick={() => act(payOrderLocal(o.id), "Test payment confirmed.")}>Pay (local test)</button>
+                {pay ? (
+                  <>
+                    <p className="text-sm text-muted">Pay {money(total, cur)} to start the order. Real payments are not connected, so this confirms a local test payment only.</p>
+                    <button className="btn-primary" onClick={pay}>Pay (local test)</button>
+                  </>
+                ) : (
+                  <p className="text-sm text-muted">Total to pay: <strong className="text-fg">{money(total, cur)}</strong>. Card payment is being connected; your order is saved and will be payable here soon.</p>
+                )}
               </div>
             )}
             {s === "pending_payment" && isFreelancer && <p className="text-sm text-muted">Waiting for the client to pay.</p>}
@@ -67,7 +76,7 @@ export function OrderDetail({ id }: { id: string }) {
             {(s === "in_progress" || s === "revision_requested") && isFreelancer && (
               <div className="space-y-3">
                 <Field id="notes" label="Delivery notes" hint="Private file upload will be available once storage is connected."><textarea id="notes" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} className="input" /></Field>
-                <button className="btn-primary" onClick={() => { if (act(deliverOrder(o.id, notes), "Delivery submitted.")) setNotes(""); }}>Submit delivery</button>
+                <button className="btn-primary" onClick={async () => { if (await act(deliverOrder(o.id, notes), "Delivery submitted.")) setNotes(""); }}>Submit delivery</button>
               </div>
             )}
             {(s === "in_progress" || s === "revision_requested") && !isFreelancer && <p className="text-sm text-muted">The freelancer is working on this order.</p>}

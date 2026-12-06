@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LocalPrice } from "./local-price";
 import { Clock, Wallet } from "lucide-react";
 import type { ProjectRec, ServiceRec, User } from "@/lib/demo/store";
 import { label, money } from "@/lib/format";
@@ -27,7 +28,7 @@ export function ServiceCard({ s, seller }: { s: ServiceRec; seller?: User }) {
         <Cover seed={s.slug} category={s.categorySlug} />
         <h3 className="font-semibold">{s.title}</h3>
         {seller && <p className="mt-1 text-sm text-muted">by {seller.name}</p>}
-        <p className="mt-auto pt-4 text-sm"><span className="text-muted">Starting at</span> <strong>{money(from, s.packages[0].currency)}</strong></p>
+        <p className="mt-auto pt-4 text-sm"><span className="text-muted">Starting at</span> <strong>{money(from, s.packages[0].currency)}</strong> <LocalPrice eurMinor={from} /></p>
       </Link>
       <FavButton serviceId={s.id} />
     </div>

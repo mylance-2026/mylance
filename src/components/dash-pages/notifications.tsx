@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Bell } from "lucide-react";
-import { markAllNotifsRead, markNotifRead } from "@/lib/demo/actions";
+import { markAllNotifsRead, markNotifRead } from "@/lib/data";
 import { useSession } from "@/lib/demo/store";
 import { EmptyState } from "@/components/ui";
 import { Loading } from "@/components/guards";

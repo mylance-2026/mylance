@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound, useRouter } from "next/navigation";
 import type { FormEvent } from "react";
 import { CATEGORIES } from "@/lib/site";
-import { saveProject, submitProposal, setProposalStatus } from "@/lib/demo/actions";
+import { saveProject, submitProposal, setProposalStatus } from "@/lib/data";
 import { useSession } from "@/lib/demo/store";
 import { BASE_CURRENCY, minorUnitExponent, toMinorUnits } from "@/lib/domain/money";
 import { label, money } from "@/lib/format";
@@ -27,7 +27,7 @@ export function NewProjectForm() {
       </div>
     );
 
-  const submit = (e: FormEvent<HTMLFormElement>) => {
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     const publish = ((e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null)?.value === "publish";
@@ -39,7 +39,7 @@ export function NewProjectForm() {
       toast({ ok: false, error: `Budget: ${err instanceof Error ? err.message : "invalid"} (${minorUnitExponent(cur)} decimals allowed).` });
       return;
     }
-    const r = saveProject({
+    const r = await saveProject({
       title: String(f.get("title")), description: String(f.get("description")), categorySlug: String(f.get("category") ?? ""),
       skills: String(f.get("skills") ?? "").split(",").map((x) => x.trim()).filter(Boolean),
       budgetType: f.get("budgetType") === "hourly" ? "hourly" : "fixed", minMinor: min, maxMinor: max, currency: cur, deadline: String(f.get("deadline") ?? ""),
@@ -77,12 +77,13 @@ export function ProjectDetail({ id }: { id: string }) {
   const mine = user ? db.proposals.find((x) => x.projectId === p.id && x.freelancerId === user.id && !["withdrawn", "rejected"].includes(x.status)) : undefined;
   const isOwner = user?.id === p.ownerId;
 
-  const submit = (e: FormEvent<HTMLFormElement>) => {
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     let price = 0;
     try { price = Number(toMinorUnits(String(f.get("price")), p.currency)); } catch { toast({ ok: false, error: "Enter a valid price." }); return; }
-    if (toast(submitProposal({ projectId: p.id, cover: String(f.get("cover")), priceMinor: price, days: Number(f.get("days")) }), "Proposal sent.")) e.currentTarget.reset();
+    const form = e.currentTarget;
+    if (await toast(submitProposal({ projectId: p.id, cover: String(f.get("cover")), priceMinor: price, days: Number(f.get("days")) }), "Proposal sent.")) form.reset();
   };
 
   return (

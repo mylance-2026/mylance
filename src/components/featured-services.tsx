@@ -1,7 +1,7 @@
 "use client";
 
 import { PackageSearch } from "lucide-react";
-import { isPublic } from "@/lib/demo/actions";
+import { isPublic } from "@/lib/data";
 import { useDb } from "@/lib/demo/store";
 import { EmptyState } from "./ui";
 import { ServiceCard } from "./cards";

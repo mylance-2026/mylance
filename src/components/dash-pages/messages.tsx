@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Languages, MessageSquare, Paperclip, Send } from "lucide-react";
-import { markConversationRead, sendMessage } from "@/lib/demo/actions";
+import { markConversationRead, sendMessage } from "@/lib/data";
 import { useSession } from "@/lib/demo/store";
 import { useQueryParam } from "@/lib/use-query";
 import { LANGUAGES, translateText, translationSupported } from "@/lib/translate";
@@ -63,9 +63,9 @@ export default function Messages() {
     .filter((c) => !q || (other(c)?.name ?? "").toLowerCase().includes(q.toLowerCase()))
     .sort((a, b) => last(b).localeCompare(last(a)));
 
-  const send = (e: FormEvent) => {
+  const send = async (e: FormEvent) => {
     e.preventDefault();
-    if (current && toast(sendMessage(current.id, text))) setText("");
+    if (current && (await toast(sendMessage(current.id, text)))) setText("");
   };
 
   return (

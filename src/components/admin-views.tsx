@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
-import { moderateService, resolveDispute, resolveReport, reviewPayout, setSuspended, updateSettings } from "@/lib/demo/actions";
+import { moderateService, resolveDispute, resolveReport, reviewPayout, setSuspended, updateSettings } from "@/lib/data";
 import { useSession, type Db } from "@/lib/demo/store";
 import { label, money } from "@/lib/format";
-import { BASE_CURRENCY } from "@/lib/domain/money";
+import { BASE_CURRENCY, toMinorUnits } from "@/lib/domain/money";
+import { LIVE } from "@/lib/backend";
+import type { PayoutRec } from "@/lib/demo/store";
 import { FINANCE, METRICS } from "@/lib/admin";
 import { Field } from "./ui";
 import { StatusBadge } from "./cards";
@@ -97,8 +99,8 @@ export function AdminView({ slug }: { slug: string }) {
     case "payments":
       return <Table title="Payments" empty="No payments recorded." columns={["Reference", "Order", "Status", "Amount", "Date"]} rows={db.payments.map((p) => [p.ref, db.orders.find((o) => o.id === p.orderId)?.title ?? "—", <StatusBadge key="s" status={p.status} />, money(p.amountMinor, p.currency), d(p.at)])} />;
     case "payouts":
-      return <Table title="Payouts" empty="No payout requests." columns={["Freelancer", "Amount", "Status", "Requested", ""]} rows={db.payouts.map((p) => [name(db, p.userId), money(p.amountMinor, p.currency), <StatusBadge key="s" status={p.status} />, d(p.at),
-        p.status === "pending" ? <span key="x" className="flex gap-2">{btn("Approve", () => toast(reviewPayout(p.id, true), "Payout approved (no money moves in preview)."))}{btn("Reject", () => toast(reviewPayout(p.id, false), "Payout rejected."), true)}</span> : ""])} />;
+      return <Table title="Payouts" empty="No payout requests." columns={["Freelancer", "Amount", "Status", "Requested", "Sent", ""]} rows={db.payouts.map((p) => [name(db, p.userId), money(p.amountMinor, p.currency), <StatusBadge key="s" status={p.status} />, d(p.at), sentSummary(p),
+        p.status === "pending" ? <span key="x" className="flex gap-2">{btn("Mark as sent", () => markSent(p, toast))}{btn("Reject", () => confirm("Reject this payout request?") && toast(reviewPayout(p.id, false), "Payout rejected."), true)}</span> : ""])} />;
     case "disputes":
       return <Table title="Disputes" empty="No disputes." columns={["Order", "Opened by", "Reason", "Status", "Resolve"]} rows={db.disputes.map((x) => [
         <Link key="l" className="text-accent hover:underline" href={`/dashboard/orders/${x.orderId}`}>{db.orders.find((o) => o.id === x.orderId)?.title ?? "Order"}</Link>, name(db, x.openedBy), <span key="r" className="line-clamp-2 max-w-xs">{x.reason}</span>, <StatusBadge key="s" status={x.status} />,
@@ -137,3 +139,35 @@ export function AdminView({ slug }: { slug: string }) {
   }
 }
 
+
+/** What the freelancer actually received, once an admin has recorded the transfer. */
+function sentSummary(p: PayoutRec): string {
+  if (p.status !== "paid" || !p.payoutCurrency || p.payoutAmountMinor == null) return "";
+  return `${money(p.payoutAmountMinor, p.payoutCurrency)} via ${p.provider || "—"} (fees ${money(p.feeMinor ?? 0, p.currency)})`;
+}
+
+/**
+ * Records a payout that an admin sent by hand (Wise, Payoneer…): the transfer fee taken from the
+ * freelancer's amount, and what arrived in their currency. Preview mode only flips the status.
+ */
+function markSent(p: PayoutRec, toast: ReturnType<typeof useResult>) {
+  if (!LIVE) return void toast(reviewPayout(p.id, true), "Payout approved (no money moves in preview).");
+  try {
+    const fee = prompt(`Transfer fees in ${p.currency}, paid by the freelancer (e.g. 4.50). Requested: ${money(p.amountMinor, p.currency)}`, "0");
+    if (fee === null) return;
+    const cur = prompt("Currency the freelancer received (3 letters)", "INR");
+    if (cur === null) return;
+    const amount = prompt(`Amount received in ${cur.toUpperCase()} (e.g. 9150.00)`);
+    if (amount === null) return;
+    const provider = prompt("Payout service used", "Wise") ?? "";
+    const ref = prompt("Transfer reference (optional)", "") ?? "";
+    const currency = cur.trim().toUpperCase();
+    const feeMinor = Number(toMinorUnits(fee.trim() || "0", p.currency));
+    const payoutAmountMinor = Number(toMinorUnits(amount.trim(), currency));
+    const net = p.amountMinor - feeMinor;
+    const fxRate = net > 0 ? Number((payoutAmountMinor / net).toFixed(8)) : undefined;
+    void toast(reviewPayout(p.id, true, { feeMinor, payoutCurrency: currency, payoutAmountMinor, fxRate, provider: provider.trim(), ref: ref.trim() }), "Payout recorded as sent.");
+  } catch (e) {
+    toast({ ok: false, error: e instanceof Error ? `Check the amounts: ${e.message}` : "Check the amounts." });
+  }
+}

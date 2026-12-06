@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSession } from "@/lib/demo/store";
-import { balanceOf } from "@/lib/demo/actions";
+import { balanceOf } from "@/lib/data";
 import { money } from "@/lib/format";
 import { BASE_CURRENCY } from "@/lib/domain/money";
 import { Loading } from "@/components/guards";

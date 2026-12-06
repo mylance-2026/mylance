@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { notFound, useRouter } from "next/navigation";
-import { acceptProposal, cancelProject, publishProject, setProposalStatus, startConversation } from "@/lib/demo/actions";
+import { acceptProposal, cancelProject, publishProject, setProposalStatus, startConversation } from "@/lib/data";
 import { useSession } from "@/lib/demo/store";
 import { money } from "@/lib/format";
 import { Loading } from "./guards";
@@ -20,8 +20,8 @@ export function ProjectManage({ id }: { id: string }) {
   const who = (uid: string) => db.users.find((u) => u.id === uid);
   const order = db.orders.find((o) => o.projectId === p.id);
 
-  const msg = (uid: string) => { const r = startConversation(uid, p.title); if (toast(r)) router.push(`/dashboard/messages?c=${(r as { data: string }).data}`); };
-  const accept = (pid: string) => { const r = acceptProposal(pid); if (toast(r, "Proposal accepted. Order created.")) router.push(`/dashboard/orders/${(r as { data: string }).data}`); };
+  const msg = async (uid: string) => { const r = await startConversation(uid, p.title); if (toast(r)) router.push(`/dashboard/messages?c=${(r as { data: string }).data}`); };
+  const accept = async (pid: string) => { const r = await acceptProposal(pid); if (toast(r, "Proposal accepted. Order created.")) router.push(`/dashboard/orders/${(r as { data: string }).data}`); };
 
   return (
     <div className="space-y-6">

@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { LocalPrice } from "./local-price";
 import { useRouter } from "next/navigation";
 import { Check, Clock, Flag, MessageSquare, RefreshCw, Star } from "lucide-react";
 import { notFound } from "next/navigation";
-import { reportService, startConversation, isPublic } from "@/lib/demo/actions";
+import { reportService, startConversation, isPublic } from "@/lib/data";
 import { useSession } from "@/lib/demo/store";
 import { money } from "@/lib/format";
 import { Loading } from "./guards";
@@ -27,13 +28,13 @@ export function ServiceDetail({ slug }: { slug: string }) {
   const avg = reviews.length ? reviews.reduce((a, r) => a + r.rating, 0) / reviews.length : 0;
   const cat = CATEGORIES.find((c) => c.slug === s.categorySlug)?.name;
 
-  const contact = () => {
-    const r = startConversation(s.sellerId, s.title);
+  const contact = async () => {
+    const r = await startConversation(s.sellerId, s.title);
     if (toast(r)) router.push(`/dashboard/messages?c=${(r as { data: string }).data}`);
   };
   const report = () => {
     const reason = prompt("What is wrong with this service?");
-    if (reason) toast(reportService(s.id, reason), "Report sent. Thank you.");
+    if (reason) void toast(reportService(s.id, reason), "Report sent. Thank you.");
   };
 
   return (
@@ -73,7 +74,7 @@ export function ServiceDetail({ slug }: { slug: string }) {
           <section key={p.tier} className="card p-5">
             <div className="flex items-baseline justify-between">
               <h3 className="font-semibold capitalize">{p.tier}</h3>
-              <span className="text-xl font-bold">{money(p.priceMinor, p.currency)}</span>
+              <span className="text-right"><span className="block text-xl font-bold">{money(p.priceMinor, p.currency)}</span><LocalPrice eurMinor={p.priceMinor} /></span>
             </div>
             {p.description && <p className="mt-2 text-sm text-muted">{p.description}</p>}
             <p className="mt-3 flex gap-4 text-sm">

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { PackageSearch } from "lucide-react";
 import { CATEGORIES } from "@/lib/site";
 import { useDb } from "@/lib/demo/store";
-import { isPublic } from "@/lib/demo/actions";
+import { isPublic } from "@/lib/data";
 import { minorUnitExponent } from "@/lib/domain/money";
 import { EmptyState } from "@/components/ui";
 import { ServiceCard } from "@/components/cards";

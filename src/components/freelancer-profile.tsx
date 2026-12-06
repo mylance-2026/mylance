@@ -2,7 +2,7 @@
 
 import { notFound, useRouter } from "next/navigation";
 import { Globe, Languages, MapPin, Star } from "lucide-react";
-import { isPublic, startConversation } from "@/lib/demo/actions";
+import { isPublic, startConversation } from "@/lib/data";
 import { useSession } from "@/lib/demo/store";
 import { ServiceCard } from "./cards";
 import { Loading } from "./guards";
@@ -20,9 +20,9 @@ export function FreelancerProfile({ username }: { username: string }) {
   const avg = reviews.length ? reviews.reduce((a, r) => a + r.rating, 0) / reviews.length : 0;
   const completed = db.orders.filter((o) => o.freelancerId === f.id && o.status === "completed").length;
 
-  const contact = () => {
+  const contact = async () => {
     if (!user) return router.push(`/login?next=/freelancers/${f.username}`);
-    const r = startConversation(f.id, "Profile enquiry");
+    const r = await startConversation(f.id, "Profile enquiry");
     if (toast(r)) router.push(`/dashboard/messages?c=${(r as { data: string }).data}`);
   };
 

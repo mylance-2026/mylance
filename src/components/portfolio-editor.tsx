@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Trash2 } from "lucide-react";
-import { addPortfolioItem, removePortfolioItem } from "@/lib/demo/actions";
+import { addPortfolioItem, removePortfolioItem } from "@/lib/data";
 import { useSession } from "@/lib/demo/store";
 import { Field } from "./ui";
 import { UploadPicker } from "./upload-picker";
@@ -16,8 +16,8 @@ export function PortfolioEditor() {
   const [description, setDescription] = useState("");
   if (!user) return null;
   const items = user.portfolio ?? [];
-  const add = () => {
-    if (toast(addPortfolioItem({ title, url, description }), "Portfolio item added.")) { setTitle(""); setUrl(""); setDescription(""); }
+  const add = async () => {
+    if (await toast(addPortfolioItem({ title, url, description }), "Portfolio item added.")) { setTitle(""); setUrl(""); setDescription(""); }
   };
   return (
     <section className="card space-y-4 p-6">

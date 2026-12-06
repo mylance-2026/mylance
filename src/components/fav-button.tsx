@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { Heart } from "lucide-react";
-import { toggleFavourite } from "@/lib/demo/actions";
+import { toggleFavourite } from "@/lib/data";
 import { useSession } from "@/lib/demo/store";
 import { useResult } from "./toast";
 

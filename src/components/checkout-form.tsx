@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { notFound, useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { isPublic, placeServiceOrder } from "@/lib/demo/actions";
+import { isPublic, placeServiceOrder } from "@/lib/data";
 import { useSession } from "@/lib/demo/store";
 import { calculateFees } from "@/lib/domain/fees";
 import { money } from "@/lib/format";
@@ -27,9 +27,9 @@ export function CheckoutForm({ slug }: { slug: string }) {
   const m = (n: bigint) => money(Number(n), p.currency);
   const pct = (bps: number) => `${bps / 100}%`;
 
-  const submit = (e: FormEvent<HTMLFormElement>) => {
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const r = placeServiceOrder(s.id, p.tier, String(new FormData(e.currentTarget).get("req")));
+    const r = await placeServiceOrder(s.id, p.tier, String(new FormData(e.currentTarget).get("req")));
     if (toast(r, "Order created. Complete payment to start.")) router.push(`/dashboard/orders/${(r as { data: string }).data}`);
   };
 
