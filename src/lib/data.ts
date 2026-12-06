@@ -8,6 +8,7 @@ import { BASE_CURRENCY } from "./domain/money";
 import { reloadLive } from "./live/data";
 import { refreshLiveUser } from "./live/session";
 import { supabase } from "./supabase/browser";
+import { uploadOrderFile } from "./uploads";
 
 /**
  * Every data action the pages use. With Supabase connected they write to the database (its
@@ -78,13 +79,13 @@ const rpc = <T = unknown,>(name: string, args: Record<string, unknown>) =>
 const slugify = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "service";
 
 // ---------- portfolio & favourites ----------
-export async function addPortfolioItem(i: { title: string; url: string; description: string }) {
+export async function addPortfolioItem(i: { title: string; url: string; description: string; imageUrl?: string }) {
   if (!LIVE) return local(demo.addPortfolioItem(i));
   if (i.title.trim().length < 2) return fail("Give the item a title.");
   let url = i.url.trim();
   if (url && !/^https?:\/\//i.test(url)) url = "https://" + url;
   try { if (url) new URL(url); } catch { return fail("Enter a valid link."); }
-  const r = await write((uid) => supabase().from("portfolio_items").insert({ profile_id: uid, title: i.title.trim().slice(0, 80), url, description: i.description.trim().slice(0, 500) }));
+  const r = await write((uid) => supabase().from("portfolio_items").insert({ profile_id: uid, title: i.title.trim().slice(0, 80), url, description: i.description.trim().slice(0, 500), image_url: i.imageUrl ?? "" }));
   if (r.ok) await refreshLiveUser();
   return r;
 }
@@ -121,6 +122,7 @@ export async function saveService(i: ServiceInput, publish: boolean): Promise<Re
   const fields = {
     category_slug: i.categorySlug, title: i.title.trim().slice(0, 120), description: i.description.trim().slice(0, 8000),
     tags: i.tags.slice(0, 10), requirements: i.requirements.trim(), status: publish ? "published" : "draft",
+    ...(i.coverUrl !== undefined ? { cover_url: i.coverUrl } : {}),
   };
   let id = i.id;
   let slug = "";
@@ -161,15 +163,24 @@ export async function placeServiceOrder(serviceId: string, tier: string, require
   if (!LIVE) return demo.placeServiceOrder(serviceId, tier, requirements);
   return rpc<string>("place_service_order", { p_service: serviceId, p_tier: tier, p_requirements: requirements });
 }
-export async function payOrderLocal(id: string) {
+/** Preview: a local test payment. Live: opens Stripe's secure payment page for the order's total. */
+export async function payOrderLocal(id: string): Promise<Res<undefined>> {
   if (!LIVE) return local(demo.payOrderLocal(id));
-  return fail("Card payments are being connected. Your order is saved and will be payable soon.");
+  const res = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ orderId: id }) });
+  const body = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
+  if (!res.ok || !body.url) return fail(body.error ?? "Could not start the payment. Please try again.");
+  window.location.assign(body.url);
+  return ok(undefined);
 }
 const move = (id: string, to: string, note = "") => rpc("order_transition", { p_order: id, p_to: to, p_note: note });
 export async function startOrder(id: string) { return LIVE ? move(id, "in_progress") : local(demo.startOrder(id)); }
-export async function deliverOrder(id: string, notes: string) {
+export async function deliverOrder(id: string, notes: string, files: File[] = []) {
   if (!LIVE) return local(demo.deliverOrder(id, notes));
   if (notes.trim().length < 3) return fail("Add delivery notes.");
+  for (const f of files) {
+    const r = await uploadOrderFile(id, f);
+    if (!r.ok) return r;
+  }
   return move(id, "delivered", notes.trim());
 }
 export async function approveOrder(id: string) { return LIVE ? move(id, "completed") : local(demo.approveOrder(id)); }

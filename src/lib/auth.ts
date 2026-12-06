@@ -94,10 +94,10 @@ export async function resendConfirmation(email: string): Promise<Res<undefined>>
   return error ? fail(friendly(error.message)) : ok(undefined);
 }
 
-export type ProfileInput = Partial<Pick<User, "name" | "username" | "country" | "headline" | "bio" | "skills" | "languages" | "level" | "timezone" | "available" | "isClient" | "isFreelancer">>;
+export type ProfileInput = Partial<Pick<User, "name" | "username" | "country" | "headline" | "bio" | "skills" | "languages" | "level" | "timezone" | "available" | "isClient" | "isFreelancer" | "avatarUrl">>;
 
 export async function updateProfile(p: ProfileInput): Promise<Res<undefined>> {
-  if (!LIVE) { const r = demo.updateProfile(p); return r.ok ? ok(undefined) : r; }
+  if (!LIVE) { const { avatarUrl: _a, ...rest } = p; void _a; const r = demo.updateProfile(rest); return r.ok ? ok(undefined) : r; }
   if (p.username !== undefined && !/^[a-z0-9_]{3,30}$/.test(p.username)) return fail("Username: 3–30 characters, a–z, 0–9 and underscore.");
   if (p.name !== undefined && !p.name.trim()) return fail("Name is required.");
   if (p.bio && p.bio.length > 2000) return fail("Biography is too long.");
@@ -117,6 +117,7 @@ export async function updateProfile(p: ProfileInput): Promise<Res<undefined>> {
   if (p.available !== undefined) row.available = p.available;
   if (p.isClient !== undefined) row.is_client = p.isClient;
   if (p.isFreelancer !== undefined) row.is_freelancer = p.isFreelancer;
+  if (p.avatarUrl !== undefined) row.avatar_url = p.avatarUrl;
   const { error } = await supabase().from("profiles").update(row).eq("id", data.user.id);
   if (error) return fail(error.code === "23505" ? "That username is taken." : friendly(error.message));
   await refreshLiveUser();

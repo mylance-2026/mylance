@@ -70,7 +70,7 @@ export function ProfileForm({ onboarding }: { onboarding?: boolean }) {
           </>
         )}
       </section>
-      {!onboarding && <section className="card p-6"><UploadPicker id="avatar" label="Profile photo" accept="image/png,image/jpeg,image/webp" hint="Square image, up to 2 MB." /></section>}
+      {!onboarding && <section className="card p-6"><UploadPicker id="avatar" kind="avatar" label="Profile photo" value={user.avatarUrl} onChange={(url) => void toast(updateProfile({ avatarUrl: url }), url ? "Photo updated." : "Photo removed.")} hint="Square image, PNG, JPG or WebP, up to 5 MB." /></section>}
       {!onboarding && <PortfolioEditor />}
       <div className="flex flex-wrap gap-3">
         <button type="submit" disabled={busy} className="btn-primary">{busy ? "Saving…" : onboarding ? "Finish" : "Save changes"}</button>

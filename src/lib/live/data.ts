@@ -59,7 +59,7 @@ async function fetchAll(): Promise<Db> {
     q(sb.from("reviews").select("*").order("created_at", { ascending: false })),
     q(sb.from("platform_settings").select("key, value")),
     me ? q(sb.from("proposals").select("*").order("created_at", { ascending: false })) : none,
-    me ? q(sb.from("orders").select("*, order_events(*), order_deliveries(*)").order("created_at", { ascending: false })) : none,
+    me ? q(sb.from("orders").select("*, order_events(*), order_deliveries(*), order_files(*)").order("created_at", { ascending: false })) : none,
     me ? q(sb.from("payments").select("*")) : none,
     me ? q(sb.from("conversations").select("*, messages(*)").order("created_at", { ascending: false })) : none,
     me ? q(sb.from("conversation_reads").select("*")) : none,
@@ -77,7 +77,7 @@ async function fetchAll(): Promise<Db> {
   const portfolioBy = new Map<string, PortfolioItem[]>();
   for (const p of portfolio) {
     const list = portfolioBy.get(p.profile_id) ?? [];
-    list.push({ id: p.id, title: p.title, url: p.url, description: p.description });
+    list.push({ id: p.id, title: p.title, url: p.url, description: p.description, imageUrl: p.image_url ?? "" });
     portfolioBy.set(p.profile_id, list);
   }
   const users: User[] = profiles.map((p) => ({
@@ -85,7 +85,7 @@ async function fetchAll(): Promise<Db> {
     name: p.display_name, username: p.username, isClient: p.is_client, isFreelancer: p.is_freelancer,
     isAdmin: emails.get(p.id)?.is_admin ?? (p.id === me ? admin : false), suspended: p.suspended,
     country: p.country, headline: p.headline, bio: p.bio, skills: p.skills ?? [], languages: p.languages ?? [],
-    level: p.level, timezone: p.timezone, available: p.available, createdAt: p.created_at, portfolio: portfolioBy.get(p.id) ?? [],
+    level: p.level, timezone: p.timezone, available: p.available, createdAt: p.created_at, portfolio: portfolioBy.get(p.id) ?? [], avatarUrl: p.avatar_url ?? "",
   }));
 
   const proposalProject = new Map(proposals.map((p) => [p.id as string, p.project_id as string]));
@@ -98,7 +98,7 @@ async function fetchAll(): Promise<Db> {
     users,
     services: services.map((s): ServiceRec => ({
       id: s.id, slug: s.slug, sellerId: s.seller_id, title: s.title, description: s.description, categorySlug: s.category_slug,
-      tags: s.tags ?? [], requirements: s.requirements ?? "", status: s.status, moderation: s.moderation, createdAt: s.created_at,
+      tags: s.tags ?? [], requirements: s.requirements ?? "", status: s.status, moderation: s.moderation, createdAt: s.created_at, coverUrl: s.cover_url ?? "",
       packages: ((s.service_packages ?? []) as Row[]).sort((a, b) => TIER_ORDER[a.tier] - TIER_ORDER[b.tier]).map(pkg),
     })),
     projects: projects.map((p): ProjectRec => ({
@@ -121,6 +121,7 @@ async function fetchAll(): Promise<Db> {
       deliveries: ((o.order_deliveries ?? []) as Row[]).sort((a, b) => a.created_at.localeCompare(b.created_at)).map((d) => ({ id: d.id, notes: d.notes, at: d.created_at })),
       events: ((o.order_events ?? []) as Row[]).sort((a, b) => a.created_at.localeCompare(b.created_at)).map((e) => ({ at: e.created_at, text: capital(e.text) })),
       createdAt: o.created_at,
+      files: ((o.order_files ?? []) as Row[]).sort((a, b) => a.created_at.localeCompare(b.created_at)).map((f) => ({ id: f.id, name: f.name, sizeBytes: Number(f.size_bytes), path: f.path, uploaderId: f.uploader_id, at: f.created_at })),
     })),
     payments: payments.map((p): PaymentRec => ({
       id: p.id, orderId: p.order_id, ref: p.provider_ref ?? "", status: p.status === "refunded" ? "refunded" : "succeeded",

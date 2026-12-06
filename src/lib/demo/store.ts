@@ -21,8 +21,9 @@ export interface User {
   country: string; headline: string; bio: string; skills: string[]; languages: string[];
   level: string; timezone: string; available: boolean; createdAt: string;
   portfolio?: PortfolioItem[];
+  avatarUrl?: string;
 }
-export interface PortfolioItem { id: string; title: string; url: string; description: string }
+export interface PortfolioItem { id: string; title: string; url: string; description: string; imageUrl?: string }
 export interface FavRec { userId: string; serviceId: string }
 export interface ResetRec { token: string; userId: string; at: string }
 export interface ServiceRec {
@@ -30,6 +31,7 @@ export interface ServiceRec {
   tags: string[]; requirements: string; packages: Package[];
   status: "draft" | "published" | "paused" | "archived" | "rejected";
   moderation: "pending" | "approved" | "rejected"; createdAt: string;
+  coverUrl?: string;
 }
 export interface ProjectRec {
   id: string; ownerId: string; title: string; description: string; categorySlug: string; skills: string[];
@@ -48,7 +50,9 @@ export interface OrderRec {
   requirements: string; deadline: string; revisionsAllowed: number; revisionsUsed: number;
   deliveries: { id: string; notes: string; at: string }[];
   events: { at: string; text: string }[]; createdAt: string;
+  files?: OrderFile[];
 }
+export interface OrderFile { id: string; name: string; sizeBytes: number; path: string; uploaderId: string; at: string }
 export interface PaymentRec { id: string; orderId: string; ref: string; status: "succeeded" | "refunded"; amountMinor: number; currency: string; at: string }
 export interface ConvRec { id: string; a: string; b: string; context: string; messages: { id: string; from: string; text: string; at: string }[]; reads: Record<string, string> }
 export interface NotifRec { id: string; userId: string; text: string; href: string; read: boolean; at: string }

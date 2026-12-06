@@ -2,7 +2,7 @@
 
 import { UploadPicker } from "./upload-picker";
 import { useRouter } from "next/navigation";
-import type { FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { CATEGORIES } from "@/lib/site";
 import { saveService } from "@/lib/data";
 import { useSession } from "@/lib/demo/store";
@@ -18,10 +18,12 @@ export function ServiceForm({ id }: { id?: string }) {
   const { db, user, ready } = useSession();
   const router = useRouter();
   const toast = useResult();
+  const [coverSel, setCover] = useState<string | null>(null);
   if (!ready) return <Loading />;
   const existing = id ? db.services.find((s) => s.id === id && s.sellerId === user?.id) : undefined;
   if (id && !existing) return <p className="text-muted">Service not found.</p>;
   const cur = BASE_CURRENCY;
+  const cover = coverSel ?? existing?.coverUrl ?? "";
 
   const handle = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -47,7 +49,7 @@ export function ServiceForm({ id }: { id?: string }) {
     }
     const r = await saveService({
       id, title: String(f.get("title")), description: String(f.get("desc")), categorySlug: String(f.get("cat") ?? ""),
-      tags: String(f.get("tags") ?? "").split(",").map((x) => x.trim()).filter(Boolean), requirements: String(f.get("req") ?? ""), packages,
+      tags: String(f.get("tags") ?? "").split(",").map((x) => x.trim()).filter(Boolean), requirements: String(f.get("req") ?? ""), packages, coverUrl: cover,
     }, publish);
     if (toast(r, publish ? "Service published." : "Draft saved.")) router.push("/dashboard/services");
   };
@@ -78,7 +80,7 @@ export function ServiceForm({ id }: { id?: string }) {
           );
         })}
       </div>
-      <UploadPicker id="cover" label="Cover image" accept="image/png,image/jpeg,image/webp" hint="16:9 image, up to 5 MB." />
+      <UploadPicker id="cover" kind="cover" label="Cover image" value={cover} onChange={setCover} hint="16:9 image, PNG, JPG or WebP, up to 5 MB." />
       <div className="flex flex-wrap gap-3">
         <button type="submit" value="draft" className="btn-secondary">Save draft</button>
         <button type="submit" value="publish" className="btn-primary">Publish</button>

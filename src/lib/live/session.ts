@@ -50,6 +50,7 @@ async function loadUser(auth: AuthUser): Promise<User> {
     available: p?.available ?? true,
     createdAt: p?.created_at ?? auth.created_at,
     portfolio: [],
+    avatarUrl: (p as ProfileRow & { avatar_url?: string })?.avatar_url ?? "",
   };
 }
 

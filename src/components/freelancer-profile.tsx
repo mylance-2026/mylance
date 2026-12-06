@@ -29,7 +29,9 @@ export function FreelancerProfile({ username }: { username: string }) {
   return (
     <div className="mx-auto max-w-[1440px] space-y-6 px-4 sm:px-6 lg:px-12 py-10">
       <section className="card flex flex-col gap-6 p-6 md:flex-row md:items-center md:p-8">
-        <span className="grid h-24 w-24 shrink-0 place-items-center rounded-full bg-gradient-to-b from-accent to-primary-hover text-3xl font-bold shadow-[inset_0_2px_0_rgba(255,255,255,0.5)]">{f.name[0]?.toUpperCase()}</span>
+        {f.avatarUrl
+          ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={f.avatarUrl} alt="" className="h-24 w-24 shrink-0 rounded-3xl object-cover ring-1 ring-white/15" />
+          : <span className="grid h-24 w-24 shrink-0 place-items-center rounded-3xl bg-gradient-to-br from-[#8dbbff] via-primary to-[#1d4ed8] text-3xl font-bold text-white shadow-[inset_0_2px_0_rgba(255,255,255,0.5)]">{f.name[0]?.toUpperCase()}</span>}
         <div className="flex-1">
           <h1 className="text-3xl font-bold">{f.name}</h1>
           <p className="mt-1 text-muted">{f.headline || "No headline yet"}</p>
@@ -63,6 +65,8 @@ export function FreelancerProfile({ username }: { username: string }) {
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {(f.portfolio ?? []).map((p) => (
               <li key={p.id} className="card p-5">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {p.imageUrl && <img src={p.imageUrl} alt="" loading="lazy" className="mb-4 h-40 w-full rounded-2xl object-cover ring-1 ring-white/10" />}
                 <h3 className="font-semibold">{p.title}</h3>
                 {p.description && <p className="mt-2 text-sm text-muted">{p.description}</p>}
                 {p.url && <a href={p.url} target="_blank" rel="noopener noreferrer nofollow ugc" className="mt-3 inline-block break-all text-sm text-accent hover:underline">View work</a>}

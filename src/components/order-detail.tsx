@@ -1,6 +1,7 @@
 "use client";
 
 import { LIVE } from "@/lib/backend";
+import { orderFileLink } from "@/lib/uploads";
 
 import Link from "next/link";
 import { notFound, useRouter } from "next/navigation";
@@ -21,6 +22,8 @@ export function OrderDetail({ id }: { id: string }) {
   const router = useRouter();
   const toast = useResult();
   const [notes, setNotes] = useState("");
+  const [files, setFiles] = useState<File[]>([]);
+  const [sending, setSending] = useState(false);
   const [rating, setRating] = useState(5);
   const [text, setText] = useState("");
   if (!ready) return <Loading />;
@@ -36,7 +39,7 @@ export function OrderDetail({ id }: { id: string }) {
   const total = o.baseMinor + o.clientFeeMinor;
   const s = o.status;
   const act = (r: ReturnType<typeof approveOrder>, ok: string) => toast(r, ok);
-  const pay = LIVE ? null : () => act(payOrderLocal(o.id), "Test payment confirmed.");
+  const pay = () => act(payOrderLocal(o.id), LIVE ? "" : "Test payment confirmed.");
 
   const message = async () => {
     if (!other) return;
@@ -60,13 +63,16 @@ export function OrderDetail({ id }: { id: string }) {
             <h2 className="font-semibold">Actions</h2>
             {s === "pending_payment" && isClient && (
               <div className="space-y-2">
-                {pay ? (
+                {LIVE ? (
+                  <>
+                    <p className="text-sm text-muted">Pay <strong className="text-fg">{money(total, cur)}</strong> to start the order. You pay on Stripe&apos;s secure page, in your own currency if you prefer; the freelancer starts once the payment is confirmed.</p>
+                    <button className="btn-primary" onClick={pay}>Pay by card</button>
+                  </>
+                ) : (
                   <>
                     <p className="text-sm text-muted">Pay {money(total, cur)} to start the order. Real payments are not connected, so this confirms a local test payment only.</p>
                     <button className="btn-primary" onClick={pay}>Pay (local test)</button>
                   </>
-                ) : (
-                  <p className="text-sm text-muted">Total to pay: <strong className="text-fg">{money(total, cur)}</strong>. Card payment is being connected; your order is saved and will be payable here soon.</p>
                 )}
               </div>
             )}
@@ -75,8 +81,16 @@ export function OrderDetail({ id }: { id: string }) {
             {s === "payment_confirmed" && !isFreelancer && <p className="text-sm text-muted">Payment confirmed. Waiting for the freelancer to start.</p>}
             {(s === "in_progress" || s === "revision_requested") && isFreelancer && (
               <div className="space-y-3">
-                <Field id="notes" label="Delivery notes" hint="Private file upload will be available once storage is connected."><textarea id="notes" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} className="input" /></Field>
-                <button className="btn-primary" onClick={async () => { if (await act(deliverOrder(o.id, notes), "Delivery submitted.")) setNotes(""); }}>Submit delivery</button>
+                <Field id="notes" label="Delivery notes"><textarea id="notes" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} className="input" /></Field>
+                <Field id="dfiles" label="Files (optional)" hint={LIVE ? "Up to 25 MB each. Only you, the client and Mylance admins can open them." : "File upload is unavailable in this preview."}>
+                  <input id="dfiles" type="file" multiple disabled={!LIVE || sending} onChange={(e) => setFiles(Array.from(e.target.files ?? []))} className="max-w-full text-sm text-muted file:mr-3 file:rounded-full file:border-0 file:bg-primary/20 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-fg" />
+                </Field>
+                <button className="btn-primary" disabled={sending} onClick={async () => {
+                  setSending(true);
+                  const done = await act(deliverOrder(o.id, notes, files), "Delivery submitted.");
+                  setSending(false);
+                  if (done) { setNotes(""); setFiles([]); }
+                }}>{sending ? (files.length ? "Uploading…" : "Sending…") : "Submit delivery"}</button>
               </div>
             )}
             {(s === "in_progress" || s === "revision_requested") && !isFreelancer && <p className="text-sm text-muted">The freelancer is working on this order.</p>}
@@ -99,6 +113,18 @@ export function OrderDetail({ id }: { id: string }) {
             </div>
             {s === "disputed" && <p className="text-sm text-warning">This order is in dispute. An administrator will review it.</p>}
           </section>
+
+          {(o.files ?? []).length > 0 && (
+            <section className="card p-6">
+              <h2 className="font-semibold">Files</h2>
+              <ul className="mt-3 space-y-2">{(o.files ?? []).map((f) => (
+                <li key={f.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line p-3 text-sm">
+                  <span className="min-w-0 truncate">{f.name} <span className="text-muted">· {(f.sizeBytes / 1048576).toFixed(1)} MB · {new Date(f.at).toLocaleDateString()}</span></span>
+                  <button className="btn-secondary px-3 py-1.5" onClick={async () => { const url = await orderFileLink(f.path); if (url) window.open(url, "_blank", "noopener"); else toast({ ok: false, error: "Could not open the file." }); }}>Download</button>
+                </li>
+              ))}</ul>
+            </section>
+          )}
 
           {o.deliveries.length > 0 && (
             <section className="card p-6">
