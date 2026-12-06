@@ -16,7 +16,7 @@ insert into categories (slug, name) values
 
 create table platform_settings (key text primary key, value jsonb not null, updated_at timestamptz not null default now());
 insert into platform_settings (key, value) values
-  ('fees', '{"client_fee_bps":400,"freelancer_fee_bps":400}'),
+  ('fees', '{"client_fee_bps":500,"freelancer_fee_bps":500}'),
   ('moderation', '{"require":false}');
 
 -- ---------- identity ----------
@@ -484,10 +484,10 @@ language sql stable security definer set search_path = public as $$
   select coalesce((select sum(base_minor - freelancer_fee_minor) from orders where freelancer_id = p_user and status = 'completed' and currency = p_currency), 0)
        - coalesce((select sum(amount_minor) from payouts where user_id = p_user and currency = p_currency and status in ('pending','paid')), 0)
 $$;
-create function my_available_balance(p_currency text default 'USD') returns bigint
+create function my_available_balance(p_currency text default 'EUR') returns bigint
 language sql stable security definer set search_path = public as $$ select _available_balance(auth.uid(), p_currency) $$;
 
-create function request_payout(p_amount bigint, p_currency text default 'USD') returns uuid
+create function request_payout(p_amount bigint, p_currency text default 'EUR') returns uuid
 language plpgsql security definer set search_path = public as $$
 declare pid uuid;
 begin

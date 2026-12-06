@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { notFound, useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import type { FormEvent } from "react";
 import { CATEGORIES } from "@/lib/site";
 import { saveProject, submitProposal, setProposalStatus } from "@/lib/demo/actions";
 import { useSession } from "@/lib/demo/store";
-import { minorUnitExponent, toMinorUnits } from "@/lib/domain/money";
+import { BASE_CURRENCY, minorUnitExponent, toMinorUnits } from "@/lib/domain/money";
 import { label, money } from "@/lib/format";
 import { Field } from "./ui";
 import { Loading } from "./guards";
@@ -17,7 +17,7 @@ export function NewProjectForm() {
   const { user, ready } = useSession();
   const router = useRouter();
   const toast = useResult();
-  const [cur, setCur] = useState("USD");
+  const cur = BASE_CURRENCY;
   if (!ready) return <Loading />;
   if (!user)
     return (
@@ -55,7 +55,7 @@ export function NewProjectForm() {
       <Field id="skills" label="Required skills" hint="Comma separated."><input id="skills" name="skills" className="input" /></Field>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field id="budgetType" label="Budget type"><select id="budgetType" name="budgetType" defaultValue="fixed" className="input"><option value="fixed">Fixed price</option><option value="hourly">Hourly</option></select></Field>
-        <Field id="currency" label="Currency"><select id="currency" value={cur} onChange={(e) => setCur(e.target.value)} className="input"><option>USD</option><option>INR</option><option>EUR</option><option>GBP</option></select></Field>
+        <Field id="currency" label="Currency"><input id="currency" value={cur} readOnly className="input" /></Field>
         <Field id="min" label="Minimum budget"><input id="min" name="min" inputMode="decimal" className="input" required /></Field>
         <Field id="max" label="Maximum budget"><input id="max" name="max" inputMode="decimal" className="input" /></Field>
       </div>

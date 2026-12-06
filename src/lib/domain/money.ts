@@ -24,3 +24,6 @@ export function formatMinor(minor: bigint, currency: string): string {
   const body = exp ? `${s.slice(0, -exp)}.${s.slice(-exp)}` : s;
   return `${neg ? "-" : ""}${body} ${currency.toUpperCase()}`;
 }
+
+/** Every price, balance and fee on Mylance is held in this currency. Other currencies are display-only. */
+export const BASE_CURRENCY = "EUR";

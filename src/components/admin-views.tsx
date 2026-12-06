@@ -5,6 +5,7 @@ import { useState, type ReactNode } from "react";
 import { moderateService, resolveDispute, resolveReport, reviewPayout, setSuspended, updateSettings } from "@/lib/demo/actions";
 import { useSession, type Db } from "@/lib/demo/store";
 import { label, money } from "@/lib/format";
+import { BASE_CURRENCY } from "@/lib/domain/money";
 import { FINANCE, METRICS } from "@/lib/admin";
 import { Field } from "./ui";
 import { StatusBadge } from "./cards";
@@ -59,16 +60,16 @@ export function AdminView({ slug }: { slug: string }) {
       "Completed orders": String(completed.length),
       "Open disputes": String(db.disputes.filter((x) => x.status === "open").length),
       "Pending payout requests": String(db.payouts.filter((p) => p.status === "pending").length),
-      "Gross transaction volume": money(vol, "USD"),
-      "Platform fee revenue": money(fees, "USD"),
-      Refunds: money(refunds, "USD"),
+      "Gross transaction volume": money(vol, BASE_CURRENCY),
+      "Platform fee revenue": money(fees, BASE_CURRENCY),
+      Refunds: money(refunds, BASE_CURRENCY),
     };
     const byStatus = db.orders.reduce<Record<string, number>>((a, o) => ({ ...a, [o.status]: (a[o.status] ?? 0) + 1 }), {});
     return (
       <>
         <h1 className="mb-6 text-2xl font-bold">Overview</h1>
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{METRICS.map((m) => <li key={m} className="card p-5"><p className="text-sm text-muted">{m}</p><p className="mt-2 text-2xl font-bold">{values[m]}</p></li>)}</ul>
-        <h2 className="mb-3 mt-8 text-lg font-semibold">Finance (USD)</h2>
+        <h2 className="mb-3 mt-8 text-lg font-semibold">Finance ({BASE_CURRENCY})</h2>
         <p className="mb-3 text-sm text-muted">Transaction volume is the total paid by clients. Platform revenue is only the fees on completed orders. They are reported separately.</p>
         <ul className="grid gap-4 sm:grid-cols-3">{FINANCE.map((m) => <li key={m} className="card p-5"><p className="text-sm text-muted">{m}</p><p className="mt-2 text-2xl font-bold">{values[m]}</p></li>)}</ul>
         <h2 className="mb-3 mt-8 text-lg font-semibold">Orders by status</h2>

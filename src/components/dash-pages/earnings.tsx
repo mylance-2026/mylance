@@ -4,14 +4,14 @@ import { useState, type FormEvent } from "react";
 import { Wallet } from "lucide-react";
 import { balanceOf, requestPayout } from "@/lib/demo/actions";
 import { useSession } from "@/lib/demo/store";
-import { toMinorUnits } from "@/lib/domain/money";
+import { BASE_CURRENCY, toMinorUnits } from "@/lib/domain/money";
 import { money } from "@/lib/format";
 import { EmptyState, Field } from "@/components/ui";
 import { Loading } from "@/components/guards";
 import { StatusBadge } from "@/components/cards";
 import { useResult } from "@/components/toast";
 
-const CUR = "USD";
+const CUR = BASE_CURRENCY;
 
 export default function Earnings() {
   const { db, user } = useSession();

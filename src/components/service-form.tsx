@@ -6,14 +6,13 @@ import type { FormEvent } from "react";
 import { CATEGORIES } from "@/lib/site";
 import { saveService } from "@/lib/demo/actions";
 import { useSession } from "@/lib/demo/store";
-import { minorUnitExponent, toMinorUnits } from "@/lib/domain/money";
+import { BASE_CURRENCY, minorUnitExponent, toMinorUnits } from "@/lib/domain/money";
 import type { Package, Tier } from "@/lib/types";
 import { Field } from "./ui";
 import { Loading } from "./guards";
 import { useResult } from "./toast";
 
 const TIERS: Tier[] = ["basic", "standard", "premium"];
-const CURRENCIES = ["USD", "INR", "EUR", "GBP"];
 
 export function ServiceForm({ id }: { id?: string }) {
   const { db, user, ready } = useSession();
@@ -22,14 +21,14 @@ export function ServiceForm({ id }: { id?: string }) {
   if (!ready) return <Loading />;
   const existing = id ? db.services.find((s) => s.id === id && s.sellerId === user?.id) : undefined;
   if (id && !existing) return <p className="text-muted">Service not found.</p>;
-  const cur = existing?.packages[0]?.currency ?? "USD";
+  const cur = BASE_CURRENCY;
 
   const handle = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const sub = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
     const publish = sub?.value === "publish";
     const f = new FormData(e.currentTarget);
-    const currency = String(f.get("currency"));
+    const currency = BASE_CURRENCY;
     const packages: Package[] = [];
     try {
       for (const t of TIERS) {
@@ -62,7 +61,7 @@ export function ServiceForm({ id }: { id?: string }) {
         <Field id="desc" label="Description"><textarea id="desc" name="desc" rows={6} maxLength={8000} defaultValue={existing?.description} className="input" required /></Field>
         <Field id="tags" label="Skills / tags" hint="Comma separated."><input id="tags" name="tags" defaultValue={existing?.tags.join(", ")} className="input" /></Field>
         <Field id="req" label="Requirements from the client"><textarea id="req" name="req" rows={3} defaultValue={existing?.requirements} className="input" /></Field>
-        <Field id="currency" label="Currency"><select id="currency" name="currency" defaultValue={cur} className="input">{CURRENCIES.map((c) => <option key={c}>{c}</option>)}</select></Field>
+        <Field id="currency" label="Currency"><input id="currency" value={cur} readOnly className="input" /></Field>
       </section>
       <div className="grid gap-4 lg:grid-cols-3">
         {TIERS.map((t) => {

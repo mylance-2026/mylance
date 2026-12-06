@@ -14,9 +14,9 @@ type Store = typeof import("./store");
 let A: Actions;
 let S: Store;
 
-const pkg = (price: number) => ({ tier: "basic" as const, priceMinor: price, currency: "USD", deliveryDays: 3, revisions: 1, description: "", features: [] });
+const pkg = (price: number) => ({ tier: "basic" as const, priceMinor: price, currency: "EUR", deliveryDays: 3, revisions: 1, description: "", features: [] });
 const svc = { title: "Landing page build", description: "A responsive landing page for your product.", categorySlug: "development", tags: [], requirements: "", packages: [pkg(10000)] };
-const proj = { title: "Marketing website", description: "Need a marketing website built with SEO.", categorySlug: "development", skills: [], budgetType: "fixed" as const, minMinor: 10000, maxMinor: 50000, currency: "USD", deadline: "" };
+const proj = { title: "Marketing website", description: "Need a marketing website built with SEO.", categorySlug: "development", skills: [], budgetType: "fixed" as const, minMinor: 10000, maxMinor: 50000, currency: "EUR", deadline: "" };
 
 function user(name: string, role: "client" | "freelancer" | "both" = "both") {
   const r = A.signUp({ name, email: `${name.toLowerCase()}@test.dev`, password: "password123", role });
@@ -65,7 +65,7 @@ describe("service order lifecycle", () => {
     const id = (placed as { data: string }).data;
     const o = () => S.read().orders.find((x) => x.id === id)!;
     expect(o().status).toBe("pending_payment");
-    expect([o().clientFeeMinor, o().freelancerFeeMinor]).toEqual([400, 400]);
+    expect([o().clientFeeMinor, o().freelancerFeeMinor]).toEqual([500, 500]);
 
     // freelancer cannot start before payment, nobody but client can pay
     as("Fiona");
@@ -76,7 +76,7 @@ describe("service order lifecycle", () => {
     expect(A.payOrderLocal(id).ok).toBe(true);
     expect(A.payOrderLocal(id).ok).toBe(false); // replay is rejected
     expect(S.read().payments).toHaveLength(1);
-    expect(S.read().payments[0].amountMinor).toBe(10400);
+    expect(S.read().payments[0].amountMinor).toBe(10500);
 
     as("Fiona");
     expect(A.startOrder(id).ok).toBe(true);

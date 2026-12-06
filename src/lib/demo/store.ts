@@ -69,7 +69,7 @@ export interface Db {
 const blank = (ready: boolean): Db => ({
   ready, sessionUserId: null, users: [], services: [], projects: [], proposals: [], orders: [], payments: [],
   convs: [], notifs: [], reviews: [], favs: [], resets: [], payouts: [], disputes: [], reports: [], audit: [], contacts: [],
-  settings: { clientFeeBps: 400, freelancerFeeBps: 400, requireModeration: false },
+  settings: { clientFeeBps: 500, freelancerFeeBps: 500, requireModeration: false },
 });
 const EMPTY = blank(false);
 

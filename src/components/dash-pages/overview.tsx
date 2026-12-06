@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSession } from "@/lib/demo/store";
 import { balanceOf } from "@/lib/demo/actions";
 import { money } from "@/lib/format";
+import { BASE_CURRENCY } from "@/lib/domain/money";
 import { Loading } from "@/components/guards";
 
 export default function Overview() {
@@ -15,7 +16,7 @@ export default function Overview() {
   const myProjects = db.projects.filter((p) => p.ownerId === user.id).length;
   const unread = db.notifs.filter((n) => n.userId === user.id && !n.read).length;
   const bal = balanceOf(db, user.id);
-  const stats: [string, string][] = [["Active orders", String(active)], ["Completed orders", String(orders.filter((o) => o.status === "completed").length)], ["My services", String(myServices)], ["My projects", String(myProjects)], ["Unread notifications", String(unread)], ["Available balance (USD)", money(bal.available, "USD")]];
+  const stats: [string, string][] = [["Active orders", String(active)], ["Completed orders", String(orders.filter((o) => o.status === "completed").length)], ["My services", String(myServices)], ["My projects", String(myProjects)], ["Unread notifications", String(unread)], [`Available balance (${BASE_CURRENCY})`, money(bal.available, BASE_CURRENCY)]];
   const profileDone = Boolean(user.headline && user.skills.length && user.country);
   return (
     <>

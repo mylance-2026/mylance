@@ -1,6 +1,7 @@
 "use client";
 
 import { calculateFees } from "../domain/fees";
+import { BASE_CURRENCY } from "../domain/money";
 import { canAcceptProposal, canSubmitProposal, isActiveProposal } from "../domain/proposal";
 import { assertTransition, type Actor } from "../domain/order-state";
 import type { OrderStatus } from "../types";
@@ -398,14 +399,14 @@ export function sendContact(name: string, email: string, message: string) {
 }
 
 // ---------- payouts & balances ----------
-export function balanceOf(db: Db, userId: string, currency = "USD") {
+export function balanceOf(db: Db, userId: string, currency = BASE_CURRENCY) {
   const earned = db.orders.filter((o) => o.freelancerId === userId && o.status === "completed" && o.currency === currency).reduce((s, o) => s + o.baseMinor - o.freelancerFeeMinor, 0);
   const pending = db.orders.filter((o) => o.freelancerId === userId && ["payment_confirmed", "in_progress", "delivered", "revision_requested", "disputed"].includes(o.status) && o.currency === currency).reduce((s, o) => s + o.baseMinor - o.freelancerFeeMinor, 0);
   const paidOut = db.payouts.filter((p) => p.userId === userId && p.currency === currency && p.status === "paid").reduce((s, p) => s + p.amountMinor, 0);
   const requested = db.payouts.filter((p) => p.userId === userId && p.currency === currency && p.status === "pending").reduce((s, p) => s + p.amountMinor, 0);
   return { available: earned - paidOut - requested, pending, paidOut, requested };
 }
-export function requestPayout(amountMinor: number, currency = "USD") {
+export function requestPayout(amountMinor: number, currency = BASE_CURRENCY) {
   return run((d, me) => {
     const b = balanceOf(d, me!.id, currency);
     if (!(amountMinor > 0)) throw new Error("Enter an amount.");

@@ -49,7 +49,7 @@ async function newService(seller: string, title = "Landing page build", status =
   const [s] = await q<{ id: string }>(
     "insert into services (seller_id, category_slug, slug, title, description, status) values ($1,'development',$2,$3,'A responsive landing page for your product.',$4) returning id",
     [U[seller], title.toLowerCase().replace(/\W+/g, "-") + Math.random().toString(36).slice(2, 6), title, status]);
-  await q("insert into service_packages (service_id, tier, price_minor, currency, delivery_days, revisions) values ($1,'basic',10000,'USD',3,1)", [s.id]);
+  await q("insert into service_packages (service_id, tier, price_minor, currency, delivery_days, revisions) values ($1,'basic',10000,'EUR',3,1)", [s.id]);
   return s.id;
 }
 const orderRow = async (id: string) => {
@@ -144,7 +144,7 @@ describe("services", () => {
     const s = await newService("fiona", "Protected service");
     await as(U.carl);
     expect((await db.query("update services set title='Stolen title' where id=$1 returning id", [s])).rows).toHaveLength(0);
-    await fails(q("insert into service_packages (service_id,tier,price_minor,currency,delivery_days) values ($1,'premium',1,'USD',1)", [s]), /row-level security/);
+    await fails(q("insert into service_packages (service_id,tier,price_minor,currency,delivery_days) values ($1,'premium',1,'EUR',1)", [s]), /row-level security/);
     expect((await db.query("delete from service_packages where service_id=$1 returning id", [s])).rows).toHaveLength(0);
   });
   it("keeps favourites private and limits portfolio items to 12", async () => {
@@ -170,24 +170,24 @@ describe("orders, fees and the state machine", () => {
 
   it("rejects direct writes to orders and payments", async () => {
     await as(U.carl);
-    await fails(q("insert into orders (client_id, freelancer_id, service_id, title, currency, base_minor, client_fee_bps, freelancer_fee_bps, client_fee_minor, freelancer_fee_minor) values ($1,$2,$3,'x','USD',1,0,0,0,0)", [U.carl, U.fiona, service]), /permission denied/);
+    await fails(q("insert into orders (client_id, freelancer_id, service_id, title, currency, base_minor, client_fee_bps, freelancer_fee_bps, client_fee_minor, freelancer_fee_minor) values ($1,$2,$3,'x','EUR',1,0,0,0,0)", [U.carl, U.fiona, service]), /permission denied/);
     await fails(q("update orders set status='completed'"), /permission denied/);
-    await fails(q("insert into payments (order_id, provider, amount_minor, currency) values (gen_random_uuid(),'x',1,'USD')"), /permission denied/);
+    await fails(q("insert into payments (order_id, provider, amount_minor, currency) values (gen_random_uuid(),'x',1,'EUR')"), /permission denied/);
   });
   it("freezes fees from settings at order time, ignoring later changes", async () => {
     await as(U.carl);
     const [o1] = await q<{ id: string }>("select place_service_order($1,'basic','Please build my landing page') id", [service]);
     let o = await orderRow(o1.id);
-    expect([o.client_fee_bps, o.freelancer_fee_bps, o.client_fee_minor, o.freelancer_fee_minor, o.base_minor]).toEqual([400, 400, 400, 400, 10000]);
+    expect([o.client_fee_bps, o.freelancer_fee_bps, o.client_fee_minor, o.freelancer_fee_minor, o.base_minor]).toEqual([500, 500, 500, 500, 10000]);
     await as("service");
     await q(`update platform_settings set value='{"client_fee_bps":250,"freelancer_fee_bps":1000}' where key='fees'`);
     await as(U.carl);
     const [o2] = await q<{ id: string }>("select place_service_order($1,'basic','Another order for the same service') id", [service]);
     o = await orderRow(o2.id);
     expect([o.client_fee_bps, o.freelancer_fee_bps, o.client_fee_minor, o.freelancer_fee_minor]).toEqual([250, 1000, 250, 1000]);
-    expect((await orderRow(o1.id)).client_fee_bps).toBe(400);
+    expect((await orderRow(o1.id)).client_fee_bps).toBe(500);
     await as("service");
-    await q(`update platform_settings set value='{"client_fee_bps":400,"freelancer_fee_bps":400}' where key='fees'`);
+    await q(`update platform_settings set value='{"client_fee_bps":500,"freelancer_fee_bps":500}' where key='fees'`);
   });
   it("refuses invalid orders", async () => {
     const draft = await newService("fiona", "Not for sale", "draft");
@@ -280,7 +280,7 @@ describe("reviews, disputes and payouts", () => {
     const [{ id }] = await q<{ id: string }>("select place_service_order($1,'basic','Please build my landing page') id", [s]);
     await as("service");
     await q("select system_order_transition($1,'payment_confirmed')", [id]);
-    await q("insert into payments (order_id, provider, provider_ref, status, amount_minor, currency) values ($1,'test','ref-1','succeeded',10400,'USD')", [id]);
+    await q("insert into payments (order_id, provider, provider_ref, status, amount_minor, currency) values ($1,'test','ref-1','succeeded',10500,'EUR')", [id]);
     await as(U.fiona); await q("select order_transition($1,'in_progress')", [id]);
     await as(U.carl);
     await fails(q("select order_transition($1,'disputed')", [id]), /use_open_dispute/);
@@ -298,24 +298,24 @@ describe("reviews, disputes and payouts", () => {
   });
   it("pays out only the available balance, net of the frozen freelancer fee", async () => {
     await as(U.fiona);
-    const before = (await q<{ b: string }>("select my_available_balance('USD') b"))[0].b;
+    const before = (await q<{ b: string }>("select my_available_balance('EUR') b"))[0].b;
     const id = await completedOrder();
     void id;
     await as(U.fiona);
-    const after = BigInt((await q<{ b: string }>("select my_available_balance('USD') b"))[0].b);
+    const after = BigInt((await q<{ b: string }>("select my_available_balance('EUR') b"))[0].b);
     expect(after - BigInt(before)).toBe(9600n);
-    await fails(q("select request_payout($1,'USD')", [after + 1n]), /insufficient_balance/);
-    await fails(q("select request_payout(0,'USD')"), /bad_amount/);
-    await q("select request_payout($1,'USD')", [after]);
-    expect(String((await q<{ b: string }>("select my_available_balance('USD') b"))[0].b)).toBe("0");
-    await fails(q("select request_payout(1,'USD')"), /insufficient_balance/);
+    await fails(q("select request_payout($1,'EUR')", [after + 1n]), /insufficient_balance/);
+    await fails(q("select request_payout(0,'EUR')"), /bad_amount/);
+    await q("select request_payout($1,'EUR')", [after]);
+    expect(String((await q<{ b: string }>("select my_available_balance('EUR') b"))[0].b)).toBe("0");
+    await fails(q("select request_payout(1,'EUR')"), /insufficient_balance/);
     await as(U.carl);
     expect(await q("select * from payouts")).toHaveLength(0);
-    await fails(q("insert into payouts (user_id, amount_minor, currency) values ($1,1,'USD')", [U.carl]), /permission denied/);
+    await fails(q("insert into payouts (user_id, amount_minor, currency) values ($1,1,'EUR')", [U.carl]), /permission denied/);
   });
   it("keeps the ledger append-only", async () => {
     await as("service");
-    await q("insert into ledger_entries (journal_id, account, debit_minor, currency) values (gen_random_uuid(),'cash',100,'USD')");
+    await q("insert into ledger_entries (journal_id, account, debit_minor, currency) values (gen_random_uuid(),'cash',100,'EUR')");
     await fails(q("update ledger_entries set debit_minor=1"), /immutable/);
     await fails(q("delete from ledger_entries"), /immutable/);
     await as(U.carl);
@@ -326,11 +326,11 @@ describe("reviews, disputes and payouts", () => {
 describe("projects and proposals", () => {
   async function publishedProject(owner = "carl") {
     await as(U[owner]);
-    const [p] = await q<{ id: string }>("insert into projects (owner_id,title,description,budget_type,budget_min_minor,budget_max_minor,currency,status) values ($1,'Marketing website','Need a marketing website built with SEO.','fixed',10000,50000,'USD','published') returning id", [U[owner]]);
+    const [p] = await q<{ id: string }>("insert into projects (owner_id,title,description,budget_type,budget_min_minor,budget_max_minor,currency,status) values ($1,'Marketing website','Need a marketing website built with SEO.','fixed',10000,50000,'EUR','published') returning id", [U[owner]]);
     return p.id;
   }
   const propose = (who: string, project: string, price = 30000) =>
-    q<{ id: string }>("insert into proposals (project_id,freelancer_id,cover_letter,price_minor,currency,delivery_days) values ($1,$2,'I can build this for you quickly and well.',$3,'USD',7) returning id", [project, U[who], price]);
+    q<{ id: string }>("insert into proposals (project_id,freelancer_id,cover_letter,price_minor,currency,delivery_days) values ($1,$2,'I can build this for you quickly and well.',$3,'EUR',7) returning id", [project, U[who], price]);
 
   it("lets only open, foreign projects receive one active proposal per freelancer", async () => {
     const pj = await publishedProject();
@@ -340,8 +340,8 @@ describe("projects and proposals", () => {
     await propose("fiona", pj);
     await fails(propose("fiona", pj), /duplicate key/);                  // second active proposal
     await as(U.carl);
-    await fails(q("insert into proposals (project_id,freelancer_id,cover_letter,price_minor,currency,delivery_days,status) values ($1,$2,'I can build this for you quickly and well.',1,'USD',1,'accepted')", [pj, U.eve]), /row-level security/);
-    const draft = (await q<{ id: string }>("insert into projects (owner_id,title,description,budget_type,currency) values ($1,'Draft project','This project is still a draft only.','fixed','USD') returning id", [U.carl]))[0].id;
+    await fails(q("insert into proposals (project_id,freelancer_id,cover_letter,price_minor,currency,delivery_days,status) values ($1,$2,'I can build this for you quickly and well.',1,'EUR',1,'accepted')", [pj, U.eve]), /row-level security/);
+    const draft = (await q<{ id: string }>("insert into projects (owner_id,title,description,budget_type,currency) values ($1,'Draft project','This project is still a draft only.','fixed','EUR') returning id", [U.carl]))[0].id;
     await as(U.eve);
     await fails(propose("eve", draft), /row-level security/);            // project not open
     expect(await q("select id from projects where id=$1", [draft])).toHaveLength(0);

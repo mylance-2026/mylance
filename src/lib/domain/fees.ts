@@ -1,4 +1,4 @@
-/** Rates are basis points (400 = 4%). Rounding: half-up, integer only. */
+/** Rates are basis points (500 = 5%). Rounding: half-up, integer only. */
 export interface FeeRates {
   clientFeeBps: number;
   freelancerFeeBps: number;
