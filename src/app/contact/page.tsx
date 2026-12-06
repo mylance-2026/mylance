@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/ui";
 import { ContactForm } from "@/components/contact-form";
 
-export const metadata: Metadata = { title: "Contact" };
+export const metadata: Metadata = { title: "Contact Mylance", description: "Questions about hiring or freelancing on Mylance? Send us a message and the team will reply by email.", alternates: { canonical: "/contact" } };
 
 export default function Contact() {
   return (

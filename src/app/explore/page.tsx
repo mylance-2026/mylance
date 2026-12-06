@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/ui";
 import { ExploreClient } from "./explore-client";
 
-export const metadata: Metadata = { title: "Explore services" };
+export const metadata: Metadata = { title: "Explore freelance services", description: "Browse fixed-price services from skilled freelancers in India: web development, design, writing, marketing, video and more. Compare packages, prices and delivery times.", alternates: { canonical: "/explore" } };
 
 export default function ExplorePage() {
   return (

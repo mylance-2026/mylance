@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { PageHeader, Prose } from "@/components/ui";
 
-export const metadata: Metadata = { title: "Privacy Policy" };
+export const metadata: Metadata = { title: "Privacy Policy", description: "How Mylance collects, uses and protects your personal data.", alternates: { canonical: "/privacy" } };
 
 export default function Privacy() {
   return (

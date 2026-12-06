@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/ui";
 
-export const metadata: Metadata = { title: "Pricing" };
+export const metadata: Metadata = { title: "Pricing and fees", description: "Joining Mylance is free. A 5% service fee applies to clients and 5% to freelancers on each order, shown before you commit. Prices in euros.", alternates: { canonical: "/pricing" } };
 
 export default function PricingPage() {
   return (

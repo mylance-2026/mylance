@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/ui";
 
-export const metadata: Metadata = { title: "How it works" };
+export const metadata: Metadata = { title: "How Mylance works", description: "How to hire a freelancer on Mylance: find a service or post a project, agree on price, work together and approve the delivery before the freelancer is paid.", alternates: { canonical: "/how-it-works" } };
 
 const FLOWS = [
   {

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { PageHeader, Prose } from "@/components/ui";
 
-export const metadata: Metadata = { title: "About" };
+export const metadata: Metadata = { title: "About Mylance", description: "Mylance bridges skilled freelancers in India and clients worldwide, so great work is paid fairly. Connect, grow, succeed.", alternates: { canonical: "/about" } };
 
 export default function About() {
   return (

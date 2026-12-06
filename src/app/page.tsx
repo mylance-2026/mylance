@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import {
   Search, ShieldCheck, Wallet, MessageSquare, FileCheck2, Users, Briefcase, ArrowRight, Check, Plus, Mail,
@@ -26,6 +27,8 @@ const FAQ = [
   { q: "Can I be both a client and a freelancer?", a: "Yes. One account can hire and sell." },
   { q: "How are disputes handled?", a: "Either party can open a dispute on an order, and the Mylance team reviews it." },
 ];
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 const SLOGAN = ["Connect", "Grow", "Succeed"];
 const WRAP = "mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-12";

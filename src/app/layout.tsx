@@ -6,19 +6,43 @@ import { SiteFooter } from "@/components/site-footer";
 import { ToastProvider } from "@/components/toast";
 import { PreviewBanner } from "@/components/guards";
 import { Aurora } from "@/components/aurora";
+import { SITE_URL, jsonLd } from "@/lib/server/public-data";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
+const DESCRIPTION =
+  "Mylance connects businesses worldwide with skilled freelancers from India: developers, designers, writers and marketers. Clear prices, secure orders, transparent fees.";
+
 export const metadata: Metadata = {
-  title: { default: "Mylance — Find the right talent. Get work done.", template: "%s | Mylance" },
-  description: "Mylance helps businesses discover skilled professionals, hire confidently, manage projects and pay through a transparent marketplace.",
+  metadataBase: new URL(SITE_URL),
+  title: { default: "Mylance — Hire skilled freelancers from India | Connect, grow, succeed", template: "%s | Mylance" },
+  description: DESCRIPTION,
+  applicationName: "Mylance",
+  keywords: ["freelance marketplace", "hire freelancers", "Indian freelancers", "hire developers India", "freelance designers", "outsourcing", "remote talent", "Mylance"],
+  openGraph: { type: "website", siteName: "Mylance", url: "/", title: "Mylance — Hire skilled freelancers from India", description: DESCRIPTION, locale: "en_US" },
+  twitter: { card: "summary_large_image", title: "Mylance — Hire skilled freelancers from India", description: DESCRIPTION },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
+  verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION } : undefined,
+  category: "business",
+};
+
+const ORGANIZATION = {
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "Organization", "@id": `${SITE_URL}/#org`, name: "Mylance", url: SITE_URL, logo: `${SITE_URL}/logo.png`, slogan: "Connect, grow, succeed" },
+    {
+      "@type": "WebSite", "@id": `${SITE_URL}/#website`, name: "Mylance", url: SITE_URL, publisher: { "@id": `${SITE_URL}/#org` },
+      potentialAction: { "@type": "SearchAction", target: { "@type": "EntryPoint", urlTemplate: `${SITE_URL}/explore?q={search_term_string}` }, "query-input": "required name=search_term_string" },
+    },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ORGANIZATION) }} />
         <Aurora />
         <ToastProvider>
           <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-primary focus:px-3 focus:py-2">Skip to content</a>

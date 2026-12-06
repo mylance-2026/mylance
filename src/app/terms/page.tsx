@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { PageHeader, Prose } from "@/components/ui";
 
-export const metadata: Metadata = { title: "Terms of Service" };
+export const metadata: Metadata = { title: "Terms of Service", description: "The terms for using Mylance as a client or freelancer: orders, fees, payments, payouts and disputes.", alternates: { canonical: "/terms" } };
 
 export default function Terms() {
   return (

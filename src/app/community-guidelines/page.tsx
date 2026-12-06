@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { PageHeader, Prose } from "@/components/ui";
 
-export const metadata: Metadata = { title: "Community Guidelines" };
+export const metadata: Metadata = { title: "Community Guidelines", description: "The rules that keep Mylance fair and safe for clients and freelancers.", alternates: { canonical: "/community-guidelines" } };
 
 export default function Guidelines() {
   return (

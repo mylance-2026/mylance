@@ -3,7 +3,7 @@ import Link from "next/link";
 import { CATEGORIES } from "@/lib/site";
 import { PageHeader } from "@/components/ui";
 
-export const metadata: Metadata = { title: "Categories" };
+export const metadata: Metadata = { title: "Freelance categories", description: "Find freelancers by field: development, design, writing, marketing, video, audio, business, data, translation and mobile apps.", alternates: { canonical: "/categories" } };
 
 export default function CategoriesPage() {
   return (
