@@ -15,7 +15,7 @@ export function ServiceDetail({ slug }: { slug: string }) {
   const { db, user, ready } = useSession();
   const router = useRouter();
   const toast = useResult();
-  if (!ready) return <div className="mx-auto max-w-6xl px-4 py-10"><Loading /></div>;
+  if (!ready) return <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-12 py-10"><Loading /></div>;
   const s = db.services.find((x) => x.slug === slug);
   const seller = s && db.users.find((u) => u.id === s.sellerId);
   const canSee = s && (isPublic(s) || user?.id === s.sellerId || user?.isAdmin);
@@ -37,7 +37,7 @@ export function ServiceDetail({ slug }: { slug: string }) {
   };
 
   return (
-    <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 lg:grid-cols-[minmax(0,1fr)_380px]">
+    <div className="mx-auto grid max-w-[1440px] gap-8 px-4 sm:px-6 lg:px-12 py-10 lg:grid-cols-[minmax(0,1fr)_380px]">
       <div>
         {!isPublic(s) && <p className="glossy-pill mb-4 inline-block px-4 py-1.5 text-xs text-warning">Not public: {s.status} / {s.moderation}</p>}
         <h1 className="text-3xl font-bold tracking-tight">{s.title}</h1>

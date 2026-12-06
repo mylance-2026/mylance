@@ -11,5 +11,5 @@ async function Inner({ params }: { params: PageProps<"/services/[slug]/checkout"
 }
 
 export default function Page(props: PageProps<"/services/[slug]/checkout">) {
-  return <Suspense fallback={<div className="mx-auto max-w-5xl px-4 py-10"><Loading /></div>}><Inner params={props.params} /></Suspense>;
+  return <Suspense fallback={<div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-12 py-10"><Loading /></div>}><Inner params={props.params} /></Suspense>;
 }

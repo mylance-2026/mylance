@@ -48,7 +48,7 @@ export function ExploreClient({ initialCategory }: { initialCategory?: string })
   }, [db, qd, urlQ, cat, min, max, days, sort]);
 
   return (
-    <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 lg:grid-cols-[260px_minmax(0,1fr)]">
+    <div className="mx-auto grid max-w-[1440px] gap-8 px-4 sm:px-6 lg:px-12 py-10 lg:grid-cols-[260px_minmax(0,1fr)]">
       <form role="search" onSubmit={(e) => e.preventDefault()} className="card h-fit space-y-5 p-5">
         <div><label htmlFor="q" className="label">Keyword</label><input id="q" type="search" value={q} onChange={(e) => setQ(e.target.value)} className="input" placeholder="e.g. logo design" /></div>
         <div>

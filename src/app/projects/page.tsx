@@ -25,7 +25,7 @@ export default function Projects() {
   return (
     <>
       <PageHeader title="Browse projects" subtitle="Open briefs from clients. Submit a proposal to get hired." />
-      <div className="mx-auto max-w-6xl px-4 py-10">
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-12 py-10">
         <form role="search" onSubmit={(e) => e.preventDefault()} className="mb-6 grid gap-3 sm:grid-cols-[minmax(0,1fr)_220px]">
           <label className="sr-only" htmlFor="pq">Search projects</label>
           <input id="pq" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search projects or skills" className="input" />

@@ -19,7 +19,7 @@ export function CheckoutForm({ slug }: { slug: string }) {
   const urlTier = useQueryParam("tier");
   const [tierSel, setTier] = useState<string | null>(null);
   const tier = tierSel ?? urlTier;
-  if (!ready) return <div className="mx-auto max-w-5xl px-4 py-10"><Loading /></div>;
+  if (!ready) return <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-12 py-10"><Loading /></div>;
   const s = db.services.find((x) => x.slug === slug);
   if (!s || !isPublic(s)) notFound();
   const p = s.packages.find((x) => x.tier === tier) ?? s.packages[0];
@@ -34,7 +34,7 @@ export function CheckoutForm({ slug }: { slug: string }) {
   };
 
   return (
-    <div className="mx-auto grid max-w-5xl gap-8 px-4 py-10 lg:grid-cols-[minmax(0,1fr)_360px]">
+    <div className="mx-auto grid max-w-[1200px] gap-8 px-4 sm:px-6 lg:px-12 py-10 lg:grid-cols-[minmax(0,1fr)_360px]">
       {user ? (
         <form onSubmit={submit} className="card space-y-5 p-6">
           <h1 className="text-2xl font-bold">Order requirements</h1>

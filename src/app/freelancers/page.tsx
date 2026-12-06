@@ -23,7 +23,7 @@ export default function Freelancers() {
   return (
     <>
       <PageHeader title="Find freelancers" subtitle="Browse profiles by skill and experience. Profiles with a headline are listed." />
-      <div className="mx-auto max-w-6xl px-4 py-10">
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-12 py-10">
         <form role="search" onSubmit={(e) => e.preventDefault()} className="mb-6"><label className="sr-only" htmlFor="fq">Search freelancers</label><input id="fq" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name, headline or skill" className="input" /></form>
         {!db.ready ? <Loading /> : rows.length === 0 ? (
           <EmptyState icon={Users} title="No freelancers found" body="Freelancer profiles appear here once people join and add a headline." action={{ href: "/signup?role=freelancer", label: "Join as a freelancer" }} />

@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 
 export function PageHeader({ title, subtitle }: { title: string; subtitle?: string }) {
   return (
-    <div className="relative mx-auto max-w-6xl px-4 pb-6 pt-14 md:pt-20">
+    <div className="relative mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-12 pb-6 pt-14 md:pt-20">
       <div aria-hidden className="pointer-events-none absolute -top-10 left-0 h-56 w-[min(36rem,90vw)] rounded-full bg-[radial-gradient(closest-side,rgba(59,130,246,0.35),transparent)] blur-2xl" />
       <h1 className="relative max-w-4xl text-4xl font-bold leading-[1.08] tracking-tight md:text-5xl">
         <span className="text-gradient">{title}</span>

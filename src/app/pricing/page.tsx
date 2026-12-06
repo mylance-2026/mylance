@@ -7,7 +7,7 @@ export default function PricingPage() {
   return (
     <>
       <PageHeader title="Pricing" subtitle="No subscription. A service fee applies to completed orders." />
-      <div className="mx-auto grid max-w-6xl gap-4 px-4 py-10 md:grid-cols-2">
+      <div className="mx-auto grid max-w-[1440px] gap-4 px-4 sm:px-6 lg:px-12 py-10 md:grid-cols-2">
         <section className="card p-6">
           <h2 className="text-lg font-semibold">Clients</h2>
           <p className="mt-2 text-3xl font-bold">5% <span className="text-base font-normal text-muted">service fee</span></p>
@@ -19,7 +19,7 @@ export default function PricingPage() {
           <p className="mt-3 text-sm text-muted">Deducted from the agreed price of each order. Currency conversion and transfer fees on payouts are paid by the freelancer.</p>
         </section>
       </div>
-      <p className="mx-auto max-w-6xl px-4 text-sm text-muted">
+      <p className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-12 text-sm text-muted">
         Example: on a €1,000 order, the client pays €1,050 and the freelancer receives €950. Rates are configurable and may change; the rate in force when an order is created is the one that applies to it.
       </p>
     </>

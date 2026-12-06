@@ -11,7 +11,6 @@ export function Aurora() {
       <span className="aurora-blob aurora-b" />
       <span className="aurora-blob aurora-c" />
       <span className="aurora-blob aurora-d" />
-      <span className="aurora-ring" />
       <span className="aurora-grid" />
       <span className="aurora-fade" />
     </div>

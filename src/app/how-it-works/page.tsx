@@ -23,7 +23,7 @@ export default function HowItWorks() {
   return (
     <>
       <PageHeader title="How Mylance works" subtitle="Two ways to hire, one clear order process." />
-      <div className="mx-auto grid max-w-6xl gap-4 px-4 py-10 md:grid-cols-3">
+      <div className="mx-auto grid max-w-[1440px] gap-4 px-4 sm:px-6 lg:px-12 py-10 md:grid-cols-3">
         {FLOWS.map((f) => (
           <section key={f.title} className="card p-6">
             <h2 className="text-lg font-semibold">{f.title}</h2>
@@ -33,7 +33,7 @@ export default function HowItWorks() {
           </section>
         ))}
       </div>
-      <div className="mx-auto max-w-6xl px-4">
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-12">
         <Link href="/signup" className="btn-primary">Create an account</Link>
       </div>
     </>

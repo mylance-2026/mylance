@@ -40,7 +40,7 @@ export function SiteHeader() {
   );
 
   return (
-    <header className="sticky top-3 z-40 mx-3 mt-3 rounded-[1.75rem] border border-white/10 bg-[rgba(13,24,48,0.6)] bg-gradient-to-b from-white/[0.12] to-white/[0.02] shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_16px_40px_-16px_rgba(0,0,0,0.85)] backdrop-blur-xl md:mx-auto md:w-full md:max-w-6xl">
+    <header className="sticky top-3 z-40 mx-3 mt-3 rounded-[1.75rem] border border-white/10 bg-[rgba(11,19,38,0.9)] bg-gradient-to-b from-white/[0.10] to-white/[0.02] shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_16px_40px_-16px_rgba(0,0,0,0.85)] md:mx-auto md:w-[calc(100%-3rem)] md:max-w-[1344px] lg:w-[calc(100%-6rem)]">
       <div className="grid h-16 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 px-4 md:px-5">
         <Logo />
         <nav aria-label="Primary" className="hidden min-w-0 justify-center overflow-hidden xl:flex">

@@ -12,7 +12,7 @@ export function FreelancerProfile({ username }: { username: string }) {
   const { db, user, ready } = useSession();
   const router = useRouter();
   const toast = useResult();
-  if (!ready) return <div className="mx-auto max-w-6xl px-4 py-10"><Loading /></div>;
+  if (!ready) return <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-12 py-10"><Loading /></div>;
   const f = db.users.find((u) => u.username === username);
   if (!f || f.suspended) notFound();
   const services = db.services.filter((s) => s.sellerId === f.id && isPublic(s));
@@ -27,7 +27,7 @@ export function FreelancerProfile({ username }: { username: string }) {
   };
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 px-4 py-10">
+    <div className="mx-auto max-w-[1440px] space-y-6 px-4 sm:px-6 lg:px-12 py-10">
       <section className="card flex flex-col gap-6 p-6 md:flex-row md:items-center md:p-8">
         <span className="grid h-24 w-24 shrink-0 place-items-center rounded-full bg-gradient-to-b from-accent to-primary-hover text-3xl font-bold shadow-[inset_0_2px_0_rgba(255,255,255,0.5)]">{f.name[0]?.toUpperCase()}</span>
         <div className="flex-1">

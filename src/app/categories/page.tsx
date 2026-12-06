@@ -9,7 +9,7 @@ export default function CategoriesPage() {
   return (
     <>
       <PageHeader title="Categories" subtitle="Browse talent by area of expertise." />
-      <ul className="mx-auto grid max-w-6xl gap-4 px-4 py-10 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="mx-auto grid max-w-[1440px] gap-4 px-4 sm:px-6 lg:px-12 py-10 sm:grid-cols-2 lg:grid-cols-3">
         {CATEGORIES.map((c) => (
           <li key={c.slug}>
             <Link href={`/categories/${c.slug}`} className="card flex h-full gap-4 p-5 transition-colors hover:border-accent">
