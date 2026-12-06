@@ -46,7 +46,7 @@ export function OrderDetail({ id }: { id: string }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">{o.title}</h1><StatusBadge status={s} />
       </div>
-      <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="space-y-6">
           <section className="card p-6">
             <h2 className="font-semibold">Requirements</h2>

@@ -34,7 +34,7 @@ export function CheckoutForm({ slug }: { slug: string }) {
   };
 
   return (
-    <div className="mx-auto grid max-w-5xl gap-8 px-4 py-10 lg:grid-cols-[1fr_360px]">
+    <div className="mx-auto grid max-w-5xl gap-8 px-4 py-10 lg:grid-cols-[minmax(0,1fr)_360px]">
       {user ? (
         <form onSubmit={submit} className="card space-y-5 p-6">
           <h1 className="text-2xl font-bold">Order requirements</h1>

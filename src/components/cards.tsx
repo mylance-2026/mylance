@@ -3,13 +3,28 @@ import { Clock, Wallet } from "lucide-react";
 import type { ProjectRec, ServiceRec, User } from "@/lib/demo/store";
 import { label, money } from "@/lib/format";
 import { FavButton } from "./fav-button";
+import { CATEGORIES } from "@/lib/site";
+
+/** An abstract cover in the site's blues, different for each service, with its category's icon. */
+function Cover({ seed, category }: { seed: string; category: string }) {
+  let h = 0;
+  for (const ch of seed) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const x1 = 15 + (h % 50), y1 = 10 + ((h >> 5) % 40), x2 = 50 + ((h >> 9) % 45), y2 = 45 + ((h >> 13) % 50), a = (h >> 3) % 360;
+  const Icon = CATEGORIES.find((c) => c.slug === category)?.icon;
+  return (
+    <div aria-hidden className="relative mb-4 h-36 overflow-hidden rounded-2xl ring-1 ring-white/10"
+      style={{ background: `radial-gradient(circle at ${x1}% ${y1}%, rgba(141,187,255,0.75), transparent 45%), radial-gradient(circle at ${x2}% ${y2}%, rgba(29,78,216,0.95), transparent 55%), conic-gradient(from ${a}deg, #0d1830, #2563eb, #0d1830, #3b82f6, #0d1830)` }}>
+      {Icon && <Icon size={30} className="absolute bottom-3 left-3 text-white/85 drop-shadow" />}
+    </div>
+  );
+}
 
 export function ServiceCard({ s, seller }: { s: ServiceRec; seller?: User }) {
   const from = s.packages.reduce((m, p) => Math.min(m, p.priceMinor), Infinity);
   return (
     <div className="relative h-full">
       <Link href={`/services/${s.slug}`} className="card flex h-full flex-col p-5 transition-transform hover:-translate-y-0.5">
-        <div className="mb-4 h-32 rounded-2xl bg-gradient-to-br from-primary/40 to-elevated" aria-hidden />
+        <Cover seed={s.slug} category={s.categorySlug} />
         <h3 className="font-semibold">{s.title}</h3>
         {seller && <p className="mt-1 text-sm text-muted">by {seller.name}</p>}
         <p className="mt-auto pt-4 text-sm"><span className="text-muted">Starting at</span> <strong>{money(from, s.packages[0].currency)}</strong></p>
@@ -22,7 +37,7 @@ export function ServiceCard({ s, seller }: { s: ServiceRec; seller?: User }) {
 export function FreelancerCard({ f }: { f: User }) {
   return (
     <Link href={`/freelancers/${f.username}`} className="card flex h-full flex-col gap-3 p-5 transition-transform hover:-translate-y-0.5">
-      <span className="grid h-12 w-12 place-items-center rounded-full bg-gradient-to-b from-accent to-primary-hover font-bold">{f.name[0]?.toUpperCase()}</span>
+      <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#8dbbff] via-primary to-[#1d4ed8] font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.5)]">{f.name[0]?.toUpperCase()}</span>
       <div><h3 className="font-semibold">{f.name}</h3><p className="text-sm text-muted">{f.headline || "No headline yet"}</p></div>
       <ul className="flex flex-wrap gap-2">{f.skills.slice(0, 6).map((k) => <li key={k} className="glossy-pill px-3 py-1 text-xs">{k}</li>)}</ul>
     </Link>

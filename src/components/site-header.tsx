@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { Bell, Menu, X } from "lucide-react";
 import { Logo } from "./logo";
@@ -10,17 +10,24 @@ import { useSession } from "@/lib/demo/store";
 import { logOut } from "@/lib/demo/actions";
 import { useResult } from "./toast";
 
+/**
+ * Three fixed columns (logo | links | account) so that nothing pushes into its neighbour when a
+ * browser translates the labels into a longer language: the middle column shrinks and the links
+ * stay on one line. Below xl the links move into the menu.
+ */
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const { db, user, ready } = useSession();
   const router = useRouter();
+  const path = usePathname();
   const toast = useResult();
   const unread = user ? db.notifs.filter((n) => n.userId === user.id && !n.read).length : 0;
   const out = () => { toast(logOut(), "Logged out."); setOpen(false); router.push("/"); };
+  const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
 
-  const account = !ready ? null : user ? (
+  const account = !ready ? <span className="h-10 w-44" aria-hidden /> : user ? (
     <>
-      <Link href="/dashboard/notifications" className="glossy-pill relative grid h-10 w-10 place-items-center" aria-label={`Notifications${unread ? `, ${unread} unread` : ""}`}>
+      <Link href="/dashboard/notifications" className="glossy-pill relative grid h-10 w-10 shrink-0 place-items-center" aria-label={`Notifications${unread ? `, ${unread} unread` : ""}`}>
         <Bell size={16} aria-hidden />
         {unread > 0 && <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-[10px] font-bold">{unread}</span>}
       </Link>
@@ -35,18 +42,28 @@ export function SiteHeader() {
   );
 
   return (
-    <header className="sticky top-3 z-40 mx-3 mt-3 rounded-full border border-line bg-surface/70 bg-gradient-to-b from-white/15 to-white/[0.02] shadow-[inset_0_1.5px_0_rgba(255,255,255,0.3),0_12px_32px_-12px_rgba(0,0,0,0.8)] backdrop-blur-xl md:mx-auto md:max-w-6xl">
-      <div className="flex h-14 items-center justify-between px-4 md:px-6">
+    <header className="sticky top-3 z-40 mx-3 mt-3 rounded-[1.75rem] border border-white/10 bg-[rgba(13,24,48,0.6)] bg-gradient-to-b from-white/[0.12] to-white/[0.02] shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_16px_40px_-16px_rgba(0,0,0,0.85)] backdrop-blur-xl md:mx-auto md:max-w-6xl">
+      <div className="grid h-16 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 px-4 md:px-5">
         <Logo />
-        <nav aria-label="Primary" className="hidden items-center gap-5 lg:flex">
-          {NAV.map((n) => (
-            <Link key={n.href} href={n.href} className="text-sm text-muted hover:text-fg">{n.label}</Link>
-          ))}
+        <nav aria-label="Primary" className="hidden min-w-0 justify-center overflow-hidden xl:flex">
+          <ul className="flex min-w-0 items-center gap-1 rounded-full bg-white/[0.04] p-1 ring-1 ring-white/5">
+            {NAV.map((n) => (
+              <li key={n.href} className="min-w-0">
+                <Link
+                  href={n.href}
+                  aria-current={isActive(n.href) ? "page" : undefined}
+                  className={`block truncate rounded-full px-3.5 py-1.5 text-sm transition-colors ${isActive(n.href) ? "bg-primary/20 text-fg ring-1 ring-accent/40" : "text-muted hover:bg-white/5 hover:text-fg"}`}
+                >
+                  {n.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </nav>
-        <div className="hidden items-center gap-3 lg:flex">{account}</div>
+        <div className="col-start-3 hidden items-center justify-end gap-2.5 xl:flex">{account}</div>
         <button
           type="button"
-          className="rounded-full p-2 text-fg lg:hidden"
+          className="col-start-3 justify-self-end rounded-full p-2 text-fg ring-1 ring-white/10 hover:bg-white/5 xl:hidden"
           aria-expanded={open}
           aria-controls="mobile-nav"
           aria-label={open ? "Close menu" : "Open menu"}
@@ -56,11 +73,18 @@ export function SiteHeader() {
         </button>
       </div>
       {open && (
-        <nav id="mobile-nav" aria-label="Mobile" className="border-t border-line px-4 pb-4 lg:hidden">
-          <ul className="flex flex-col py-2">
+        <nav id="mobile-nav" aria-label="Mobile" className="border-t border-white/10 px-4 pb-4 xl:hidden">
+          <ul className="grid gap-1 py-3 sm:grid-cols-2">
             {NAV.map((n) => (
               <li key={n.href}>
-                <Link href={n.href} onClick={() => setOpen(false)} className="block py-3 text-fg">{n.label}</Link>
+                <Link
+                  href={n.href}
+                  onClick={() => setOpen(false)}
+                  aria-current={isActive(n.href) ? "page" : undefined}
+                  className={`block rounded-2xl px-4 py-3 ${isActive(n.href) ? "bg-primary/20 text-fg" : "text-fg hover:bg-white/5"}`}
+                >
+                  {n.label}
+                </Link>
               </li>
             ))}
           </ul>

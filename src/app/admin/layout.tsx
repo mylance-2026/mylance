@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Admin", robots: { index: false, foll
 
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
-    <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 md:grid-cols-[200px_1fr]">
+    <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 md:grid-cols-[200px_minmax(0,1fr)]">
       <AdminNav />
       <div className="min-w-0"><RequireAuth admin>{children}</RequireAuth></div>
     </div>

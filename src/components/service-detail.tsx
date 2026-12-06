@@ -37,7 +37,7 @@ export function ServiceDetail({ slug }: { slug: string }) {
   };
 
   return (
-    <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 lg:grid-cols-[1fr_380px]">
+    <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 lg:grid-cols-[minmax(0,1fr)_380px]">
       <div>
         {!isPublic(s) && <p className="glossy-pill mb-4 inline-block px-4 py-1.5 text-xs text-warning">Not public: {s.status} / {s.moderation}</p>}
         <h1 className="text-3xl font-bold tracking-tight">{s.title}</h1>
