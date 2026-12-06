@@ -63,7 +63,8 @@ async function me(): Promise<string | null> {
   return data.user?.id ?? null;
 }
 /** Runs a Supabase write, then reloads the page data. */
-async function write<T>(fn: (uid: string) => Promise<{ data?: T; error: { message?: string; code?: string } | null }>, opts: { auth?: boolean } = {}): Promise<Res<T>> {
+type DbResult<T> = { data?: T | null; error: { message?: string; code?: string } | null };
+async function write<T>(fn: (uid: string) => PromiseLike<DbResult<T>>, opts: { auth?: boolean } = {}): Promise<Res<T>> {
   const uid = await me();
   if (opts.auth !== false && !uid) return fail("Please log in first.");
   const { data, error } = await fn(uid ?? "");
