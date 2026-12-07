@@ -1,54 +1,28 @@
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import { LogoMark } from "./logo";
 
 /**
- * Top of a page, in the home page's style: an eyebrow, a large title whose last word glows,
- * a short line under it and, on wide screens, a floating glass emblem circled by orbit rings.
+ * Top of a page, Apple-style: a small icon tile, a coloured label, a large tight title and a calm
+ * line under it, centred with generous space. Pages can add their own element under it.
  */
 export function PageHeader({
-  title, subtitle, eyebrow = "Mylance", icon: Icon, chips = [],
-}: { title: string; subtitle?: string; eyebrow?: string; icon?: LucideIcon; chips?: string[] }) {
-  const words = title.trim().split(/\s+/);
-  const last = words.pop();
-  const orbitChips = chips.slice(0, 3);
-  const spots = ["left-1/2 top-0", "left-[6.7%] top-3/4", "left-[93.3%] top-3/4"];
+  title, subtitle, eyebrow, icon: Icon, children,
+}: { title: string; subtitle?: string; eyebrow?: string; icon?: LucideIcon; children?: ReactNode }) {
   return (
-    <div className="relative mx-auto grid max-w-[1440px] items-center gap-10 overflow-x-clip px-4 pb-8 pt-12 sm:px-6 md:pt-16 lg:grid-cols-[minmax(0,1fr)_22rem] lg:px-12 xl:grid-cols-[minmax(0,1fr)_26rem]">
-      <div aria-hidden className="pointer-events-none absolute -top-10 left-0 h-64 w-[min(40rem,90vw)] rounded-full bg-[radial-gradient(closest-side,rgba(59,130,246,0.32),transparent)]" />
-      <div className="relative min-w-0">
-        <p className="eyebrow rise"><span className="h-1.5 w-1.5 rounded-full bg-accent shadow-[0_0_10px_rgba(96,165,250,1)]" />{eyebrow}</p>
-        <h1 className="rise mt-5 max-w-4xl text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl xl:text-6xl" style={{ ["--d" as string]: 1 }}>
-          {words.length > 0 && <>{words.join(" ")} </>}<span className="text-gradient">{last}</span>
-        </h1>
-        {subtitle && <p className="rise mt-5 max-w-2xl text-lg text-muted" style={{ ["--d" as string]: 2 }}>{subtitle}</p>}
-        <div aria-hidden className="rise mt-8 h-px w-full bg-gradient-to-r from-accent/60 via-white/10 to-transparent" style={{ ["--d" as string]: 3 }} />
-      </div>
-      <div aria-hidden className="pop-in relative mx-auto hidden aspect-square w-full lg:block">
-        <div className="absolute inset-[18%] rounded-full bg-[radial-gradient(closest-side,rgba(59,130,246,0.5),rgba(29,78,216,0.12)_60%,transparent)] [animation:pulse-glow_7s_ease-in-out_infinite]" />
-        <div className="absolute inset-[6%] rounded-full border border-white/10" />
-        <div className="absolute inset-[20%] rounded-full border border-dashed border-accent/25" />
-        <div className="absolute inset-[6%] [animation:orbit_48s_linear_infinite]">
-          {orbitChips.map((c, i) => (
-            <div key={c} className={`absolute ${spots[i]} -translate-x-1/2 -translate-y-1/2`}>
-              <div className="[animation:orbit-rev_48s_linear_infinite]">
-                <span className="glass flex items-center gap-2 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold shadow-[0_10px_30px_-10px_rgba(59,130,246,0.9)]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-accent shadow-[0_0_10px_rgba(96,165,250,1)]" />{c}
-                </span>
-              </div>
-            </div>
-          ))}
-        </div>
-        <div className="absolute inset-[32%] grid place-items-center [animation:float-y_6s_ease-in-out_infinite]">
-          {Icon ? (
-            <span className="liquid-glass grid aspect-square w-full place-items-center !rounded-[2rem] text-accent">
-              <Icon className="h-[42%] w-[42%] drop-shadow-[0_0_18px_rgba(96,165,250,0.9)]" strokeWidth={1.6} />
-            </span>
-          ) : <LogoMark className="w-full" />}
-        </div>
-      </div>
-    </div>
+    <header className="mx-auto max-w-[1440px] px-4 pb-12 pt-16 text-center sm:px-6 md:pb-16 md:pt-24 lg:px-12">
+      {Icon && (
+        <span aria-hidden className="pop-in mx-auto mb-6 grid h-16 w-16 place-items-center rounded-[1.25rem] bg-gradient-to-b from-[#3b8cff] to-[#1d4ed8] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_18px_40px_-14px_rgba(10,132,255,0.8)]">
+          <Icon size={30} strokeWidth={1.8} />
+        </span>
+      )}
+      {eyebrow && <p className="eyebrow rise justify-center">{eyebrow}</p>}
+      <h1 className="rise mx-auto mt-3 max-w-4xl text-[2.5rem] font-bold leading-[1.04] tracking-[-0.035em] sm:text-6xl xl:text-7xl" style={{ ["--d" as string]: 1 }}>
+        {title}
+      </h1>
+      {subtitle && <p className="rise mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-muted sm:text-xl" style={{ ["--d" as string]: 2 }}>{subtitle}</p>}
+      {children && <div className="rise mt-8" style={{ ["--d" as string]: 3 }}>{children}</div>}
+    </header>
   );
 }
 
@@ -57,8 +31,8 @@ export function SectionTitle({ eyebrow, title, body, id, center }: { eyebrow?: s
   return (
     <div className={center ? "mx-auto max-w-2xl text-center" : "max-w-2xl"}>
       {eyebrow && <p className="eyebrow">{eyebrow}</p>}
-      <h2 id={id} className="mt-3 text-3xl font-bold tracking-tight md:text-4xl">{title}</h2>
-      {body && <p className="mt-3 text-muted">{body}</p>}
+      <h2 id={id} className="mt-2 text-3xl font-bold tracking-[-0.03em] md:text-5xl">{title}</h2>
+      {body && <p className="mt-3 text-lg text-muted">{body}</p>}
     </div>
   );
 }

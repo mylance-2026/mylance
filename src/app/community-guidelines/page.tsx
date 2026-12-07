@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Community Guidelines", description: 
 export default function Guidelines() {
   return (
     <>
-      <PageHeader eyebrow="Community" icon={HeartHandshake} chips={["Fair", "Safe", "Respectful"]} title="Community Guidelines" subtitle="How we keep Mylance fair and safe for clients and freelancers." />
+      <PageHeader eyebrow="Community" icon={HeartHandshake} title="Community Guidelines" subtitle="How we keep Mylance fair and safe for clients and freelancers." />
       <Prose>
         <h2>Be honest</h2>
         <p>Describe your skills, experience and services accurately. Do not post fake reviews, buy reviews or review your own work.</p>

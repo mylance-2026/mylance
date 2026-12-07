@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Pricing and fees", description: "Joi
 export default function PricingPage() {
   return (
     <>
-      <PageHeader eyebrow="Pricing" icon={BadgePercent} chips={["5% fee", "No subscription", "Any currency"]} title="Pricing" subtitle="No subscription. A service fee applies to completed orders." />
+      <PageHeader eyebrow="Pricing" icon={BadgePercent} title="Pricing" subtitle="No subscription. A service fee applies to completed orders." />
       <div className="mx-auto grid max-w-[1440px] gap-4 px-4 sm:px-6 lg:px-12 py-10 md:grid-cols-2">
         <section className="card p-6">
           <h2 className="text-lg font-semibold">Clients</h2>

@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Explore freelance services", descrip
 export default function ExplorePage() {
   return (
     <>
-      <PageHeader eyebrow="Marketplace" icon={Search} chips={["Design", "Development", "Writing"]} title="Explore services" subtitle="Search and filter published services from freelancers." />
+      <PageHeader eyebrow="Marketplace" icon={Search} title="Explore services" subtitle="Search and filter published services from freelancers." />
       <ExploreClient />
     </>
   );

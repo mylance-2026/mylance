@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "About Mylance", description: "Mylanc
 export default function About() {
   return (
     <>
-      <PageHeader eyebrow="Our story" icon={Sparkles} chips={["Connect", "Grow", "Succeed"]} title="About Mylance" />
+      <PageHeader eyebrow="Our story" icon={Sparkles} title="About Mylance" />
       <Prose>
         <p>Mylance makes it easier for businesses to discover skilled professionals, hire confidently, manage projects and pay through a transparent marketplace.</p>
         <h2>What we believe</h2>

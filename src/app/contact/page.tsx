@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Contact Mylance", description: "Ques
 export default function Contact() {
   return (
     <>
-      <PageHeader eyebrow="Support" icon={MessageCircle} chips={["Orders", "Accounts", "Payments"]} title="Contact" subtitle="Questions about orders, accounts or the platform." />
+      <PageHeader eyebrow="Support" icon={MessageCircle} title="Contact" subtitle="Questions about orders, accounts or the platform." />
       <div className="mx-auto max-w-xl px-4 py-10"><ContactForm /></div>
     </>
   );

@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Start a project", robots: { index: f
 export default function NewProject() {
   return (
     <>
-      <PageHeader eyebrow="For clients" icon={FilePlus2} chips={["Describe", "Compare", "Hire"]} title="Start a project" subtitle="Describe what you need and receive proposals from freelancers." />
+      <PageHeader eyebrow="For clients" icon={FilePlus2} title="Start a project" subtitle="Describe what you need and receive proposals from freelancers." />
       <div className="mx-auto max-w-2xl px-4 py-10"><NewProjectForm /></div>
     </>
   );

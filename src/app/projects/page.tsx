@@ -24,7 +24,7 @@ export default function Projects() {
   }, [db, qd, cat]);
   return (
     <>
-      <PageHeader eyebrow="Open briefs" icon={Briefcase} chips={["Post", "Propose", "Hire"]} title="Browse projects" subtitle="Open briefs from clients. Submit a proposal to get hired." />
+      <PageHeader eyebrow="Open briefs" icon={Briefcase} title="Browse projects" subtitle="Open briefs from clients. Submit a proposal to get hired." />
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-12 py-10">
         <form role="search" onSubmit={(e) => e.preventDefault()} className="mb-6 grid gap-3 sm:grid-cols-[minmax(0,1fr)_220px]">
           <label className="sr-only" htmlFor="pq">Search projects</label>

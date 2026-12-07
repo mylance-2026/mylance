@@ -22,7 +22,7 @@ export default async function CategoryPage({ params }: PageProps<"/categories/[s
   if (!c) notFound();
   return (
     <>
-      <PageHeader eyebrow="Category" icon={c.icon} chips={[]} title={c.name} subtitle={c.blurb} />
+      <PageHeader eyebrow="Category" icon={c.icon} title={c.name} subtitle={c.blurb} />
       <ExploreClient initialCategory={c.slug} />
     </>
   );

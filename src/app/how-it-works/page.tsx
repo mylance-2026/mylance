@@ -23,7 +23,7 @@ const FLOWS = [
 export default function HowItWorks() {
   return (
     <>
-      <PageHeader eyebrow="Guide" icon={Workflow} chips={["Order", "Deliver", "Approve"]} title="How Mylance works" subtitle="Two ways to hire, one clear order process." />
+      <PageHeader eyebrow="Guide" icon={Workflow} title="How Mylance works" subtitle="Two ways to hire, one clear order process." />
       <div className="mx-auto grid max-w-[1440px] gap-4 px-4 sm:px-6 lg:px-12 py-10 md:grid-cols-3">
         {FLOWS.map((f) => (
           <section key={f.title} className="card p-6">

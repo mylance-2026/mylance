@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Verify your email" };
 export default function VerifyEmailPage() {
   return (
     <main className="mx-auto max-w-xl px-4 py-16">
-      <PageHeader eyebrow="Account" icon={MailCheck} chips={[]} title="Verify your email" subtitle={LIVE ? "Open the link we sent to finish creating your account." : "Email verification needs the backend, which is not connected in this preview."} />
+      <PageHeader eyebrow="Account" icon={MailCheck} title="Verify your email" subtitle={LIVE ? "Open the link we sent to finish creating your account." : "Email verification needs the backend, which is not connected in this preview."} />
       <div className="card mt-6 space-y-3 p-6 text-sm text-muted">
         {LIVE ? (
           <>
