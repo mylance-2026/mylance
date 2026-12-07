@@ -42,7 +42,7 @@ export function RequireAuth({ admin, children }: { admin?: boolean; children: Re
 
 export function PreviewBanner() {
   return (
-    <p className="mx-3 mt-3 rounded-full border border-line bg-elevated px-4 py-1.5 text-center text-xs text-muted md:mx-auto md:w-[calc(100%-3rem)] md:max-w-[1344px] lg:w-[calc(100%-6rem)]">
+    <p className="mx-3 mt-3 rounded-full border border-white/10 bg-white/[0.04] px-5 py-1.5 text-center text-xs text-muted shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] md:mx-auto md:w-[calc(100%-3rem)] md:max-w-[1344px] lg:w-[calc(100%-6rem)]">
       {LIVE ? "Mylance is open: create your profile, publish services and post projects. Card payments are being switched on." : DEMO ? "Local preview mode: your data stays in this browser. Payments and emails are not real." : "Backend not connected yet: accounts, orders and payments are disabled."}
     </p>
   );

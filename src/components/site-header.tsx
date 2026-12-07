@@ -40,8 +40,8 @@ export function SiteHeader() {
   );
 
   return (
-    <header className="sticky top-3 z-40 mx-3 mt-3 rounded-[1.75rem] border border-white/10 bg-[rgba(11,19,38,0.9)] bg-gradient-to-b from-white/[0.10] to-white/[0.02] shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_16px_40px_-16px_rgba(0,0,0,0.85)] md:mx-auto md:w-[calc(100%-3rem)] md:max-w-[1344px] lg:w-[calc(100%-6rem)]">
-      <div className="grid h-16 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 px-4 md:px-5">
+    <header className={`liquid-glass glass-bar sticky top-3 z-40 mx-3 mt-3 transition-[border-radius] duration-500 ease-[cubic-bezier(.22,1,.36,1)] ${open ? "!rounded-[2rem]" : "!rounded-full"} md:mx-auto md:w-[calc(100%-3rem)] md:max-w-[1344px] lg:w-[calc(100%-6rem)]`}>
+      <div className="grid h-16 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 pl-5 pr-3 md:pl-6 md:pr-3">
         <Logo />
         <nav aria-label="Primary" className="hidden min-w-0 justify-center overflow-hidden xl:flex">
           <Suspense fallback={<DesktopLinks path="" />}><WithPath>{(p) => <DesktopLinks path={p} />}</WithPath></Suspense>
@@ -59,7 +59,7 @@ export function SiteHeader() {
         </button>
       </div>
       {open && (
-        <nav id="mobile-nav" aria-label="Mobile" className="border-t border-white/10 px-4 pb-4 xl:hidden">
+        <nav id="mobile-nav" aria-label="Mobile" className="swap mx-3 border-t border-white/10 px-2 pb-4 xl:hidden">
           <Suspense fallback={<MobileLinks path="" close={() => setOpen(false)} />}><WithPath>{(p) => <MobileLinks path={p} close={() => setOpen(false)} />}</WithPath></Suspense>
           <div className="flex flex-wrap items-center gap-3" onClick={(e) => { if ((e.target as HTMLElement).closest("a")) setOpen(false); }}>{account}</div>
         </nav>
