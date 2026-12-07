@@ -111,11 +111,11 @@ export function AuthForm({ mode: initial }: { mode: Mode }) {
   const roleIndex = ROLES.findIndex(([v]) => v === role);
 
   return (
-    <section className="relative isolate mx-auto grid min-h-[calc(100svh-9rem)] max-w-6xl items-center gap-10 px-4 py-10 md:grid-cols-[1.1fr_1fr] md:gap-16 md:py-16 lg:gap-24">
+    <section className="relative isolate mx-auto grid min-h-[calc(100svh-9rem)] max-w-6xl items-center gap-10 px-4 py-10 md:py-16 lg:grid-cols-[1.1fr_1fr] lg:gap-20 xl:gap-24">
       <AuthBackdrop />
 
       {/* left: welcome */}
-      <div className="hidden md:block">
+      <div className="hidden lg:block">
         <span className="eyebrow rise" style={{ ["--d" as string]: 0 }}><Sparkles size={13} aria-hidden /> Mylance</span>
         <h1 key={mode} className="swap mt-5 text-5xl font-bold leading-[1.05] tracking-tight lg:text-6xl">
           {signup ? <>Start something<br /><span className="text-gradient">worth doing.</span></> : <>Welcome<br /><span className="text-gradient">back.</span></>}
