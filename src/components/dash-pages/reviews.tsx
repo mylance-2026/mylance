@@ -15,7 +15,7 @@ export default function Reviews() {
   const name = (id: string) => db.users.find((u) => u.id === id)?.name;
   return (
     <>
-      <h1 className="mb-6 text-2xl font-bold">Reviews</h1>
+      <h1 className="mb-6 page-title">Reviews</h1>
       {toLeave.length > 0 && (
         <section className="mb-8"><h2 className="mb-3 font-semibold">Waiting for your review</h2>
           <ul className="space-y-3">{toLeave.map((o) => <li key={o.id}><Link href={`/dashboard/orders/${o.id}`} className="card flex items-center justify-between p-4 text-sm"><span>{o.title}</span><span className="text-accent">Leave a review</span></Link></li>)}</ul>

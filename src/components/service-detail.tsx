@@ -41,7 +41,7 @@ export function ServiceDetail({ slug }: { slug: string }) {
     <div className="mx-auto grid max-w-[1440px] gap-8 px-4 sm:px-6 lg:px-12 py-10 lg:grid-cols-[minmax(0,1fr)_380px]">
       <div>
         {!isPublic(s) && <p className="glossy-pill mb-4 inline-block px-4 py-1.5 text-xs text-warning">Not public: {s.status} / {s.moderation}</p>}
-        <h1 className="text-3xl font-bold tracking-tight">{s.title}</h1>
+        <h1 className="page-title">{s.title}</h1>
         <p className="mt-3 flex flex-wrap items-center gap-3 text-sm text-muted">
           <span>by <Link className="text-accent hover:underline" href={`/freelancers/${seller.username}`}>{seller.name}</Link></span>
           {cat && <span>· {cat}</span>}

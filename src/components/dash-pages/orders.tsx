@@ -25,7 +25,7 @@ export default function Orders() {
   const name = (id: string) => db.users.find((u) => u.id === id)?.name ?? "Unknown";
   return (
     <>
-      <h1 className="mb-4 text-2xl font-bold">Orders</h1>
+      <h1 className="mb-4 page-title">Orders</h1>
       <div role="tablist" aria-label="Order filters" className="mb-6 flex gap-2 overflow-x-auto">
         {TABS.map(([t], i) => <button key={t} role="tab" aria-selected={i === tab} onClick={() => setTab(i)} className={`glossy-pill whitespace-nowrap px-4 py-1.5 text-sm ${i === tab ? "text-fg" : "text-muted"}`}>{t}</button>)}
       </div>

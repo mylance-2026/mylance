@@ -22,7 +22,7 @@ export default function Freelancers() {
   }, [db, qd]);
   return (
     <>
-      <PageHeader title="Find freelancers" subtitle="Browse profiles by skill and experience. Profiles with a headline are listed." />
+      <PageHeader eyebrow="Talent" icon={Users} chips={["Profiles", "Reviews", "Portfolios"]} title="Find freelancers" subtitle="Browse profiles by skill and experience. Profiles with a headline are listed." />
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-12 py-10">
         <form role="search" onSubmit={(e) => e.preventDefault()} className="mb-6"><label className="sr-only" htmlFor="fq">Search freelancers</label><input id="fq" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name, headline or skill" className="input" /></form>
         {!db.ready ? <Loading /> : rows.length === 0 ? (

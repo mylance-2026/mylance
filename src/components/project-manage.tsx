@@ -26,7 +26,7 @@ export function ProjectManage({ id }: { id: string }) {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">{p.title}</h1><StatusBadge status={p.status} />
+        <h1 className="page-title">{p.title}</h1><StatusBadge status={p.status} />
       </div>
       <div className="flex flex-wrap gap-3">
         <Link href={`/projects/${p.id}`} className="btn-secondary">View public page</Link>

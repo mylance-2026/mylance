@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { PageHeader, Prose } from "@/components/ui";
+import { Sparkles } from "lucide-react";
 
 export const metadata: Metadata = { title: "About Mylance", description: "Mylance bridges skilled freelancers in India and clients worldwide, so great work is paid fairly. Connect, grow, succeed.", alternates: { canonical: "/about" } };
 
 export default function About() {
   return (
     <>
-      <PageHeader title="About Mylance" />
+      <PageHeader eyebrow="Our story" icon={Sparkles} chips={["Connect", "Grow", "Succeed"]} title="About Mylance" />
       <Prose>
         <p>Mylance makes it easier for businesses to discover skilled professionals, hire confidently, manage projects and pay through a transparent marketplace.</p>
         <h2>What we believe</h2>

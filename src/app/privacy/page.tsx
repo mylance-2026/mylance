@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { PageHeader, Prose } from "@/components/ui";
+import { ShieldCheck } from "lucide-react";
 
 export const metadata: Metadata = { title: "Privacy Policy", description: "How Mylance collects, uses and protects your personal data.", alternates: { canonical: "/privacy" } };
 
 export default function Privacy() {
   return (
     <>
-      <PageHeader title="Privacy Policy" subtitle="Draft for legal review. Not final until approved by a qualified lawyer." />
+      <PageHeader eyebrow="Legal" icon={ShieldCheck} chips={[]} title="Privacy Policy" subtitle="Draft for legal review. Not final until approved by a qualified lawyer." />
       <Prose>
         <p><strong>Draft.</strong> This describes the data Mylance is designed to handle. It has not been reviewed by legal counsel. The controller&apos;s legal name, address, retention periods and applicable laws (for example GDPR, UK GDPR, India&apos;s DPDP Act, CCPA) must be completed before launch.</p>
         <h2>Data we collect</h2>

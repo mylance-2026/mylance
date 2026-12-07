@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { PageHeader, Prose } from "@/components/ui";
+import { ScrollText } from "lucide-react";
 
 export const metadata: Metadata = { title: "Terms of Service", description: "The terms for using Mylance as a client or freelancer: orders, fees, payments, payouts and disputes.", alternates: { canonical: "/terms" } };
 
 export default function Terms() {
   return (
     <>
-      <PageHeader title="Terms of Service" subtitle="Draft for legal review. Not final until approved by a qualified lawyer." />
+      <PageHeader eyebrow="Legal" icon={ScrollText} chips={[]} title="Terms of Service" subtitle="Draft for legal review. Not final until approved by a qualified lawyer." />
       <Prose>
         <p><strong>Draft.</strong> This text describes how Mylance is designed to work. It has not been reviewed by legal counsel and must be reviewed and completed (company name, governing law, jurisdiction, contact address) before launch.</p>
         <h2>1. The service</h2>

@@ -7,7 +7,7 @@ import { DASH } from "@/lib/dashboard";
 export function DashboardNav() {
   const path = usePathname();
   return (
-    <nav aria-label="Dashboard" className="flex gap-1 overflow-x-auto md:flex-col">
+    <nav aria-label="Dashboard" className="side-panel flex gap-1 overflow-x-auto md:flex-col">
       {DASH.map((d) => {
         const href = d.slug ? `/dashboard/${d.slug}` : "/dashboard";
         const active = path === href;

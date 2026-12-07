@@ -14,7 +14,7 @@ export default function Favourites() {
     .map((f) => db.services.find((s) => s.id === f.serviceId)).filter((s) => !!s && isPublic(s));
   return (
     <>
-      <h1 className="mb-6 text-2xl font-bold">Favourites</h1>
+      <h1 className="mb-6 page-title">Favourites</h1>
       {saved.length === 0 ? (
         <EmptyState icon={Heart} title="No favourites yet" body="Tap the heart on a service to save it here." action={{ href: "/explore", label: "Explore services" }} />
       ) : (

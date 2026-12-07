@@ -1,16 +1,53 @@
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
+import { LogoMark } from "./logo";
 
-export function PageHeader({ title, subtitle }: { title: string; subtitle?: string }) {
+/**
+ * Top of a page, in the home page's style: an eyebrow, a large title whose last word glows,
+ * a short line under it and, on wide screens, a floating glass emblem circled by orbit rings.
+ */
+export function PageHeader({
+  title, subtitle, eyebrow = "Mylance", icon: Icon, chips = [],
+}: { title: string; subtitle?: string; eyebrow?: string; icon?: LucideIcon; chips?: string[] }) {
+  const words = title.trim().split(/\s+/);
+  const last = words.pop();
+  const orbitChips = chips.slice(0, 3);
+  const spots = ["left-1/2 top-0", "left-[6.7%] top-3/4", "left-[93.3%] top-3/4"];
   return (
-    <div className="relative mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-12 pb-6 pt-14 md:pt-20">
-      <div aria-hidden className="pointer-events-none absolute -top-10 left-0 h-56 w-[min(36rem,90vw)] rounded-full bg-[radial-gradient(closest-side,rgba(59,130,246,0.35),transparent)] blur-2xl" />
-      <h1 className="relative max-w-4xl text-4xl font-bold leading-[1.08] tracking-tight md:text-5xl">
-        <span className="text-gradient">{title}</span>
-      </h1>
-      {subtitle && <p className="relative mt-4 max-w-2xl text-lg text-muted">{subtitle}</p>}
-      <div aria-hidden className="relative mt-8 h-px w-full bg-gradient-to-r from-accent/60 via-white/10 to-transparent" />
+    <div className="relative mx-auto grid max-w-[1440px] items-center gap-10 overflow-x-clip px-4 pb-8 pt-12 sm:px-6 md:pt-16 lg:grid-cols-[minmax(0,1fr)_22rem] lg:px-12 xl:grid-cols-[minmax(0,1fr)_26rem]">
+      <div aria-hidden className="pointer-events-none absolute -top-10 left-0 h-64 w-[min(40rem,90vw)] rounded-full bg-[radial-gradient(closest-side,rgba(59,130,246,0.32),transparent)]" />
+      <div className="relative min-w-0">
+        <p className="eyebrow rise"><span className="h-1.5 w-1.5 rounded-full bg-accent shadow-[0_0_10px_rgba(96,165,250,1)]" />{eyebrow}</p>
+        <h1 className="rise mt-5 max-w-4xl text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl xl:text-6xl" style={{ ["--d" as string]: 1 }}>
+          {words.length > 0 && <>{words.join(" ")} </>}<span className="text-gradient">{last}</span>
+        </h1>
+        {subtitle && <p className="rise mt-5 max-w-2xl text-lg text-muted" style={{ ["--d" as string]: 2 }}>{subtitle}</p>}
+        <div aria-hidden className="rise mt-8 h-px w-full bg-gradient-to-r from-accent/60 via-white/10 to-transparent" style={{ ["--d" as string]: 3 }} />
+      </div>
+      <div aria-hidden className="pop-in relative mx-auto hidden aspect-square w-full lg:block">
+        <div className="absolute inset-[18%] rounded-full bg-[radial-gradient(closest-side,rgba(59,130,246,0.5),rgba(29,78,216,0.12)_60%,transparent)] [animation:pulse-glow_7s_ease-in-out_infinite]" />
+        <div className="absolute inset-[6%] rounded-full border border-white/10" />
+        <div className="absolute inset-[20%] rounded-full border border-dashed border-accent/25" />
+        <div className="absolute inset-[6%] [animation:orbit_48s_linear_infinite]">
+          {orbitChips.map((c, i) => (
+            <div key={c} className={`absolute ${spots[i]} -translate-x-1/2 -translate-y-1/2`}>
+              <div className="[animation:orbit-rev_48s_linear_infinite]">
+                <span className="glass flex items-center gap-2 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold shadow-[0_10px_30px_-10px_rgba(59,130,246,0.9)]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-accent shadow-[0_0_10px_rgba(96,165,250,1)]" />{c}
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="absolute inset-[32%] grid place-items-center [animation:float-y_6s_ease-in-out_infinite]">
+          {Icon ? (
+            <span className="liquid-glass grid aspect-square w-full place-items-center !rounded-[2rem] text-accent">
+              <Icon className="h-[42%] w-[42%] drop-shadow-[0_0_18px_rgba(96,165,250,0.9)]" strokeWidth={1.6} />
+            </span>
+          ) : <LogoMark className="w-full" />}
+        </div>
+      </div>
     </div>
   );
 }

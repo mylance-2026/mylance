@@ -37,7 +37,7 @@ export function CheckoutForm({ slug }: { slug: string }) {
     <div className="mx-auto grid max-w-[1200px] gap-8 px-4 sm:px-6 lg:px-12 py-10 lg:grid-cols-[minmax(0,1fr)_360px]">
       {user ? (
         <form onSubmit={submit} className="card space-y-5 p-6">
-          <h1 className="text-2xl font-bold">Order requirements</h1>
+          <h1 className="page-title">Order requirements</h1>
           <fieldset>
             <legend className="label">Package</legend>
             <div className="grid gap-2 sm:grid-cols-3">
@@ -56,7 +56,7 @@ export function CheckoutForm({ slug }: { slug: string }) {
         </form>
       ) : (
         <div className="card space-y-4 p-6">
-          <h1 className="text-2xl font-bold">Log in to continue</h1>
+          <h1 className="page-title">Log in to continue</h1>
           <p className="text-sm text-muted">You need an account to place an order.</p>
           <div className="flex gap-3"><Link className="btn-primary" href={`/login?next=${encodeURIComponent(`/services/${slug}/checkout?tier=${p.tier}`)}`}>Log in</Link><Link className="btn-secondary" href="/signup">Sign up</Link></div>
         </div>

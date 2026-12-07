@@ -70,7 +70,7 @@ export default function Messages() {
 
   return (
     <>
-      <h1 className="mb-6 text-2xl font-bold">Messages</h1>
+      <h1 className="mb-6 page-title">Messages</h1>
       <div className="card grid min-h-[30rem] md:grid-cols-[260px_minmax(0,1fr)]">
         <aside aria-label="Conversations" className={`border-b border-line p-4 md:border-b-0 md:border-r ${current ? "hidden md:block" : ""}`}>
           <label htmlFor="cs" className="sr-only">Search conversations</label>

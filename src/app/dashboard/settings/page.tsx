@@ -3,7 +3,7 @@ import { ProfileForm } from "@/components/profile-form";
 export default function Settings() {
   return (
     <>
-      <h1 className="mb-6 text-2xl font-bold">Settings</h1>
+      <h1 className="mb-6 page-title">Settings</h1>
       <ProfileForm />
     </>
   );

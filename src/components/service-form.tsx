@@ -56,7 +56,7 @@ export function ServiceForm({ id }: { id?: string }) {
 
   return (
     <form onSubmit={handle} className="space-y-6">
-      <h1 className="text-2xl font-bold">{id ? "Edit service" : "Create a service"}</h1>
+      <h1 className="page-title">{id ? "Edit service" : "Create a service"}</h1>
       <section className="card space-y-4 p-6">
         <Field id="title" label="Title"><input id="title" name="title" defaultValue={existing?.title} className="input" minLength={5} maxLength={120} required /></Field>
         <Field id="cat" label="Category"><select id="cat" name="cat" defaultValue={existing?.categorySlug ?? ""} required className="input"><option value="" disabled>Select a category</option>{CATEGORIES.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}</select></Field>

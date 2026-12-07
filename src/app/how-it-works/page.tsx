@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/ui";
+import { Workflow } from "lucide-react";
 
 export const metadata: Metadata = { title: "How Mylance works", description: "How to hire a freelancer on Mylance: find a service or post a project, agree on price, work together and approve the delivery before the freelancer is paid.", alternates: { canonical: "/how-it-works" } };
 
@@ -22,7 +23,7 @@ const FLOWS = [
 export default function HowItWorks() {
   return (
     <>
-      <PageHeader title="How Mylance works" subtitle="Two ways to hire, one clear order process." />
+      <PageHeader eyebrow="Guide" icon={Workflow} chips={["Order", "Deliver", "Approve"]} title="How Mylance works" subtitle="Two ways to hire, one clear order process." />
       <div className="mx-auto grid max-w-[1440px] gap-4 px-4 sm:px-6 lg:px-12 py-10 md:grid-cols-3">
         {FLOWS.map((f) => (
           <section key={f.title} className="card p-6">

@@ -15,7 +15,7 @@ export default function Services() {
   const rows = db.services.filter((s) => s.sellerId === user?.id);
   return (
     <>
-      <div className="mb-6 flex items-center justify-between"><h1 className="text-2xl font-bold">My services</h1><Link href="/dashboard/services/new" className="btn-primary">New service</Link></div>
+      <div className="mb-6 flex items-center justify-between"><h1 className="page-title">My services</h1><Link href="/dashboard/services/new" className="btn-primary">New service</Link></div>
       {!db.ready ? <Loading /> : rows.length === 0 ? (
         <EmptyState icon={Package} title="No services yet" body="Create a service with Basic, Standard and Premium packages." action={{ href: "/dashboard/services/new", label: "Create a service" }} />
       ) : (

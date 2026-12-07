@@ -15,7 +15,7 @@ export default function MyProjects() {
   if (!db.ready) return <Loading />;
   return (
     <>
-      <div className="mb-6 flex items-center justify-between"><h1 className="text-2xl font-bold">Projects</h1><Link href="/projects/new" className="btn-primary">New project</Link></div>
+      <div className="mb-6 flex items-center justify-between"><h1 className="page-title">Projects</h1><Link href="/projects/new" className="btn-primary">New project</Link></div>
       <h2 className="mb-3 font-semibold">Projects I posted</h2>
       {mine.length === 0 ? <EmptyState icon={FolderKanban} title="No projects yet" body="Projects you publish, and the proposals you receive, appear here." action={{ href: "/projects/new", label: "Start a project" }} /> : (
         <ul className="space-y-3">

@@ -33,7 +33,7 @@ export default function Earnings() {
 
   return (
     <>
-      <h1 className="mb-6 text-2xl font-bold">Earnings</h1>
+      <h1 className="mb-6 page-title">Earnings</h1>
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{cards.map(([k, v], i) => (
         <li key={k} className="card p-5">
           <p className="text-sm text-muted">{k}</p>

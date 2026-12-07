@@ -14,7 +14,7 @@ export default function Notifications() {
   return (
     <>
       <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Notifications</h1>
+        <h1 className="page-title">Notifications</h1>
         {rows.some((n) => !n.read) && <button className="btn-secondary" onClick={() => markAllNotifsRead()}>Mark all read</button>}
       </div>
       {rows.length === 0 ? <EmptyState icon={Bell} title="You're all caught up" body="Updates about proposals, orders and messages will appear here." /> : (

@@ -272,3 +272,41 @@ input[type=radio], input[type=checkbox] { accent-color: var(--primary); }
 
 /* the site header uses the glass look but must stay sticky */
 .glass-bar { position: sticky; }
+
+/* ---------- site-wide polish: page transitions, titles, cards ---------- */
+.page-enter { animation: page-enter .7s cubic-bezier(.22,1,.36,1) both; }
+@keyframes page-enter { from { opacity: 0; transform: translate3d(0, 12px, 0); } to { opacity: 1; transform: none; } }
+
+/* page titles outside the big page header: large, glowing gradient text */
+.page-title {
+  display: block; width: fit-content; max-width: 100%;
+  font-size: clamp(1.9rem, 1.35rem + 1.6vw, 2.75rem); font-weight: 700; line-height: 1.1; letter-spacing: -0.02em;
+  background-image: linear-gradient(100deg, #f8fafc 0%, #dbeafe 40%, #93c5fd 75%, #60a5fa 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: rise .8s cubic-bezier(.22,1,.36,1) both;
+}
+
+/* clickable cards lift and glow */
+a.card, .card-hover { transition: translate .35s cubic-bezier(.22,1,.36,1), box-shadow .35s ease, border-color .35s ease; }
+a.card:hover, .card-hover:hover {
+  translate: 0 -4px; border-color: rgba(96,165,250,0.45);
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.3), 0 30px 60px -28px rgba(0,0,0,0.9), 0 0 50px -16px rgba(59,130,246,0.65);
+}
+
+/* cards slide in as they scroll into view (browsers that support scroll-driven animation) */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    main .card:not(.animate-pulse) { animation: card-in linear both; animation-timeline: view(); animation-range: entry 0% entry 40%; }
+  }
+}
+@keyframes card-in { from { opacity: 0; transform: translate3d(0, 28px, 0) scale(.98); } to { opacity: 1; transform: none; } }
+
+/* dashboard / admin side menu as a frosted panel on wide screens */
+@media (min-width: 768px) {
+  .side-panel { position: sticky; top: 6rem; align-self: start; padding: .75rem; border-radius: 1.75rem;
+    background: linear-gradient(160deg, rgba(255,255,255,0.10), rgba(255,255,255,0.03) 45%, rgba(96,165,250,0.06));
+    border: 1px solid rgba(255,255,255,0.12);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 30px 60px -30px rgba(0,0,0,0.85), 0 0 50px -28px rgba(59,130,246,0.6); }
+}
+.side-panel a { transition: color .25s ease, background-color .25s ease, translate .25s ease; }
+.side-panel a:not([aria-current]):hover { translate: 3px 0; background: rgba(255,255,255,0.05); }

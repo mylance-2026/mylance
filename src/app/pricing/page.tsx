@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/ui";
+import { BadgePercent } from "lucide-react";
 
 export const metadata: Metadata = { title: "Pricing and fees", description: "Joining Mylance is free. A 5% service fee applies to clients and 5% to freelancers on each order, shown before you commit. Prices in euros.", alternates: { canonical: "/pricing" } };
 
 export default function PricingPage() {
   return (
     <>
-      <PageHeader title="Pricing" subtitle="No subscription. A service fee applies to completed orders." />
+      <PageHeader eyebrow="Pricing" icon={BadgePercent} chips={["5% fee", "No subscription", "Any currency"]} title="Pricing" subtitle="No subscription. A service fee applies to completed orders." />
       <div className="mx-auto grid max-w-[1440px] gap-4 px-4 sm:px-6 lg:px-12 py-10 md:grid-cols-2">
         <section className="card p-6">
           <h2 className="text-lg font-semibold">Clients</h2>

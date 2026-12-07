@@ -7,7 +7,7 @@ import { ADMIN } from "@/lib/admin";
 export function AdminNav() {
   const path = usePathname();
   return (
-    <nav aria-label="Admin" className="flex gap-1 overflow-x-auto md:flex-col">
+    <nav aria-label="Admin" className="side-panel flex gap-1 overflow-x-auto md:flex-col">
       {ADMIN.map((a) => {
         const href = a.slug ? `/admin/${a.slug}` : "/admin";
         const active = path === href;

@@ -89,7 +89,7 @@ export function ProjectDetail({ id }: { id: string }) {
   return (
     <div className="mx-auto grid max-w-[1440px] gap-8 px-4 sm:px-6 lg:px-12 py-10 lg:grid-cols-[minmax(0,1fr)_400px]">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">{p.title}</h1>
+        <h1 className="page-title">{p.title}</h1>
         <p className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted"><StatusBadge status={p.status} /> {label(p.budgetType)} · {money(p.minMinor, p.currency)} – {money(p.maxMinor, p.currency)}{p.deadline ? ` · due ${p.deadline}` : ""}</p>
         <p className="mt-1 text-sm text-muted">Posted by {owner?.name}</p>
         <p className="mt-6 whitespace-pre-line leading-7 text-muted">{p.description}</p>

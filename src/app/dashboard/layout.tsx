@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Dashboard", robots: { index: false, 
 
 export default function DashboardLayout({ children }: LayoutProps<"/dashboard">) {
   return (
-    <div className="mx-auto grid max-w-[1440px] gap-6 px-4 sm:px-6 lg:px-12 py-8 md:grid-cols-[200px_minmax(0,1fr)]">
+    <div className="mx-auto grid max-w-[1440px] gap-6 px-4 sm:px-6 lg:px-12 py-8 md:grid-cols-[230px_minmax(0,1fr)] md:gap-8">
       <DashboardNav />
       <div className="min-w-0"><RequireAuth>{children}</RequireAuth></div>
     </div>

@@ -20,7 +20,7 @@ export default function Overview() {
   const profileDone = Boolean(user.headline && user.skills.length && user.country);
   return (
     <>
-      <h1 className="mb-1 text-2xl font-bold">Welcome, {user.name}</h1>
+      <h1 className="mb-1 page-title">Welcome, {user.name}</h1>
       <p className="mb-6 text-sm text-muted">Here is where things stand.</p>
       {!profileDone && <p className="card mb-6 p-4 text-sm">Complete your profile (headline, skills and country) to stand out. <Link className="text-accent hover:underline" href="/dashboard/settings">Open settings</Link></p>}
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{stats.map(([k, v]) => <li key={k} className="card p-5"><p className="text-sm text-muted">{k}</p><p className="mt-2 text-2xl font-bold">{v}</p></li>)}</ul>
