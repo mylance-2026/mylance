@@ -49,6 +49,7 @@ const MESSAGES: Record<string, string> = {
   not_pending: "This payout was already handled.",
   portfolio_limit: "You can list up to 12 portfolio items.",
   illegal_transition: "This step is not possible in the order's current state.",
+  rate_limited: "You're doing that too often. Please wait a little and try again.",
 };
 function explain(e: { message?: string; code?: string } | null): string {
   if (!e) return "Something went wrong. Please try again.";

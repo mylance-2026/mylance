@@ -27,7 +27,7 @@ export function ForgotForm() {
     setLink(token ? `/reset-password?token=${token}` : null);
   };
   return (
-    <form onSubmit={submit} className="card mt-6 space-y-4 p-6">
+    <form onSubmit={submit} className="liquid-glass pop-in mt-6 space-y-4 p-6 sm:p-8">
       <Field id="email" label="Email"><input id="email" name="email" type="email" required autoComplete="email" className="input" /></Field>
       <button type="submit" disabled={!ENABLED || busy} className="btn-primary w-full">{busy ? "Sending…" : "Send reset link"}</button>
       {!ENABLED && <NotConnected>Email is not configured yet.</NotConnected>}
@@ -57,12 +57,12 @@ export function ResetForm() {
     setBusy(false);
     if (toast(r, "Password updated.")) setDone(true);
   };
-  if (done) return <div className="card mt-6 p-6 text-sm">Your password was updated. <Link href={LIVE ? "/dashboard" : "/login"} className="text-accent underline">{LIVE ? "Go to your dashboard" : "Log in"}</Link></div>;
+  if (done) return <div className="liquid-glass pop-in mt-6 p-6 text-sm">Your password was updated. <Link href={LIVE ? "/dashboard" : "/login"} className="text-accent underline">{LIVE ? "Go to your dashboard" : "Log in"}</Link></div>;
   // With Supabase, the email link signs the person in before they land here.
   if (LIVE && ready && !user)
-    return <div className="card mt-6 p-6 text-sm text-muted">This reset link has expired or was already used. <Link href="/forgot-password" className="text-accent underline">Request a new one</Link>.</div>;
+    return <div className="liquid-glass pop-in mt-6 p-6 text-sm text-muted">This reset link has expired or was already used. <Link href="/forgot-password" className="text-accent underline">Request a new one</Link>.</div>;
   return (
-    <form onSubmit={submit} className="card mt-6 space-y-4 p-6">
+    <form onSubmit={submit} className="liquid-glass pop-in mt-6 space-y-4 p-6 sm:p-8">
       <Field id="pw" label="New password" hint="At least 8 characters."><input id="pw" name="pw" type="password" minLength={8} required autoComplete="new-password" className="input" /></Field>
       <Field id="pw2" label="Confirm password"><input id="pw2" name="pw2" type="password" minLength={8} required autoComplete="new-password" className="input" /></Field>
       <button type="submit" disabled={!ENABLED || busy || (LIVE && !ready)} className="btn-primary w-full">{busy ? "Saving…" : "Update password"}</button>
