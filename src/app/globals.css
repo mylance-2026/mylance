@@ -97,21 +97,7 @@ p, li, dd, summary { overflow-wrap: break-word; }
 input:focus-visible, textarea:focus-visible, select:focus-visible { outline: none; }
 input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; }
 
-/* Hero search: a quiet lift when active instead of a ring */
-.search-pill { transition: background-color .3s ease, border-color .3s ease, box-shadow .4s ease; }
-.search-pill:focus-within {
-  border-color: rgba(255,255,255,0.22); background-color: rgba(255,255,255,0.07);
-  box-shadow: 0 24px 60px -24px rgba(0,0,0,0.95), 0 0 0 1px rgba(255,255,255,0.06), 0 0 40px -18px rgba(96,165,250,0.55);
-}
 
-/* Top bar: one highlight that glides between options */
-.nav-glide {
-  position: absolute; top: 4px; bottom: 4px; left: 0; border-radius: 9999px; pointer-events: none;
-  background: rgba(255,255,255,0.09); box-shadow: inset 0 1px 0 rgba(255,255,255,0.14);
-  transition: transform .5s cubic-bezier(.22,1,.36,1), width .5s cubic-bezier(.22,1,.36,1), opacity .25s ease, background-color .35s ease, box-shadow .35s ease;
-}
-.nav-glide.is-current { background: rgba(10,132,255,0.22); box-shadow: inset 0 0 0 1px rgba(96,165,250,0.45); }
-.nav-glide.no-anim { transition: none; }
 
 /* Apple-style controls: flat, calm, precise. */
 @utility btn {
@@ -352,3 +338,19 @@ a.card:hover, .card-hover:hover {
 
 /* Brand wordmark: Outfit Light, lowercase, as in the Mylance logo */
 .wordmark { font-family: var(--font-brand), "Outfit", system-ui, sans-serif; font-weight: 300; letter-spacing: 0.005em; text-transform: lowercase; }
+
+/* Hero search: a quiet lift when active instead of a ring */
+.search-pill { transition: background-color .3s ease, border-color .3s ease, box-shadow .4s ease; }
+.search-pill:focus-within {
+  border-color: rgba(255,255,255,0.22); background-color: rgba(255,255,255,0.07);
+  box-shadow: 0 24px 60px -24px rgba(0,0,0,0.95), 0 0 0 1px rgba(255,255,255,0.06), 0 0 40px -18px rgba(96,165,250,0.55);
+}
+
+/* Top bar: one highlight that glides between options */
+.nav-glide {
+  position: absolute; top: 4px; bottom: 4px; left: 0; border-radius: 9999px; pointer-events: none;
+  background: rgba(255,255,255,0.09); box-shadow: inset 0 1px 0 rgba(255,255,255,0.14);
+  transition: transform .5s cubic-bezier(.22,1,.36,1), width .5s cubic-bezier(.22,1,.36,1), opacity .25s ease, background-color .35s ease, box-shadow .35s ease;
+}
+.nav-glide.is-current { background: rgba(10,132,255,0.22); box-shadow: inset 0 0 0 1px rgba(96,165,250,0.45); }
+.nav-glide.no-anim { transition: none; }
