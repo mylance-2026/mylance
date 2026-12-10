@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/ui";
 import { LIVE } from "@/lib/backend";
 import { MailCheck } from "lucide-react";
 
-export const metadata: Metadata = { title: "Verify your email" };
+export const metadata: Metadata = { title: "Verify your email", robots: { index: false } };
 
 export default function VerifyEmailPage() {
   return (

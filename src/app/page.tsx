@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { jsonLd } from "@/lib/server/public-data";
 import Link from "next/link";
 import {
   Search, ShieldCheck, Wallet, MessageSquare, FileCheck2, Users, Briefcase, ArrowRight, Check, Plus, Mail,
@@ -26,6 +27,8 @@ const FAQ = [
   { q: "What does it cost?", a: "Joining is free. A service fee applies to each order. See the pricing page for how it is calculated." },
   { q: "Can I be both a client and a freelancer?", a: "Yes. One account can hire and sell." },
   { q: "How are disputes handled?", a: "Either party can open a dispute on an order, and the Mylance team reviews it." },
+  { q: "How do I hire a freelancer from India?", a: "Search the services or browse a category, then order a fixed-price package. Or post your project for free and compare the proposals you receive. You only approve the payment once the work is delivered." },
+  { q: "Can I pay in my own currency?", a: "Yes. Clients pay in their preferred currency at checkout, and freelancers receive their earnings in their local currency." },
 ];
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
@@ -188,6 +191,7 @@ export default function Home() {
         </ul>
       </section>
 
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }) }} />
       {/* FAQ: title on the left, questions on the right */}
       <section className={`${WRAP} grid gap-10 pt-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] xl:gap-20`} aria-labelledby="faq">
         <div>

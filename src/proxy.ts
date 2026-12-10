@@ -7,6 +7,15 @@ import { LIVE, SUPABASE_ANON_KEY, SUPABASE_URL } from "./lib/backend";
  * cookies, so a signed-in person stays signed in when their short-lived access token expires.
  */
 export async function proxy(request: NextRequest) {
+  // One address for search engines: send www.mylance.in to mylance.in, keeping the path.
+  const host = request.headers.get("host") ?? "";
+  if (host.startsWith("www.")) {
+    const url = request.nextUrl.clone();
+    url.host = host.slice(4);
+    url.protocol = "https:";
+    url.port = "";
+    return NextResponse.redirect(url, 308);
+  }
   let response = NextResponse.next({ request });
   if (!LIVE) return response;
   const sb = createServerClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
@@ -24,5 +33,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|icon.png|logo.png|robots.txt|sitemap.xml|.*\\.(?:png|jpg|jpeg|svg|webp|ico)$).*)"],
+  matcher: ["/((?!_next/static|_next/image|icon.png|apple-icon.png|favicon.ico|logo.png|robots.txt|sitemap.xml|.*\\.(?:png|jpg|jpeg|svg|webp|ico)$).*)"],
 };
