@@ -21,11 +21,16 @@ export function LogoMark({ className = "h-9", priority }: { className?: string; 
   );
 }
 
+/** The "mylance" wordmark in the brand font, lowercase, as in the logo. */
+export function Wordmark({ className = "" }: { className?: string }) {
+  return <span translate="no" className={`wordmark notranslate ${className}`}>mylance</span>;
+}
+
 export function Logo() {
   return (
-    <Link href="/" translate="no" className="notranslate inline-flex shrink-0 items-center gap-3 font-bold tracking-tight" aria-label="Mylance home">
+    <Link href="/" translate="no" className="notranslate inline-flex shrink-0 items-center gap-2.5" aria-label="Mylance home">
       <LogoMark className="h-8" priority />
-      <span className="text-lg tracking-[0.08em]">MYLANCE</span>
+      <span className="wordmark text-[1.55rem] leading-none">mylance</span>
     </Link>
   );
 }

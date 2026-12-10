@@ -330,3 +330,6 @@ a.card:hover, .card-hover:hover {
   opacity: .85;
 }
 .group:hover .step-number { opacity: 1; transform: translateY(2px) scale(1.04); }
+
+/* Brand wordmark: Outfit Light, lowercase, as in the Mylance logo */
+.wordmark { font-family: var(--font-brand), "Outfit", system-ui, sans-serif; font-weight: 300; letter-spacing: 0.005em; text-transform: lowercase; }

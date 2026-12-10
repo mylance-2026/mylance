@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Outfit } from "next/font/google";
 import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
@@ -11,6 +11,8 @@ import { SITE_URL, jsonLd } from "@/lib/server/public-data";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+/** Mylance's brand font, used for the "mylance" wordmark as in the logo. */
+const brand = Outfit({ variable: "--font-brand", subsets: ["latin"], weight: ["300", "400"] });
 
 const DESCRIPTION =
   "Mylance connects businesses worldwide with skilled freelancers from India: developers, designers, writers and marketers. Clear prices, secure orders, transparent fees.";
@@ -41,7 +43,7 @@ const ORGANIZATION = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} ${brand.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ORGANIZATION) }} />
         <Aurora />
