@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Suspense, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Bell, Menu, MessageCircle, X } from "lucide-react";
 import { Logo } from "./logo";
 import { NAV } from "@/lib/site";
@@ -84,16 +84,51 @@ function WithPath({ children }: { children: (path: string) => ReactNode }) {
 }
 
 function DesktopLinks({ path }: { path: string }) {
+  const listRef = useRef<HTMLUListElement>(null);
+  const linkRefs = useRef<(HTMLAnchorElement | null)[]>([]);
+  const [hover, setHover] = useState<number | null>(null);
+  const [glide, setGlide] = useState<{ x: number; w: number } | null>(null);
+  const [animate, setAnimate] = useState(false);
+  const current = NAV.findIndex((n) => isActive(path, n.href));
+  const target = hover ?? (current >= 0 ? current : null);
+
+  // Measure the option the highlight should sit on; re-measure when the bar resizes.
+  useLayoutEffect(() => {
+    const place = () => {
+      const el = target === null ? null : linkRefs.current[target];
+      setGlide(el ? { x: el.offsetLeft, w: el.offsetWidth } : null);
+    };
+    place();
+    const ro = new ResizeObserver(place);
+    if (listRef.current) ro.observe(listRef.current);
+    return () => ro.disconnect();
+  }, [target]);
+  // Turn the sliding on after the first placement, so it never slides in from the left on load.
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setAnimate(true));
+    return () => cancelAnimationFrame(id);
+  }, []);
+
   return (
-    <ul className="flex min-w-0 items-center gap-1 rounded-full bg-white/[0.04] p-1 ring-1 ring-white/5">
-      {NAV.map((n) => {
-        const on = isActive(path, n.href);
+    <ul ref={listRef} onMouseLeave={() => setHover(null)} className="relative flex min-w-0 items-center gap-1 rounded-full bg-white/[0.04] p-1 ring-1 ring-white/5">
+      <span
+        aria-hidden
+        className={`nav-glide ${target !== null && target === current ? "is-current" : ""} ${animate ? "" : "no-anim"}`}
+        style={{ transform: `translateX(${glide?.x ?? 0}px)`, width: glide?.w ?? 0, opacity: glide ? 1 : 0 }}
+      />
+      {NAV.map((n, i) => {
+        const on = i === current;
+        const lit = i === target;
         return (
-          <li key={n.href} className="min-w-0">
+          <li key={n.href} className="relative min-w-0">
             <Link
+              ref={(el) => { linkRefs.current[i] = el; }}
               href={n.href}
               aria-current={on ? "page" : undefined}
-              className={`block truncate rounded-full px-3.5 py-1.5 text-sm transition-colors ${on ? "bg-primary/20 text-fg ring-1 ring-accent/40" : "text-muted hover:bg-white/5 hover:text-fg"}`}
+              onMouseEnter={() => setHover(i)}
+              onFocus={() => setHover(i)}
+              onBlur={() => setHover(null)}
+              className={`relative block truncate rounded-full px-3.5 py-1.5 text-sm transition-colors duration-300 ${lit || on ? "text-fg" : "text-muted"}`}
             >
               {n.label}
             </Link>

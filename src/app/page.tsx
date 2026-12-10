@@ -70,7 +70,7 @@ export default function Home() {
           <p className="mt-6 max-w-xl text-lg text-muted xl:text-xl">
             Mylance helps businesses discover skilled professionals, hire with confidence, manage projects and pay through a transparent marketplace.
           </p>
-          <form action="/explore" role="search" className="glass mt-8 flex max-w-2xl items-center gap-2 rounded-full p-1.5 pl-5 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.9)] focus-within:ring-2 focus-within:ring-accent/50">
+          <form action="/explore" role="search" className="glass search-pill mt-8 flex max-w-2xl items-center gap-2 rounded-full p-1.5 pl-5 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.9)]">
             <Search size={18} className="shrink-0 text-muted" aria-hidden />
             <label htmlFor="hero-q" className="sr-only">Search services and freelancers</label>
             <input id="hero-q" name="q" type="search" placeholder="Search services or skills" className="min-w-0 flex-1 bg-transparent py-2.5 text-sm text-fg placeholder:text-muted focus:outline-none" />
