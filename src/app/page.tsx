@@ -73,7 +73,7 @@ export default function Home() {
   return (
     <>
       {/* Hero: words on the left, picture on the right */}
-      <section className={`${WRAP} grid items-center gap-12 overflow-x-clip pb-8 pt-14 md:pt-20 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] xl:gap-20`}>
+      <section className={`${WRAP} grid items-center gap-12 overflow-x-clip pb-4 pt-8 md:pb-8 md:pt-20 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] xl:gap-20`}>
         <div className="min-w-0">
           <p className="eyebrow"><span className="h-1.5 w-1.5 rounded-full bg-accent" />The freelance marketplace</p>
           <h1 className="mt-5 text-4xl font-bold leading-[1.04] tracking-tight sm:text-5xl md:text-6xl xl:text-7xl">
@@ -93,46 +93,46 @@ export default function Home() {
             <Link href="/projects/new" className="btn-secondary">Start a Project</Link>
           </div>
         </div>
-        <div className="min-w-0 px-8 sm:px-14 lg:px-0">
+        <div className="hidden min-w-0 px-8 sm:px-14 md:block lg:px-0">
           <Orbit />
         </div>
       </section>
 
       {/* Categories: one large tile and six smaller ones, across the full width */}
-      <section className={`${WRAP} pt-24`} aria-labelledby="cats">
+      <section className={`${WRAP} pt-14 md:pt-24`} aria-labelledby="cats">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <SectionTitle id="cats" eyebrow="Categories" title="Popular categories" body="Start from a field and narrow down to the right person." />
           <Link href="/categories" className="btn-secondary">View all categories <ArrowRight size={14} aria-hidden /></Link>
         </div>
-        <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:grid-rows-2 xl:grid-cols-5">
-          <li className="sm:col-span-2 lg:row-span-2">
-            <Link href={`/categories/${lead.slug}`} className="group relative flex h-full min-h-72 flex-col justify-end overflow-hidden rounded-3xl border border-accent/30 bg-gradient-to-br from-primary/45 via-[#1d4ed8]/25 to-[#0d1830] p-8 transition-transform hover:-translate-y-1">
+        <ul className="mt-6 grid grid-cols-2 gap-3 sm:mt-10 sm:gap-4 lg:grid-cols-4 lg:grid-rows-2 xl:grid-cols-5">
+          <li className="col-span-2 lg:row-span-2">
+            <Link href={`/categories/${lead.slug}`} className="group relative flex h-full min-h-40 flex-col justify-end overflow-hidden rounded-3xl border border-accent/30 bg-gradient-to-br from-primary/45 via-[#1d4ed8]/25 to-[#0d1830] p-6 sm:min-h-72 sm:p-8 transition-transform hover:-translate-y-1">
               <span aria-hidden className="absolute -right-16 -top-16 h-72 w-72 rounded-full bg-[radial-gradient(closest-side,rgba(141,187,255,0.5),transparent)] transition-transform duration-700 group-hover:scale-125" />
-              <lead.icon size={44} className="relative text-white" aria-hidden />
-              <span className="relative mt-5 text-3xl font-bold">{lead.name}</span>
+              <lead.icon size={36} className="relative text-white sm:h-11 sm:w-11" aria-hidden />
+              <span className="relative mt-4 text-2xl font-bold sm:mt-5 sm:text-3xl">{lead.name}</span>
               <span className="relative mt-2 max-w-sm text-white/75">{lead.blurb}</span>
               <span className="relative mt-5 inline-flex items-center gap-1 text-sm font-semibold">Browse <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" aria-hidden /></span>
             </Link>
           </li>
           {rest.map((c, i) => (
             <li key={c.slug} className={i >= 4 ? "hidden xl:block" : undefined}>
-              <Link href={`/categories/${c.slug}`} className="glass group flex h-full flex-col gap-3 rounded-3xl p-5 transition-transform hover:-translate-y-1 hover:border-accent/50">
+              <Link href={`/categories/${c.slug}`} className="glass group flex h-full flex-col gap-2.5 rounded-3xl p-4 transition-transform sm:gap-3 sm:p-5 hover:-translate-y-1 hover:border-accent/50">
                 <span className="grid h-11 w-11 place-items-center rounded-2xl bg-primary/15 text-accent ring-1 ring-accent/25 transition-colors group-hover:bg-primary/30"><c.icon size={20} aria-hidden /></span>
                 <span className="font-semibold">{c.name}</span>
-                <span className="line-clamp-2 text-sm text-muted">{c.blurb}</span>
+                <span className="hidden text-sm text-muted sm:line-clamp-2">{c.blurb}</span>
               </Link>
             </li>
           ))}
         </ul>
       </section>
 
-      <section className={`${WRAP} pt-24`} aria-labelledby="featured">
+      <section className={`${WRAP} pt-14 md:pt-24`} aria-labelledby="featured">
         <SectionTitle id="featured" eyebrow="Services" title="Featured services" />
         <div className="mt-8"><FeaturedServices /></div>
       </section>
 
       {/* How it works: title on the left, steps on the right */}
-      <section className={`${WRAP} grid gap-12 pt-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] xl:gap-20`} aria-labelledby="how">
+      <section className={`${WRAP} grid gap-12 pt-14 md:pt-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] xl:gap-20`} aria-labelledby="how">
         <div className="lg:sticky lg:top-28 lg:self-start">
           <SectionTitle id="how" eyebrow="How it works" title="How Mylance works" body="From the first search to the final approval, every step happens in one place." />
           <Link href="/how-it-works" className="btn-secondary mt-6">Read the full guide <ArrowRight size={14} aria-hidden /></Link>
@@ -153,7 +153,7 @@ export default function Home() {
       </section>
 
       {/* Two audiences, two different treatments */}
-      <section className={`${WRAP} grid gap-5 pt-24 md:grid-cols-2`} aria-label="Benefits">
+      <section className={`${WRAP} grid gap-5 pt-14 md:pt-24 md:grid-cols-2`} aria-label="Benefits">
         <div className="relative overflow-hidden rounded-[2rem] border border-accent/30 bg-gradient-to-br from-primary/40 via-[#1d4ed8]/20 to-[#0d1830] p-8 lg:p-10">
           <span aria-hidden className="absolute -bottom-24 -right-20 h-72 w-72 rounded-full bg-[radial-gradient(closest-side,rgba(96,165,250,0.45),transparent)]" />
           <span className="relative grid h-12 w-12 place-items-center rounded-2xl bg-white/15 text-white ring-1 ring-white/25"><Briefcase size={22} aria-hidden /></span>
@@ -178,7 +178,7 @@ export default function Home() {
       </section>
 
       {/* Trust: title on the left, three points on the right */}
-      <section className={`${WRAP} grid gap-10 pt-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] xl:gap-20`} aria-labelledby="trust">
+      <section className={`${WRAP} grid gap-10 pt-14 md:pt-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] xl:gap-20`} aria-labelledby="trust">
         <SectionTitle id="trust" eyebrow="Trust" title="Trust and safety" body="Clear rules for money, reviews and privacy, the same for everyone." />
         <ul className="grid gap-8 md:grid-cols-3 md:gap-0 md:divide-x md:divide-white/10">
           {TRUST.map((t) => (
@@ -193,7 +193,7 @@ export default function Home() {
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }) }} />
       {/* FAQ: title on the left, questions on the right */}
-      <section className={`${WRAP} grid gap-10 pt-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] xl:gap-20`} aria-labelledby="faq">
+      <section className={`${WRAP} grid gap-10 pt-14 md:pt-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] xl:gap-20`} aria-labelledby="faq">
         <div>
           <SectionTitle id="faq" eyebrow="FAQ" title="Frequently asked questions" body="Can't find what you need?" />
           <Link href="/contact" className="btn-secondary mt-6"><Mail size={16} aria-hidden /> Contact us</Link>
@@ -212,7 +212,7 @@ export default function Home() {
       </section>
 
       {/* Closing band: slogan on the left, actions on the right */}
-      <section className={`${WRAP} pt-24`} aria-labelledby="cta">
+      <section className={`${WRAP} pt-14 md:pt-24`} aria-labelledby="cta">
         <div className="relative overflow-hidden rounded-[2.5rem] border border-accent/30 px-8 py-14 md:px-14">
           <div aria-hidden className="absolute inset-y-0 left-0 w-[200%] bg-[linear-gradient(110deg,#1d4ed8,#3b82f6,#60a5fa,#2563eb,#1d4ed8,#3b82f6,#60a5fa,#2563eb,#1d4ed8)] opacity-85 [animation:band-slide_24s_linear_infinite]" />
           <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(255,255,255,0.25),transparent_60%)]" />

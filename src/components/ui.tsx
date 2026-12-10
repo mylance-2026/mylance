@@ -10,18 +10,18 @@ export function PageHeader({
   title, subtitle, eyebrow, icon: Icon, children,
 }: { title: string; subtitle?: string; eyebrow?: string; icon?: LucideIcon; children?: ReactNode }) {
   return (
-    <header className="mx-auto max-w-[1440px] px-4 pb-12 pt-16 text-center sm:px-6 md:pb-16 md:pt-24 lg:px-12">
+    <header className="mx-auto max-w-[1440px] px-5 pb-6 pt-8 text-left sm:px-6 md:pb-16 md:pt-24 md:text-center lg:px-12">
       {Icon && (
-        <span aria-hidden className="pop-in mx-auto mb-6 grid h-16 w-16 place-items-center rounded-[1.25rem] bg-gradient-to-b from-[#3b8cff] to-[#1d4ed8] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_18px_40px_-14px_rgba(10,132,255,0.8)]">
+        <span aria-hidden className="pop-in mx-auto mb-6 hidden h-16 w-16 md:grid place-items-center rounded-[1.25rem] bg-gradient-to-b from-[#3b8cff] to-[#1d4ed8] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_18px_40px_-14px_rgba(10,132,255,0.8)]">
           <Icon size={30} strokeWidth={1.8} />
         </span>
       )}
-      {eyebrow && <p className="eyebrow rise justify-center">{eyebrow}</p>}
-      <h1 className="rise mx-auto mt-3 max-w-4xl text-[2.5rem] font-bold leading-[1.04] tracking-[-0.035em] sm:text-6xl xl:text-7xl" style={{ ["--d" as string]: 1 }}>
+      {eyebrow && <p className="eyebrow rise md:justify-center">{eyebrow}</p>}
+      <h1 className="rise mt-2 max-w-4xl text-[2rem] font-bold md:mx-auto md:mt-3 leading-[1.04] tracking-[-0.035em] sm:text-6xl xl:text-7xl" style={{ ["--d" as string]: 1 }}>
         {title}
       </h1>
-      {subtitle && <p className="rise mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-muted sm:text-xl" style={{ ["--d" as string]: 2 }}>{subtitle}</p>}
-      {children && <div className="rise mt-8" style={{ ["--d" as string]: 3 }}>{children}</div>}
+      {subtitle && <p className="rise mt-3 max-w-2xl text-base leading-relaxed text-muted md:mx-auto md:mt-5 md:text-xl" style={{ ["--d" as string]: 2 }}>{subtitle}</p>}
+      {children && <div className="rise mt-5 md:mt-8" style={{ ["--d" as string]: 3 }}>{children}</div>}
     </header>
   );
 }

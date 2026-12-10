@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { PackageSearch } from "lucide-react";
+import { PackageSearch, SlidersHorizontal } from "lucide-react";
 import { CATEGORIES } from "@/lib/site";
 import { useDb } from "@/lib/demo/store";
 import { isPublic } from "@/lib/data";
@@ -17,6 +17,7 @@ export function ExploreClient({ initialCategory }: { initialCategory?: string })
   const urlQ = useQueryParam("q");
   const urlCat = useQueryParam("category");
   const [qIn, setQ] = useState<string | null>(null);
+  const [showFilters, setShowFilters] = useState(false);
   const q = qIn ?? urlQ;
   const [qd, setQd] = useState<string | null>(null);
   const [catIn, setCat] = useState<string | null>(null);
@@ -48,9 +49,15 @@ export function ExploreClient({ initialCategory }: { initialCategory?: string })
   }, [db, qd, urlQ, cat, min, max, days, sort]);
 
   return (
-    <div className="mx-auto grid max-w-[1440px] gap-8 px-4 sm:px-6 lg:px-12 py-10 lg:grid-cols-[260px_minmax(0,1fr)]">
-      <form role="search" onSubmit={(e) => e.preventDefault()} className="card h-fit space-y-5 p-5">
-        <div><label htmlFor="q" className="label">Keyword</label><input id="q" type="search" value={q} onChange={(e) => setQ(e.target.value)} className="input" placeholder="e.g. logo design" /></div>
+    <div className="mx-auto grid max-w-[1440px] gap-5 px-4 py-4 sm:px-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-8 lg:px-12 lg:py-10">
+      <form role="search" onSubmit={(e) => e.preventDefault()} className="h-fit space-y-4 lg:card lg:space-y-5 lg:p-5">
+        <div className="flex items-end gap-2">
+          <div className="flex-1"><label htmlFor="q" className="label">Keyword</label><input id="q" type="search" value={q} onChange={(e) => setQ(e.target.value)} className="input" placeholder="e.g. logo design" /></div>
+          <button type="button" onClick={() => setShowFilters((v) => !v)} aria-expanded={showFilters} aria-controls="more-filters" className="btn-secondary h-[46px] shrink-0 !px-4 lg:hidden">
+            <SlidersHorizontal size={16} aria-hidden /> Filters{[cat, min, max, days].filter(Boolean).length > 0 ? ` (${[cat, min, max, days].filter(Boolean).length})` : ""}
+          </button>
+        </div>
+        <div id="more-filters" className={`${showFilters ? "card space-y-4 p-4" : "hidden"} lg:block lg:space-y-5 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none`}>
         <div>
           <label htmlFor="cat" className="label">Category</label>
           <select id="cat" value={cat} onChange={(e) => setCat(e.target.value)} className="input">
@@ -78,6 +85,7 @@ export function ExploreClient({ initialCategory }: { initialCategory?: string })
           </select>
         </div>
         <button type="button" className="btn-secondary w-full" onClick={() => { setQ(""); setQd(""); setCat(""); setMin(""); setMax(""); setDays(""); setSort("newest"); }}>Clear filters</button>
+        </div>
       </form>
       <section aria-label="Results">
         {!db.ready ? <Loading /> : rows.length === 0 ? (

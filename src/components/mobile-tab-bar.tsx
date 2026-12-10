@@ -1,0 +1,56 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Suspense } from "react";
+import { Briefcase, Home, MessageCircle, Search, UserRound } from "lucide-react";
+import { useSession } from "@/lib/demo/store";
+
+type Tab = { href: string; label: string; icon: typeof Home; match: (p: string) => boolean };
+
+/** iPhone-style tab bar, shown on phones only, so the main places are one tap away with the thumb. */
+function Bar({ pathname }: { pathname: string }) {
+  const { db, user } = useSession();
+  const unread = user ? db.notifs.filter((n) => n.userId === user.id && !n.read).length : 0;
+  const tabs: Tab[] = [
+    { href: "/", label: "Home", icon: Home, match: (p) => p === "/" },
+    { href: "/explore", label: "Explore", icon: Search, match: (p) => p.startsWith("/explore") || p.startsWith("/categories") || p.startsWith("/services") },
+    { href: "/projects", label: "Projects", icon: Briefcase, match: (p) => p.startsWith("/projects") },
+    { href: user ? "/dashboard/messages" : "/login?next=/dashboard/messages", label: "Messages", icon: MessageCircle, match: (p) => p.startsWith("/dashboard/messages") },
+    { href: user ? "/dashboard" : "/login", label: user ? "Account" : "Log in", icon: UserRound, match: (p) => (p.startsWith("/dashboard") && !p.startsWith("/dashboard/messages")) || p === "/login" || p === "/signup" },
+  ];
+  return (
+    <nav aria-label="Main" className="tab-bar md:hidden">
+      <ul className="grid grid-cols-5">
+        {tabs.map((t) => {
+          const active = t.match(pathname);
+          return (
+            <li key={t.label}>
+              <Link href={t.href} aria-current={active ? "page" : undefined} className={`tab-bar-item ${active ? "is-active" : ""}`}>
+                <span className="relative">
+                  <t.icon size={22} strokeWidth={active ? 2.3 : 1.8} aria-hidden />
+                  {t.label === "Account" && unread > 0 && (
+                    <span className="absolute -right-1.5 -top-1 h-2.5 w-2.5 rounded-full bg-[#ff453a] ring-2 ring-[#0b1326]" aria-label={`${unread} unread notifications`} />
+                  )}
+                </span>
+                <span className="text-[10.5px] font-medium">{t.label}</span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}
+
+function WithPath() {
+  return <Bar pathname={usePathname()} />;
+}
+
+export function MobileTabBar() {
+  return (
+    <Suspense fallback={null}>
+      <WithPath />
+    </Suspense>
+  );
+}
