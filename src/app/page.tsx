@@ -85,7 +85,7 @@ export default function Home() {
           <form action="/explore" role="search" className="glass mt-8 flex max-w-2xl items-center gap-2 rounded-full p-1.5 pl-5 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.9)] focus-within:ring-2 focus-within:ring-accent/50">
             <Search size={18} className="shrink-0 text-muted" aria-hidden />
             <label htmlFor="hero-q" className="sr-only">Search services and freelancers</label>
-            <input id="hero-q" name="q" type="search" placeholder="Search services, skills or freelancers" className="min-w-0 flex-1 bg-transparent py-2.5 text-sm text-fg placeholder:text-muted focus:outline-none" />
+            <input id="hero-q" name="q" type="search" placeholder="Search services or skills" className="min-w-0 flex-1 bg-transparent py-2.5 text-sm text-fg placeholder:text-muted focus:outline-none" />
             <button type="submit" className="btn-primary shrink-0">Search</button>
           </form>
           <div className="mt-6 flex flex-wrap gap-3">
@@ -139,13 +139,12 @@ export default function Home() {
         </div>
         <ol className="grid gap-3 sm:grid-cols-2 sm:gap-4">
           {STEPS.map((s, i) => (
-            <li key={s.title} className="glass relative overflow-hidden rounded-3xl p-5 sm:p-6">
-              <span aria-hidden className="absolute -right-2 -top-6 hidden select-none text-[7rem] sm:block font-black leading-none text-white/[0.04]">{i + 1}</span>
-              <div className="flex items-center gap-4">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#8dbbff] via-primary to-[#1d4ed8] font-bold text-white sm:h-12 sm:w-12 sm:rounded-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_10px_24px_-8px_rgba(59,130,246,0.9)]">{i + 1}</span>
-                <s.icon size={20} className="text-accent" aria-hidden />
-              </div>
-              <h3 className="relative mt-3 text-lg font-semibold sm:mt-5">{s.title}</h3>
+            <li key={s.title} className={`glass group relative overflow-hidden rounded-3xl p-5 transition-[translate,border-color] duration-500 hover:-translate-y-1 sm:p-6 ${i === STEPS.length - 1 ? "border-accent/40" : ""}`}>
+              <span aria-hidden className="step-number pointer-events-none absolute -right-1 -top-4 select-none text-[5.5rem] font-black leading-none sm:-right-2 sm:-top-6 sm:text-[7.5rem]">{i + 1}</span>
+              <span className="relative grid h-11 w-11 place-items-center rounded-2xl bg-primary/15 text-accent ring-1 ring-accent/25 transition-colors duration-300 group-hover:bg-primary/25">
+                <s.icon size={20} aria-hidden />
+              </span>
+              <h3 className="relative mt-4 text-lg font-semibold sm:mt-5"><span className="sr-only">Step {i + 1}: </span>{s.title}</h3>
               <p className="relative mt-2 text-sm leading-6 text-muted">{s.body}</p>
             </li>
           ))}

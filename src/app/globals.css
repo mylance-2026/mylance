@@ -321,3 +321,12 @@ a.card:hover, .card-hover:hover {
   /* no hover lift on touch screens */
   a.card:hover, .card-hover:hover { translate: none; }
 }
+
+/* "How it works": the big blended step number */
+.step-number {
+  background: linear-gradient(180deg, rgba(255,255,255,0.13), rgba(255,255,255,0.015) 85%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  transition: opacity .4s ease, transform .6s cubic-bezier(.22,1,.36,1);
+  opacity: .85;
+}
+.group:hover .step-number { opacity: 1; transform: translateY(2px) scale(1.04); }
