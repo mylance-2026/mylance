@@ -12,6 +12,10 @@ type Tab = { href: string; label: string; icon: typeof Home; match: (p: string) 
 function Bar({ pathname }: { pathname: string }) {
   const { db, user } = useSession();
   const unread = user ? db.notifs.filter((n) => n.userId === user.id && !n.read).length : 0;
+  const unreadMsgs = user
+    ? db.convs.filter((c) => c.a === user.id || c.b === user.id)
+        .reduce((n, c) => n + c.messages.filter((m) => m.from !== user.id && (!c.reads[user.id] || m.at > c.reads[user.id])).length, 0)
+    : 0;
   const tabs: Tab[] = [
     { href: "/", label: "Home", icon: Home, match: (p) => p === "/" },
     { href: "/explore", label: "Explore", icon: Search, match: (p) => p.startsWith("/explore") || p.startsWith("/categories") || p.startsWith("/services") },
@@ -29,6 +33,9 @@ function Bar({ pathname }: { pathname: string }) {
               <Link href={t.href} aria-current={active ? "page" : undefined} className={`tab-bar-item ${active ? "is-active" : ""}`}>
                 <span className="relative">
                   <t.icon size={22} strokeWidth={active ? 2.3 : 1.8} aria-hidden />
+                  {t.label === "Messages" && unreadMsgs > 0 && (
+                    <span className="absolute -right-2 -top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-[#ff453a] px-1 text-[9px] font-bold text-white ring-2 ring-[#0b1326]" aria-label={`${unreadMsgs} unread messages`}>{unreadMsgs > 9 ? "9+" : unreadMsgs}</span>
+                  )}
                   {t.label === "Account" && unread > 0 && (
                     <span className="absolute -right-1.5 -top-1 h-2.5 w-2.5 rounded-full bg-[#ff453a] ring-2 ring-[#0b1326]" aria-label={`${unread} unread notifications`} />
                   )}

@@ -38,9 +38,12 @@ export const FOOTER = {
     { href: "/categories", label: "Categories" },
     { href: "/how-it-works", label: "How it works" },
     { href: "/pricing", label: "Pricing" },
+    { href: "/why-mylance", label: "Why Mylance" },
   ],
   Company: [
     { href: "/about", label: "About" },
+    { href: "/trust-and-safety", label: "Trust and safety" },
+    { href: "/faq", label: "FAQ" },
     { href: "/contact", label: "Contact" },
   ],
   Legal: [

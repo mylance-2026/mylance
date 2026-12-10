@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Suspense, useState, type ReactNode } from "react";
-import { Bell, Menu, X } from "lucide-react";
+import { Bell, Menu, MessageCircle, X } from "lucide-react";
 import { Logo } from "./logo";
 import { NAV } from "@/lib/site";
 import { useSession } from "@/lib/demo/store";
@@ -21,10 +21,18 @@ export function SiteHeader() {
   const router = useRouter();
   const toast = useResult();
   const unread = user ? db.notifs.filter((n) => n.userId === user.id && !n.read).length : 0;
+  const unreadMsgs = user
+    ? db.convs.filter((c) => c.a === user.id || c.b === user.id)
+        .reduce((n, c) => n + c.messages.filter((m) => m.from !== user.id && (!c.reads[user.id] || m.at > c.reads[user.id])).length, 0)
+    : 0;
   const out = async () => { toast(await logOut(), "Logged out."); setOpen(false); router.push("/"); };
 
   const account = !ready ? <span className="h-10 w-44" aria-hidden /> : user ? (
     <>
+      <Link href="/dashboard/messages" className="glossy-pill relative grid h-10 w-10 shrink-0 place-items-center" aria-label={`Messages${unreadMsgs ? `, ${unreadMsgs} unread` : ""}`}>
+        <MessageCircle size={16} aria-hidden />
+        {unreadMsgs > 0 && <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-[10px] font-bold">{unreadMsgs > 99 ? "99+" : unreadMsgs}</span>}
+      </Link>
       <Link href="/dashboard/notifications" className="glossy-pill relative grid h-10 w-10 shrink-0 place-items-center" aria-label={`Notifications${unread ? `, ${unread} unread` : ""}`}>
         <Bell size={16} aria-hidden />
         {unread > 0 && <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-[10px] font-bold">{unread}</span>}
