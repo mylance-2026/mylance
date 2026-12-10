@@ -49,8 +49,8 @@ export function SiteHeader() {
 
   return (
     <header className={`liquid-glass glass-bar sticky top-3 z-40 mx-3 mt-3 transition-[border-radius] duration-500 ease-[cubic-bezier(.22,1,.36,1)] ${open ? "!rounded-[2rem]" : "!rounded-full"} md:mx-auto md:w-[calc(100%-3rem)] md:max-w-[1344px] lg:w-[calc(100%-6rem)]`}>
-      <div className="grid h-16 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 pl-5 pr-3 md:pl-6 md:pr-3">
-        <Logo />
+      <div className="grid h-16 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 pl-7 pr-3 md:pl-8 md:pr-3">
+        <Logo mark={false} />
         <nav aria-label="Primary" className="hidden min-w-0 justify-center overflow-hidden xl:flex">
           <Suspense fallback={<DesktopLinks path="" />}><WithPath>{(p) => <DesktopLinks path={p} />}</WithPath></Suspense>
         </nav>
