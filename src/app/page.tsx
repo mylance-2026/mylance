@@ -132,20 +132,20 @@ export default function Home() {
       </section>
 
       {/* How it works: title on the left, steps on the right */}
-      <section className={`${WRAP} grid gap-12 pt-14 md:pt-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] xl:gap-20`} aria-labelledby="how">
+      <section className={`${WRAP} grid gap-6 pt-14 md:gap-12 md:pt-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] xl:gap-20`} aria-labelledby="how">
         <div className="lg:sticky lg:top-28 lg:self-start">
           <SectionTitle id="how" eyebrow="How it works" title="How Mylance works" body="From the first search to the final approval, every step happens in one place." />
           <Link href="/how-it-works" className="btn-secondary mt-6">Read the full guide <ArrowRight size={14} aria-hidden /></Link>
         </div>
-        <ol className="grid gap-4 sm:grid-cols-2">
+        <ol className="grid gap-3 sm:grid-cols-2 sm:gap-4">
           {STEPS.map((s, i) => (
-            <li key={s.title} className="glass relative overflow-hidden rounded-3xl p-6">
-              <span aria-hidden className="absolute -right-2 -top-6 select-none text-[7rem] font-black leading-none text-white/[0.04]">{i + 1}</span>
+            <li key={s.title} className="glass relative overflow-hidden rounded-3xl p-5 sm:p-6">
+              <span aria-hidden className="absolute -right-2 -top-6 hidden select-none text-[7rem] sm:block font-black leading-none text-white/[0.04]">{i + 1}</span>
               <div className="flex items-center gap-4">
-                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#8dbbff] via-primary to-[#1d4ed8] font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_10px_24px_-8px_rgba(59,130,246,0.9)]">{i + 1}</span>
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#8dbbff] via-primary to-[#1d4ed8] font-bold text-white sm:h-12 sm:w-12 sm:rounded-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_10px_24px_-8px_rgba(59,130,246,0.9)]">{i + 1}</span>
                 <s.icon size={20} className="text-accent" aria-hidden />
               </div>
-              <h3 className="relative mt-5 text-lg font-semibold">{s.title}</h3>
+              <h3 className="relative mt-3 text-lg font-semibold sm:mt-5">{s.title}</h3>
               <p className="relative mt-2 text-sm leading-6 text-muted">{s.body}</p>
             </li>
           ))}
@@ -153,8 +153,8 @@ export default function Home() {
       </section>
 
       {/* Two audiences, two different treatments */}
-      <section className={`${WRAP} grid gap-5 pt-14 md:pt-24 md:grid-cols-2`} aria-label="Benefits">
-        <div className="relative overflow-hidden rounded-[2rem] border border-accent/30 bg-gradient-to-br from-primary/40 via-[#1d4ed8]/20 to-[#0d1830] p-8 lg:p-10">
+      <section className={`${WRAP} grid gap-3 pt-14 md:gap-5 md:pt-24 md:grid-cols-2`} aria-label="Benefits">
+        <div className="relative overflow-hidden rounded-[2rem] border border-accent/30 bg-gradient-to-br from-primary/40 via-[#1d4ed8]/20 to-[#0d1830] p-6 sm:p-8 lg:p-10">
           <span aria-hidden className="absolute -bottom-24 -right-20 h-72 w-72 rounded-full bg-[radial-gradient(closest-side,rgba(96,165,250,0.45),transparent)]" />
           <span className="relative grid h-12 w-12 place-items-center rounded-2xl bg-white/15 text-white ring-1 ring-white/25"><Briefcase size={22} aria-hidden /></span>
           <h2 className="relative mt-5 text-2xl font-bold lg:text-3xl">For clients</h2>
@@ -163,9 +163,9 @@ export default function Home() {
               <li key={t} className="flex gap-3 text-white/85"><Check size={18} className="mt-0.5 shrink-0 text-[#bfdbfe]" aria-hidden />{t}</li>
             ))}
           </ul>
-          <Link href="/signup?role=client" className="btn-primary relative mt-7">Hire talent <ArrowRight size={16} aria-hidden /></Link>
+          <Link href="/signup?role=client" className="btn-primary relative mt-5 sm:mt-7">Hire talent <ArrowRight size={16} aria-hidden /></Link>
         </div>
-        <div className="glass relative overflow-hidden rounded-[2rem] p-8 lg:p-10">
+        <div className="glass relative overflow-hidden rounded-[2rem] p-6 sm:p-8 lg:p-10">
           <span className="grid h-12 w-12 place-items-center rounded-2xl bg-primary/15 text-accent ring-1 ring-accent/25"><Users size={22} aria-hidden /></span>
           <h2 className="mt-5 text-2xl font-bold lg:text-3xl">For freelancers</h2>
           <ul className="mt-4 space-y-3">
@@ -173,19 +173,19 @@ export default function Home() {
               <li key={t} className="flex gap-3 text-muted"><Check size={18} className="mt-0.5 shrink-0 text-accent" aria-hidden />{t}</li>
             ))}
           </ul>
-          <Link href="/signup?role=freelancer" className="btn-secondary mt-7">Start selling</Link>
+          <Link href="/signup?role=freelancer" className="btn-secondary mt-5 sm:mt-7">Start selling</Link>
         </div>
       </section>
 
       {/* Trust: title on the left, three points on the right */}
-      <section className={`${WRAP} grid gap-10 pt-14 md:pt-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] xl:gap-20`} aria-labelledby="trust">
+      <section className={`${WRAP} grid gap-6 pt-14 md:gap-10 md:pt-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] xl:gap-20`} aria-labelledby="trust">
         <SectionTitle id="trust" eyebrow="Trust" title="Trust and safety" body="Clear rules for money, reviews and privacy, the same for everyone." />
-        <ul className="grid gap-8 md:grid-cols-3 md:gap-0 md:divide-x md:divide-white/10">
+        <ul className="grid gap-5 md:grid-cols-3 md:gap-0 md:divide-x md:divide-white/10">
           {TRUST.map((t) => (
-            <li key={t.title} className="md:px-8 md:first:pl-0 md:last:pr-0">
-              <span className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-primary/35 to-primary/5 text-accent ring-1 ring-accent/30"><t.icon size={22} aria-hidden /></span>
-              <h3 className="mt-5 text-lg font-semibold">{t.title}</h3>
-              <p className="mt-2 text-sm leading-6 text-muted">{t.body}</p>
+            <li key={t.title} className="flex gap-4 md:block md:px-8 md:first:pl-0 md:last:pr-0">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-primary/35 to-primary/5 text-accent ring-1 ring-accent/30 md:h-12 md:w-12 md:rounded-2xl"><t.icon size={20} aria-hidden /></span>
+              <div><h3 className="font-semibold md:mt-5 md:text-lg">{t.title}</h3>
+              <p className="mt-1 text-sm leading-6 text-muted md:mt-2">{t.body}</p></div>
             </li>
           ))}
         </ul>
@@ -193,14 +193,14 @@ export default function Home() {
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }) }} />
       {/* FAQ: title on the left, questions on the right */}
-      <section className={`${WRAP} grid gap-10 pt-14 md:pt-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] xl:gap-20`} aria-labelledby="faq">
+      <section className={`${WRAP} grid gap-6 pt-14 md:gap-10 md:pt-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] xl:gap-20`} aria-labelledby="faq">
         <div>
           <SectionTitle id="faq" eyebrow="FAQ" title="Frequently asked questions" body="Can't find what you need?" />
           <Link href="/contact" className="btn-secondary mt-6"><Mail size={16} aria-hidden /> Contact us</Link>
         </div>
         <div className="grid content-start gap-3">
           {FAQ.map((f) => (
-            <details key={f.q} className="glass group rounded-3xl px-6 py-5 transition-colors open:border-accent/40">
+            <details key={f.q} className="glass group rounded-2xl px-5 py-4 sm:rounded-3xl sm:px-6 sm:py-5 transition-colors open:border-accent/40">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium">
                 {f.q}
                 <Plus size={18} className="shrink-0 text-accent transition-transform duration-300 group-open:rotate-45" aria-hidden />
@@ -213,7 +213,7 @@ export default function Home() {
 
       {/* Closing band: slogan on the left, actions on the right */}
       <section className={`${WRAP} pt-14 md:pt-24`} aria-labelledby="cta">
-        <div className="relative overflow-hidden rounded-[2.5rem] border border-accent/30 px-8 py-14 md:px-14">
+        <div className="relative overflow-hidden rounded-[2rem] border border-accent/30 px-6 py-10 sm:rounded-[2.5rem] sm:px-8 sm:py-14 md:px-14">
           <div aria-hidden className="absolute inset-y-0 left-0 w-[200%] bg-[linear-gradient(110deg,#1d4ed8,#3b82f6,#60a5fa,#2563eb,#1d4ed8,#3b82f6,#60a5fa,#2563eb,#1d4ed8)] opacity-85 [animation:band-slide_24s_linear_infinite]" />
           <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(255,255,255,0.25),transparent_60%)]" />
           <div className="relative flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
