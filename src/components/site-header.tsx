@@ -96,7 +96,11 @@ function DesktopLinks({ path }: { path: string }) {
   useLayoutEffect(() => {
     const place = () => {
       const el = target === null ? null : linkRefs.current[target];
-      setGlide(el ? { x: el.offsetLeft, w: el.offsetWidth } : null);
+      const list = listRef.current;
+      if (!el || !list) return setGlide(null);
+      const a = el.getBoundingClientRect();
+      const b = list.getBoundingClientRect();
+      setGlide({ x: a.left - b.left, w: a.width });
     };
     place();
     const ro = new ResizeObserver(place);
