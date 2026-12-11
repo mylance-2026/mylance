@@ -361,24 +361,23 @@ a.card:hover, .card-hover:hover {
 .nav-track { border-radius: 9999px; background: rgba(255,255,255,0.04); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06); }
 
 /* Hero: "Get work done." colours that slowly flow like liquid paint */
-@property --flow-a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 .flow-text {
   background-image:
-    radial-gradient(60% 120% at 20% 40%, #60a5fa 0%, transparent 60%),
-    radial-gradient(50% 110% at 80% 60%, #a78bfa 0%, transparent 60%),
-    radial-gradient(45% 100% at 50% 50%, #22d3ee 0%, transparent 65%),
-    conic-gradient(from var(--flow-a) at 50% 50%, #3b82f6, #8b5cf6, #ec4899, #38bdf8, #6366f1, #3b82f6);
-  background-size: 220% 220%, 240% 240%, 260% 260%, 160% 160%;
+    radial-gradient(38% 95% at 50% 50%, rgba(244,114,182,0.85), transparent 70%),
+    radial-gradient(34% 95% at 50% 50%, rgba(34,211,238,0.9), transparent 70%),
+    linear-gradient(100deg, #3b82f6, #8b5cf6, #60a5fa, #c084fc, #38bdf8, #6366f1, #3b82f6);
+  background-size: 160% 220%, 170% 240%, 400% 100%;
+  background-repeat: no-repeat, no-repeat, repeat;
   -webkit-background-clip: text; background-clip: text; color: transparent;
-  animation: flow-move 14s ease-in-out infinite alternate, flow-turn 18s linear infinite;
+  animation: flow-move 18s ease-in-out infinite alternate;
 }
 @keyframes flow-move {
-  0%   { background-position: 0% 50%, 100% 0%, 50% 100%, 50% 50%; }
-  33%  { background-position: 100% 0%, 0% 100%, 0% 0%, 30% 70%; }
-  66%  { background-position: 50% 100%, 100% 50%, 100% 100%, 70% 30%; }
-  100% { background-position: 100% 100%, 0% 0%, 50% 0%, 50% 50%; }
+  0%   { background-position: -30% 40%, 130% 60%, 0% 50%; }
+  25%  { background-position: 40% 0%, 70% 100%, 35% 50%; }
+  50%  { background-position: 120% 60%, -20% 30%, 70% 50%; }
+  75%  { background-position: 60% 100%, 40% 0%, 100% 50%; }
+  100% { background-position: -10% 30%, 110% 80%, 130% 50%; }
 }
-@keyframes flow-turn { to { --flow-a: 360deg; } }
 @media (prefers-reduced-motion: reduce) { .flow-text { animation: none; } }
 
 /* Buttons: soft light that follows the pointer, and silky colour changes */
