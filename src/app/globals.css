@@ -349,8 +349,43 @@ a.card:hover, .card-hover:hover {
 /* Top bar: one highlight that glides between options */
 .nav-glide {
   position: absolute; top: 4px; bottom: 4px; left: 0; border-radius: 9999px; pointer-events: none;
-  background: rgba(255,255,255,0.09); box-shadow: inset 0 1px 0 rgba(255,255,255,0.14);
+  background: rgba(255,255,255,0.09); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08);
   transition: transform .5s cubic-bezier(.22,1,.36,1), width .5s cubic-bezier(.22,1,.36,1), opacity .25s ease, background-color .35s ease, box-shadow .35s ease;
 }
 .nav-glide.is-current { background: rgba(10,132,255,0.22); box-shadow: inset 0 0 0 1px rgba(96,165,250,0.45); }
 .nav-glide.no-anim { transition: none; }
+
+/* Top bar: perfectly even pill edges (no rim that fades at two corners) */
+.glass-bar::before { background: linear-gradient(180deg, rgba(255,255,255,0.30), rgba(255,255,255,0.12) 50%, rgba(255,255,255,0.18)); }
+.glass-bar { box-shadow: inset 0 1px 0 rgba(255,255,255,0.10), 0 40px 90px -36px rgba(0,0,0,0.85), 0 0 70px -30px rgba(59,130,246,0.55); }
+.nav-track { border-radius: 9999px; background: rgba(255,255,255,0.04); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06); }
+
+/* Hero: "Get work done." colours that slowly flow like liquid paint */
+@property --flow-a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.flow-text {
+  background-image:
+    radial-gradient(60% 120% at 20% 40%, #60a5fa 0%, transparent 60%),
+    radial-gradient(50% 110% at 80% 60%, #a78bfa 0%, transparent 60%),
+    radial-gradient(45% 100% at 50% 50%, #22d3ee 0%, transparent 65%),
+    conic-gradient(from var(--flow-a) at 50% 50%, #3b82f6, #8b5cf6, #ec4899, #38bdf8, #6366f1, #3b82f6);
+  background-size: 220% 220%, 240% 240%, 260% 260%, 160% 160%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: flow-move 14s ease-in-out infinite alternate, flow-turn 18s linear infinite;
+}
+@keyframes flow-move {
+  0%   { background-position: 0% 50%, 100% 0%, 50% 100%, 50% 50%; }
+  33%  { background-position: 100% 0%, 0% 100%, 0% 0%, 30% 70%; }
+  66%  { background-position: 50% 100%, 100% 50%, 100% 100%, 70% 30%; }
+  100% { background-position: 100% 100%, 0% 0%, 50% 0%, 50% 50%; }
+}
+@keyframes flow-turn { to { --flow-a: 360deg; } }
+@media (prefers-reduced-motion: reduce) { .flow-text { animation: none; } }
+
+/* Buttons: soft light that follows the pointer, and silky colour changes */
+.btn, .btn-primary, .btn-secondary, .glossy-pill {
+  transition: background-color .45s cubic-bezier(.22,1,.36,1), color .35s ease, box-shadow .5s cubic-bezier(.22,1,.36,1), transform .35s cubic-bezier(.22,1,.36,1);
+  will-change: translate;
+}
+.btn-primary, .btn-secondary, .glossy-pill {
+  background-image: radial-gradient(90px circle at var(--gx, 50%) var(--gy, 50%), rgba(255,255,255,calc(0.22 * var(--gl, 0))), transparent 70%);
+}

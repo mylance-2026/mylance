@@ -114,7 +114,7 @@ function DesktopLinks({ path }: { path: string }) {
   }, []);
 
   return (
-    <ul ref={listRef} onMouseLeave={() => setHover(null)} className="relative flex min-w-0 items-center gap-1 rounded-full bg-white/[0.04] p-1 ring-1 ring-white/5">
+    <ul ref={listRef} onMouseLeave={() => setHover(null)} className="nav-track relative flex min-w-0 items-center gap-1 p-1">
       <span
         aria-hidden
         className={`nav-glide ${target !== null && target === current ? "is-current" : ""} ${animate ? "" : "no-anim"}`}
