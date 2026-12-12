@@ -6,7 +6,7 @@ import nodemailer from "nodemailer";
  */
 export const mailConfigured = () => Boolean(process.env.SMTP_PASSWORD);
 
-let transport: nodemailer.Transporter | null = null;
+let transport: ReturnType<typeof nodemailer.createTransport> | null = null;
 function smtp() {
   transport ??= nodemailer.createTransport({
     host: process.env.SMTP_HOST || "smtp.hostinger.com",
