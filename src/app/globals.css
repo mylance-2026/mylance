@@ -358,7 +358,7 @@ a.card:hover, .card-hover:hover {
 /* Top bar: perfectly even pill edges (no rim that fades at two corners) */
 .glass-bar::before { background: linear-gradient(180deg, rgba(255,255,255,0.30), rgba(255,255,255,0.12) 50%, rgba(255,255,255,0.18)); }
 .glass-bar { box-shadow: inset 0 1px 0 rgba(255,255,255,0.10), 0 40px 90px -36px rgba(0,0,0,0.85), 0 0 70px -30px rgba(59,130,246,0.55); }
-.nav-track { border-radius: 9999px; background: rgba(255,255,255,0.04); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06); }
+.nav-track { border-radius: 20px; background: rgba(255,255,255,0.04); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06); }
 
 /* Hero: "Get work done." colours that slowly flow like liquid paint */
 .flow-text {
@@ -388,3 +388,8 @@ a.card:hover, .card-hover:hover {
 .btn-primary, .btn-secondary, .glossy-pill {
   background-image: radial-gradient(90px circle at var(--gx, 50%) var(--gy, 50%), rgba(255,255,255,calc(0.22 * var(--gl, 0))), transparent 70%);
 }
+
+/* Exact pill radii (half the height) so frosted glass never shows clipped corners */
+.glass-bar, .glass-bar::before, .glass-bar::after { border-radius: 2rem !important; }
+.nav-glide { border-radius: 16px; }
+.glass-bar { overflow: visible; }
