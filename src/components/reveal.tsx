@@ -18,6 +18,13 @@ export function Reveal() {
 
     const io = new IntersectionObserver(
       (entries) => {
+        // jumped past (End key, link to a section): show those at once, no animation
+        entries.forEach((e) => {
+          if (!e.isIntersecting && e.boundingClientRect.bottom <= 0) {
+            e.target.classList.remove("reveal");
+            io.unobserve(e.target);
+          }
+        });
         const shown = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top || a.boundingClientRect.left - b.boundingClientRect.left);
         shown.forEach((e, i) => {
           const el = e.target as HTMLElement;
