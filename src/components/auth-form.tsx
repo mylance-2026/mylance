@@ -121,7 +121,7 @@ export function AuthForm({ mode: initial }: { mode: Mode }) {
           {signup ? <>Start something<br /><span className="text-gradient">worth doing.</span></> : <>Welcome<br /><span className="text-gradient">back.</span></>}
         </h1>
         <p className="rise mt-5 max-w-md text-lg text-muted" style={{ ["--d" as string]: 2 }}>
-          {signup ? "Hire skilled freelancers from India, or offer your own services to clients around the world." : "Pick up your orders, messages and projects where you left them."}
+          {signup ? "Get quality work at fair prices, or offer your own services to clients around the world." : "Pick up your orders, messages and projects where you left them."}
         </p>
         <ul className="mt-10 space-y-3">
           {[
