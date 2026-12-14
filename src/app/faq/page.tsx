@@ -7,7 +7,7 @@ import { jsonLd } from "@/lib/server/public-data";
 
 export const metadata: Metadata = {
   title: "Frequently asked questions",
-  description: "Answers about hiring freelancers from India on Mylance: how it works, fees, payment protection, currencies and disputes.",
+  description: "Answers about hiring affordable freelancers on Mylance: how it works, fees, payment protection, currencies and disputes.",
   alternates: { canonical: "/faq" },
 };
 

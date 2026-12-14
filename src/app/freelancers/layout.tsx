@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Hire freelancers from India",
-  description: "Browse profiles of skilled Indian freelancers by skill and experience: developers, designers, writers, marketers and more.",
+  title: "Hire skilled, affordable freelancers",
+  description: "Browse profiles of skilled freelancers with competitive rates: developers, designers, writers, marketers and more.",
   alternates: { canonical: "/freelancers" },
 };
 

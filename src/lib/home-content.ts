@@ -13,6 +13,6 @@ export const FAQ = [
   { q: "What does it cost?", a: "Joining is free. A service fee applies to each order. See the pricing page for how it is calculated." },
   { q: "Can I be both a client and a freelancer?", a: "Yes. One account can hire and sell." },
   { q: "How are disputes handled?", a: "Either party can open a dispute on an order, and the Mylance team reviews it." },
-  { q: "How do I hire a freelancer from India?", a: "Search the services or browse a category, then order a fixed-price package. Or post your project for free and compare the proposals you receive. You only approve the payment once the work is delivered." },
+  { q: "How do I hire a skilled freelancer on a budget?", a: "Search the services or browse a category, then order a fixed-price package. Or post your project for free and compare the proposals you receive. You only approve the payment once the work is delivered." },
   { q: "Can I pay in my own currency?", a: "Yes. Clients pay in their preferred currency at checkout, and freelancers receive their earnings in their local currency." },
 ];
