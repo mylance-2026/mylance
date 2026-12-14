@@ -10,7 +10,7 @@ export default function Privacy() {
     <>
       <PageHeader eyebrow="Legal" icon={ShieldCheck} title="Privacy Policy" subtitle="Last updated 14 December 2026." />
       <Prose>
-        <p>The data controller for Mylance is {OWNER.name}, based in {OWNER.country}. We process personal data under the EU General Data Protection Regulation (GDPR). Contact: <a href={`mailto:${OWNER.email}`}>{OWNER.email}</a>.</p>
+        <p>The data controller for Mylance is {OWNER.legalName}, a sole trader registered in {OWNER.country} ({OWNER.registration}). We process personal data under the EU General Data Protection Regulation (GDPR). Contact: <a href={`mailto:${OWNER.email}`}>{OWNER.email}</a>.</p>
         <h2>Data we collect</h2>
         <ul>
           <li><strong>Account:</strong> name, email, username, country and your login credentials (stored hashed).</li>

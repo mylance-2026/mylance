@@ -12,7 +12,14 @@ export interface Category {
 
 // Taxonomy only (no marketplace data).
 /** Who runs Mylance, shown on the legal and contact pages. */
-export const OWNER = { name: "Rizwane Anevarhoussene", country: "France", email: "rizwane.anevar@mylance.in" };
+export const OWNER = {
+  name: "Rizwane Anevarhoussene",
+  /** Legal form required after the name of a French sole trader. */
+  legalName: "Rizwane Anevarhoussene EI",
+  country: "France",
+  registration: "RCS Cherbourg 132 760 398",
+  email: "rizwane.anevar@mylance.in",
+};
 
 export const CATEGORIES: Category[] = [
   { slug: "development", name: "Development & IT", blurb: "Web, backend, DevOps and software engineering.", icon: Code2 },

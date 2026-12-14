@@ -10,7 +10,7 @@ export default function Terms() {
     <>
       <PageHeader eyebrow="Legal" icon={ScrollText} title="Terms of Service" subtitle="Last updated 14 December 2026." />
       <Prose>
-        <p>Mylance is run by {OWNER.name}, based in {OWNER.country}. By creating an account or using the site you agree to these terms. Questions: <a href={`mailto:${OWNER.email}`}>{OWNER.email}</a>.</p>
+        <p>Mylance is run by {OWNER.legalName}, a sole trader registered in {OWNER.country} ({OWNER.registration}). By creating an account or using the site you agree to these terms. Questions: <a href={`mailto:${OWNER.email}`}>{OWNER.email}</a>.</p>
         <h2>1. The service</h2>
         <p>Mylance is an online marketplace where clients hire freelancers through fixed-price services or posted projects. Mylance provides the platform; the contract for the work is between the client and the freelancer.</p>
         <h2>2. Accounts</h2>
