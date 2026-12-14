@@ -89,7 +89,9 @@ export function ExploreClient({ initialCategory }: { initialCategory?: string })
       </form>
       <section aria-label="Results">
         {!db.ready ? <Loading /> : rows.length === 0 ? (
-          <EmptyState icon={PackageSearch} title="No services found" body={db.services.some(isPublic) ? "Try changing or clearing your filters." : "Services will be listed here when freelancers publish them."} action={{ href: "/dashboard/services/new", label: "Publish a service" }} />
+          db.services.some(isPublic)
+            ? <EmptyState icon={PackageSearch} title="No services found" body="Try changing or clearing your filters." />
+            : <EmptyState icon={PackageSearch} title="Our first freelancers are joining now" body="We are hand-picking freelancers before opening the catalogue. Post your project and we will match you personally, usually within 24 hours." action={{ href: "/projects/new", label: "Post your project" }} />
         ) : (
           <>
             <p className="mb-4 text-sm text-muted" aria-live="polite">{rows.length} service{rows.length === 1 ? "" : "s"}</p>
