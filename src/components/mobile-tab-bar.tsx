@@ -23,9 +23,11 @@ function Bar({ pathname }: { pathname: string }) {
     { href: user ? "/dashboard/messages" : "/login?next=/dashboard/messages", label: "Messages", icon: MessageCircle, match: (p) => p.startsWith("/dashboard/messages") },
     { href: user ? "/dashboard" : "/login", label: user ? "Account" : "Log in", icon: UserRound, match: (p) => (p.startsWith("/dashboard") && !p.startsWith("/dashboard/messages")) || p === "/login" || p === "/signup" },
   ];
+  const activeIndex = tabs.findIndex((t) => t.match(pathname));
   return (
     <nav aria-label="Main" className="tab-bar md:hidden">
-      <ul className="grid grid-cols-5">
+      <ul className="relative grid grid-cols-5">
+        <span aria-hidden className="tab-glide" style={{ transform: `translateX(${Math.max(activeIndex, 0) * 100}%)`, opacity: activeIndex < 0 ? 0 : 1 }} />
         {tabs.map((t) => {
           const active = t.match(pathname);
           return (

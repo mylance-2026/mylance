@@ -3,6 +3,8 @@
 import { useEffect } from "react";
 
 const SELECTOR = ".btn, .btn-primary, .btn-secondary, .glossy-pill, [data-magnetic]";
+/** Clickable cards: no movement, just a soft light that follows the cursor across them. */
+const CARD = "a.card, .card-hover, details.card";
 
 type Item = { x: number; y: number; g: number; gx: number; gy: number };
 
@@ -14,7 +16,9 @@ export function SmoothPointer() {
   useEffect(() => {
     if (matchMedia("(pointer: coarse)").matches || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const items = new Map<HTMLElement, Item>();
+    const cards = new Map<HTMLElement, { g: number; x: number; y: number }>();
     let hovered: HTMLElement | null = null;
+    let hoveredCard: HTMLElement | null = null;
     let px = 0;
     let py = 0;
     let raf = 0;
@@ -48,7 +52,21 @@ export function SmoothPointer() {
         el.style.setProperty("--gx", `${it.gx.toFixed(1)}px`);
         el.style.setProperty("--gy", `${it.gy.toFixed(1)}px`);
       }
-      if (items.size) raf = requestAnimationFrame(tick);
+      for (const [el, c] of cards) {
+        const on = el === hoveredCard && el.isConnected;
+        const r = el.getBoundingClientRect();
+        c.g += ((on ? 1 : 0) - c.g) * 0.12;
+        if (on) { c.x += (px - r.left - c.x) * 0.2; c.y += (py - r.top - c.y) * 0.2; }
+        if (!on && c.g < 0.01) {
+          el.style.removeProperty("--cl");
+          cards.delete(el);
+          continue;
+        }
+        el.style.setProperty("--cl", c.g.toFixed(3));
+        el.style.setProperty("--cx", `${c.x.toFixed(1)}px`);
+        el.style.setProperty("--cy", `${c.y.toFixed(1)}px`);
+      }
+      if (items.size || cards.size) raf = requestAnimationFrame(tick);
     };
     const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
 
@@ -61,9 +79,15 @@ export function SmoothPointer() {
         const r = el.getBoundingClientRect();
         items.set(el, { x: 0, y: 0, g: 0, gx: px - r.left, gy: py - r.top });
       }
-      if (items.size) kick();
+      const card = (e.target as Element | null)?.closest?.(CARD) as HTMLElement | null;
+      hoveredCard = card;
+      if (card && !cards.has(card)) {
+        const r = card.getBoundingClientRect();
+        cards.set(card, { g: 0, x: px - r.left, y: py - r.top });
+      }
+      if (items.size || cards.size) kick();
     };
-    const onLeave = () => { hovered = null; kick(); };
+    const onLeave = () => { hovered = null; hoveredCard = null; kick(); };
 
     document.addEventListener("pointermove", onMove, { passive: true });
     document.addEventListener("pointerleave", onLeave);

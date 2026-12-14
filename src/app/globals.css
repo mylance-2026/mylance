@@ -286,12 +286,6 @@ a.card:hover, .card-hover:hover {
   box-shadow: 0 1px 0 rgba(255,255,255,0.08) inset, 0 34px 60px -30px rgba(0,0,0,0.95);
 }
 
-/* cards slide in as they scroll into view (browsers that support scroll-driven animation) */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    main .card:not(.animate-pulse) { animation: card-in linear both; animation-timeline: view(); animation-range: entry 0% entry 40%; }
-  }
-}
 @keyframes card-in { from { opacity: 0; transform: translate3d(0, 28px, 0) scale(.98); } to { opacity: 1; transform: none; } }
 
 /* dashboard / admin side menu as a frosted panel on wide screens */
@@ -393,3 +387,81 @@ a.card:hover, .card-hover:hover {
 .glass-bar, .glass-bar::before, .glass-bar::after { border-radius: 2rem !important; }
 .nav-glide { border-radius: 16px; }
 .glass-bar { overflow: visible; }
+
+/* ================= Site-wide smoothness pass ================= */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+html { scroll-padding-top: 6.5rem; }
+::selection { background: rgba(10,132,255,0.38); color: #fff; }
+
+/* thin, quiet scrollbar */
+html { scrollbar-width: thin; scrollbar-color: rgba(148,163,184,0.28) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.25); border-radius: 999px; border: 3px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-thumb:hover { background-color: rgba(148,163,184,0.45); }
+
+/* pages arrive softly */
+.page-enter { animation: page-enter .6s cubic-bezier(.22,1,.36,1) both; }
+
+/* content below the first screen glides in as you scroll (see components/reveal.tsx) */
+.reveal { opacity: 0; transform: translate3d(0, 26px, 0) scale(.985); }
+.reveal.is-in {
+  opacity: 1; transform: none;
+  transition: opacity .8s cubic-bezier(.22,1,.36,1) var(--reveal-delay, 0ms), transform .9s cubic-bezier(.22,1,.36,1) var(--reveal-delay, 0ms) !important;
+}
+
+/* clickable cards: soft light follows the cursor (set by components/smooth-pointer.tsx) */
+a.card, .card-hover, details.card {
+  background-image: radial-gradient(420px circle at var(--cx, 50%) var(--cy, 50%), rgba(96,165,250, calc(0.11 * var(--cl, 0))), transparent 62%);
+}
+a.card, .card-hover, a.glass { transition: translate .5s cubic-bezier(.22,1,.36,1), scale .3s cubic-bezier(.22,1,.36,1), box-shadow .5s cubic-bezier(.22,1,.36,1), border-color .45s ease, background-color .45s ease; }
+a.card:active, .card-hover:active, a.glass:active { scale: .992; }
+
+/* top bar firms up gently once the page is scrolled */
+.glass-bar { transition: background-color .5s ease, box-shadow .6s cubic-bezier(.22,1,.36,1); }
+[data-scrolled] .glass-bar {
+  background-color: rgba(9,13,24,0.55);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 24px 60px -24px rgba(0,0,0,0.95), 0 0 60px -30px rgba(59,130,246,0.55);
+}
+
+/* phones: a highlight glides to the active tab, and the icon gives a tiny bounce */
+.tab-glide {
+  position: absolute; top: 2px; bottom: 2px; left: 0; width: 20%; border-radius: 16px; pointer-events: none;
+  background: radial-gradient(60% 70% at 50% 35%, rgba(10,132,255,0.22), rgba(10,132,255,0.06) 70%, transparent);
+  transition: transform .55s cubic-bezier(.22,1,.36,1), opacity .3s ease;
+}
+.tab-bar li { position: relative; z-index: 1; }
+.tab-bar-item { transition: color .3s ease, transform .25s cubic-bezier(.22,1,.36,1); }
+.tab-bar-item.is-active svg { animation: tab-pop .5s cubic-bezier(.34,1.56,.64,1); }
+@keyframes tab-pop { 0% { transform: scale(.82); } 60% { transform: scale(1.08); } 100% { transform: scale(1); } }
+
+/* FAQ answers open and close smoothly (newer browsers; others simply open) */
+@supports (interpolate-size: allow-keywords) {
+  :root { interpolate-size: allow-keywords; }
+  details::details-content {
+    height: 0; overflow: clip; opacity: 0;
+    transition: height .45s cubic-bezier(.22,1,.36,1), opacity .35s ease, content-visibility .45s allow-discrete;
+  }
+  details[open]::details-content { height: auto; opacity: 1; }
+}
+details > summary { cursor: pointer; transition: color .25s ease; }
+details > summary svg { transition: transform .45s cubic-bezier(.22,1,.36,1); }
+
+/* footer links: an underline that draws in from the left */
+footer nav a {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px; background-repeat: no-repeat; background-position: 0 calc(100% - 4px);
+  transition: color .3s ease, background-size .45s cubic-bezier(.22,1,.36,1);
+}
+footer nav a:hover { background-size: 100% 1px; }
+
+/* focus ring eases in instead of snapping */
+:focus-visible { transition: outline-offset .2s ease; }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1 !important; transform: none !important; }
+  .tab-glide, .glass-bar, footer nav a { transition: none; }
+  .tab-bar-item.is-active svg { animation: none; }
+}

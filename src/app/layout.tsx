@@ -8,6 +8,7 @@ import { PreviewBanner } from "@/components/guards";
 import { Aurora } from "@/components/aurora";
 import { MobileTabBar } from "@/components/mobile-tab-bar";
 import { SmoothPointer } from "@/components/smooth-pointer";
+import { Reveal, ScrollState } from "@/components/reveal";
 import { SITE_URL, jsonLd } from "@/lib/server/public-data";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -56,6 +57,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <SiteFooter />
           <MobileTabBar />
           <SmoothPointer />
+          <Reveal />
+          <ScrollState />
         </ToastProvider>
       </body>
     </html>
