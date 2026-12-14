@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
 import { PageHeader, Prose } from "@/components/ui";
 import { ScrollText } from "lucide-react";
+import { OWNER } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Terms of Service", description: "The terms for using Mylance as a client or freelancer: orders, fees, payments, payouts and disputes.", alternates: { canonical: "/terms" } };
 
 export default function Terms() {
   return (
     <>
-      <PageHeader eyebrow="Legal" icon={ScrollText} title="Terms of Service" subtitle="Draft for legal review. Not final until approved by a qualified lawyer." />
+      <PageHeader eyebrow="Legal" icon={ScrollText} title="Terms of Service" subtitle="Last updated 14 December 2026." />
       <Prose>
-        <p><strong>Draft.</strong> This text describes how Mylance is designed to work. It has not been reviewed by legal counsel and must be reviewed and completed (company name, governing law, jurisdiction, contact address) before launch.</p>
+        <p>Mylance is run by {OWNER.name}, based in {OWNER.country}. By creating an account or using the site you agree to these terms. Questions: <a href={`mailto:${OWNER.email}`}>{OWNER.email}</a>.</p>
         <h2>1. The service</h2>
         <p>Mylance is an online marketplace where clients hire freelancers through fixed-price services or posted projects. Mylance provides the platform; the contract for the work is between the client and the freelancer.</p>
         <h2>2. Accounts</h2>
@@ -39,9 +40,11 @@ export default function Terms() {
         <h2>7. Prohibited conduct</h2>
         <p>See the Community Guidelines. Taking payments outside the platform to avoid fees, fake reviews and illegal services are not allowed.</p>
         <h2>8. Liability</h2>
-        <p>[To be completed by counsel: limitation of liability, warranty disclaimers, indemnity.]</p>
-        <h2>9. Changes and contact</h2>
-        <p>We may update these terms and will tell users about material changes. Contact details: [to be added].</p>
+        <p>Mylance provides the platform &quot;as is&quot;. Freelancers are independent and are responsible for the work they deliver; clients are responsible for the briefs and materials they provide. To the extent the law allows, Mylance is not liable for indirect losses such as lost profits or data, and its total liability for any order is limited to the fees Mylance received for that order. Nothing in these terms limits liability that cannot be limited by law, or the rights consumers have under the law of the country where they live.</p>
+        <h2>9. Governing law</h2>
+        <p>These terms are governed by French law. If you are a consumer, you also keep the protection of the mandatory laws of the country where you live, and you can bring a claim in the courts there.</p>
+        <h2>10. Changes and contact</h2>
+        <p>We may update these terms and will tell users about material changes before they apply. Contact: <a href={`mailto:${OWNER.email}`}>{OWNER.email}</a>.</p>
       </Prose>
     </>
   );
