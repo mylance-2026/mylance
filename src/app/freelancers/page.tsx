@@ -26,7 +26,7 @@ export default function Freelancers() {
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-12 py-10">
         <form role="search" onSubmit={(e) => e.preventDefault()} className="mb-6"><label className="sr-only" htmlFor="fq">Search freelancers</label><input id="fq" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name, headline or skill" className="input" /></form>
         {!db.ready ? <Loading /> : rows.length === 0 ? (
-          <EmptyState icon={Users} title="No freelancers found" body="Freelancer profiles appear here once people join and add a headline." action={{ href: "/signup?role=freelancer", label: "Join as a freelancer" }} />
+          <EmptyState icon={Users} title="Our first freelancers are joining now" body="Profiles appear here as hand-picked freelancers complete them. Need someone now? Post your project and we will match you personally." action={{ href: "/projects/new", label: "Post your project" }} />
         ) : (
           <><ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{paginate(rows, page).map((f) => <li key={f.id}><FreelancerCard f={f} /></li>)}</ul><Pager page={page} pages={pageCount(rows.length)} onPage={setPage} /></>
         )}
