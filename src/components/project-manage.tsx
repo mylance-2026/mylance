@@ -10,10 +10,10 @@ import { StatusBadge } from "./cards";
 import { useResult } from "./toast";
 
 export function ProjectManage({ id }: { id: string }) {
-  const { db, user, ready } = useSession();
+  const { db, user } = useSession();
   const router = useRouter();
   const toast = useResult();
-  if (!ready) return <Loading />;
+  if (!db.ready) return <Loading />;
   const p = db.projects.find((x) => x.id === id && x.ownerId === user?.id);
   if (!p) notFound();
   const props = db.proposals.filter((x) => x.projectId === p.id).sort((a, b) => b.createdAt.localeCompare(a.createdAt));

@@ -13,10 +13,10 @@ import { useResult } from "./toast";
 import { CATEGORIES } from "@/lib/site";
 
 export function ServiceDetail({ slug }: { slug: string }) {
-  const { db, user, ready } = useSession();
+  const { db, user } = useSession();
   const router = useRouter();
   const toast = useResult();
-  if (!ready) return <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-12 py-10"><Loading /></div>;
+  if (!db.ready) return <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-12 py-10"><Loading /></div>;
   const s = db.services.find((x) => x.slug === slug);
   const seller = s && db.users.find((u) => u.id === s.sellerId);
   const canSee = s && (isPublic(s) || user?.id === s.sellerId || user?.isAdmin);

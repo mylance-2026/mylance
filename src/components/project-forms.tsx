@@ -67,9 +67,9 @@ export function NewProjectForm() {
 }
 
 export function ProjectDetail({ id }: { id: string }) {
-  const { db, user, ready } = useSession();
+  const { db, user } = useSession();
   const toast = useResult();
-  if (!ready) return <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-12 py-10"><Loading /></div>;
+  if (!db.ready) return <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-12 py-10"><Loading /></div>;
   const p = db.projects.find((x) => x.id === id);
   const visible = p && ((p.status !== "draft") || p.ownerId === user?.id || user?.isAdmin);
   if (!p || !visible) notFound();

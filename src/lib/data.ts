@@ -8,7 +8,6 @@ import { BASE_CURRENCY } from "./domain/money";
 import { reloadLive } from "./live/data";
 import { refreshLiveUser } from "./live/session";
 import { supabase } from "./supabase/browser";
-import { uploadOrderFile } from "./uploads";
 
 /**
  * Every data action the pages use. With Supabase connected they write to the database (its
@@ -176,13 +175,9 @@ export async function payOrderLocal(id: string): Promise<Res<undefined>> {
 }
 const move = (id: string, to: string, note = "") => rpc("order_transition", { p_order: id, p_to: to, p_note: note });
 export async function startOrder(id: string) { return LIVE ? move(id, "in_progress") : local(demo.startOrder(id)); }
-export async function deliverOrder(id: string, notes: string, files: File[] = []) {
+export async function deliverOrder(id: string, notes: string) {
   if (!LIVE) return local(demo.deliverOrder(id, notes));
   if (notes.trim().length < 3) return fail("Add delivery notes.");
-  for (const f of files) {
-    const r = await uploadOrderFile(id, f);
-    if (!r.ok) return r;
-  }
   return move(id, "delivered", notes.trim());
 }
 export async function approveOrder(id: string) { return LIVE ? move(id, "completed") : local(demo.approveOrder(id)); }

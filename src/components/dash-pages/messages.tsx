@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import Link from "next/link";
 import { Languages, MessageSquare, Paperclip, Send } from "lucide-react";
 import { markConversationRead, sendMessage } from "@/lib/data";
 import { useSession } from "@/lib/demo/store";
+import { canAddFiles } from "@/lib/domain/order-files";
 import { useQueryParam } from "@/lib/use-query";
 import { LANGUAGES, translateText, translationSupported } from "@/lib/translate";
 import { Loading } from "@/components/guards";
@@ -62,6 +64,10 @@ export default function Messages() {
   const list = mine
     .filter((c) => !q || (other(c)?.name ?? "").toLowerCase().includes(q.toLowerCase()))
     .sort((a, b) => last(b).localeCompare(last(a)));
+
+  // The paperclip opens the pair's current order, where files are shared.
+  const otherId = current && other(current)?.id;
+  const order = db.orders.find((o) => canAddFiles(o.status) && ((o.clientId === user.id && o.freelancerId === otherId) || (o.freelancerId === user.id && o.clientId === otherId)));
 
   const send = async (e: FormEvent) => {
     e.preventDefault();
@@ -124,7 +130,7 @@ export default function Messages() {
                 <div ref={endRef} />
               </div>
               <form onSubmit={send} className="flex items-center gap-2 border-t border-line p-3">
-                <button type="button" disabled aria-label="Attach file (unavailable until file storage is connected)" title="File attachments need file storage, which is not connected yet" className="btn-secondary px-3"><Paperclip size={16} aria-hidden /></button>
+                {order && <Link href={`/dashboard/orders/${order.id}`} aria-label="Share files on your order" title="Share files on your order" className="btn-secondary px-3"><Paperclip size={16} aria-hidden /></Link>}
                 <label htmlFor="msg" className="sr-only">Message</label>
                 <input id="msg" value={text} onChange={(e) => setText(e.target.value)} maxLength={4000} placeholder="Write a message" className="input" autoComplete="off" />
                 <button type="submit" className="btn-primary px-4" aria-label="Send"><Send size={16} /></button>
@@ -133,7 +139,7 @@ export default function Messages() {
           )}
         </section>
       </div>
-      <p className="mt-3 text-xs text-muted">Updates appear in other tabs of this browser. File attachments (paperclip) and cross-device delivery arrive with the real backend. Translation runs on your device where the browser supports it.</p>
+      <p className="mt-3 text-xs text-muted">To share files, open your order: each order has a private Files section. Translation runs on your device where the browser supports it.</p>
     </>
   );
 }

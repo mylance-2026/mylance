@@ -9,10 +9,10 @@ import { Loading } from "./guards";
 import { useResult } from "./toast";
 
 export function FreelancerProfile({ username }: { username: string }) {
-  const { db, user, ready } = useSession();
+  const { db, user } = useSession();
   const router = useRouter();
   const toast = useResult();
-  if (!ready) return <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-12 py-10"><Loading /></div>;
+  if (!db.ready) return <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-12 py-10"><Loading /></div>;
   const f = db.users.find((u) => u.username === username);
   if (!f || f.suspended) notFound();
   const services = db.services.filter((s) => s.sellerId === f.id && isPublic(s));
