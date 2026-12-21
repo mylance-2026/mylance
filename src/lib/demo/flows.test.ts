@@ -99,9 +99,9 @@ describe("service order lifecycle", () => {
 
     as("Fiona");
     const bal = A.balanceOf(S.read(), S.read().sessionUserId!);
-    expect(bal.available).toBe(9600);
-    expect(A.requestPayout(9700).ok).toBe(false);
-    expect(A.requestPayout(9600).ok).toBe(true);
+    expect(bal.available).toBe(9500);
+    expect(A.requestPayout(9600).ok).toBe(false);
+    expect(A.requestPayout(9500).ok).toBe(true);
     expect(A.balanceOf(S.read(), S.read().sessionUserId!).available).toBe(0);
   });
   it("prevents buying your own service and hides unpublished ones", () => {

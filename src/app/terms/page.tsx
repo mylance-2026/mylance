@@ -23,7 +23,7 @@ export default function Terms() {
           <li>The price, any client fee and the total are shown before you pay. Fees are recorded with each order and do not change after the order is placed.</li>
           <li>Freelancers see the platform fee deducted from their earnings before they accept work.</li>
           <li>Payments are processed by a third-party payment provider. Mylance does not store card details.</li>
-          <li>Prices are set in euros (EUR). Prices shown in your local currency are converted by our payment provider and may include a conversion margin.</li>
+          <li>Prices are set in euros (EUR). Clients are charged in euros; if their card is in another currency, their bank converts the amount under its own terms. Amounts shown in other currencies on the site are estimates.</li>
           <li>Freelancer balances are kept in euros. Payouts are sent in the freelancer&apos;s currency; transfer and currency conversion fees are deducted from the amount paid out.</li>
         </ul>
         <h2>4. Delivery, revisions and completion</h2>

@@ -20,7 +20,7 @@ export default function WhyMylancePage() {
           <span className="relative grid h-12 w-12 place-items-center rounded-2xl bg-white/15 text-white ring-1 ring-white/25"><Briefcase size={22} aria-hidden /></span>
           <h2 className="relative mt-5 text-2xl font-bold lg:text-3xl">For clients</h2>
           <ul className="relative mt-4 space-y-3">
-            {["Compare packages with clear prices and delivery times", "Post a project and receive proposals", "Track deliveries, revisions and approvals", "Pay in your own currency, released only when you approve"].map((t) => (
+            {["Compare packages with clear prices and delivery times", "Post a project and receive proposals", "Track deliveries, revisions and approvals", "Pay by card, released only when you approve"].map((t) => (
               <li key={t} className="flex gap-3 text-white/85"><Check size={18} className="mt-0.5 shrink-0 text-[#bfdbfe]" aria-hidden />{t}</li>
             ))}
           </ul>

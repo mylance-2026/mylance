@@ -68,7 +68,7 @@ export function OrderDetail({ id }: { id: string }) {
               <div className="space-y-2">
                 {LIVE ? (
                   <>
-                    <p className="text-sm text-muted">Pay <strong className="text-fg">{money(total, cur)}</strong> to start the order. You pay on Stripe&apos;s secure page, in your own currency if you prefer; the freelancer starts once the payment is confirmed.</p>
+                    <p className="text-sm text-muted">Pay <strong className="text-fg">{money(total, cur)}</strong> to start the order. You pay on Stripe&apos;s secure page with any major card (your bank converts from euros if needed); the freelancer starts once the payment is confirmed.</p>
                     <button className="btn-primary" onClick={pay}>Pay by card</button>
                   </>
                 ) : (
