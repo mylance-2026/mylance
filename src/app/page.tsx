@@ -7,7 +7,7 @@ import { CATEGORIES } from "@/lib/site";
 import { FeaturedServices } from "@/components/featured-services";
 import { SectionTitle } from "@/components/ui";
 import { LogoMark } from "@/components/logo";
-import { HeroPhones } from "@/components/scene";
+import { HeroOrbit } from "@/components/scene";
 
 const STEPS = [
   { icon: Search, title: "Find talent or post a brief", body: "Browse fixed-price services, or publish a project with your budget and deadline." },
@@ -45,8 +45,8 @@ export default function Home() {
             <Link href="/projects/new" className="btn-secondary">Start a Project</Link>
           </div>
         </div>
-        <div className="min-w-0">
-          <HeroPhones />
+        <div className="min-w-0 px-6 py-6 sm:px-14 lg:px-0 lg:py-0">
+          <HeroOrbit />
         </div>
       </section>
 
