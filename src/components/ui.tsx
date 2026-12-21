@@ -10,9 +10,9 @@ export function PageHeader({
   title, subtitle, eyebrow, icon: Icon, children,
 }: { title: string; subtitle?: string; eyebrow?: string; icon?: LucideIcon; children?: ReactNode }) {
   return (
-    <header className="mx-auto max-w-[1440px] px-5 pb-6 pt-8 text-left sm:px-6 md:pb-16 md:pt-24 md:text-center lg:px-12">
+    <header className="mx-auto max-w-[1440px] px-4 pb-6 pt-8 text-left sm:px-6 md:pb-16 md:pt-24 md:text-center lg:px-12">
       {Icon && (
-        <span aria-hidden className="pop-in mx-auto mb-6 hidden h-16 w-16 md:grid place-items-center rounded-[1.25rem] bg-gradient-to-b from-[#3b8cff] to-[#1d4ed8] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_18px_40px_-14px_rgba(10,132,255,0.8)]">
+        <span aria-hidden className="pop-in mx-auto mb-6 hidden h-16 w-16 md:grid place-items-center rounded-lg bg-gradient-to-br from-(--g1) via-(--g2) to-(--g3) text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_18px_40px_-14px_var(--halo)]">
           <Icon size={30} strokeWidth={1.8} />
         </span>
       )}

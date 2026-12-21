@@ -1,0 +1,98 @@
+/*
+ * Moving backgrounds and the home page picture. Everything here is decoration: it never takes a
+ * click, only moves with transform (so it stays smooth on phones), and has a resting position for
+ * visitors who turn motion off. The visitor's choice is data-scene on <html>; the others are not
+ * drawn at all.
+ */
+.scene { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; contain: strict; background: var(--background); }
+.scene-layer { position: absolute; inset: 0; display: none; }
+html:not([data-scene]) .scene-devices, html[data-scene="devices"] .scene-devices,
+html[data-scene="glow"] .scene-glow, html[data-scene="bubbles"] .scene-bubbles, html[data-scene="waves"] .scene-waves,
+html[data-scene="stars"] .scene-stars, html[data-scene="grid"] .scene-grid { display: block; }
+
+/* soft colour in two corners, behind every scene but "plain" */
+.scene-wash { position: absolute; inset: 0; opacity: var(--blob);
+  background: radial-gradient(60vmax 50vmax at 100% -10%, color-mix(in srgb, var(--g3) 55%, transparent), transparent 70%), radial-gradient(55vmax 50vmax at -10% 10%, color-mix(in srgb, var(--g1) 50%, transparent), transparent 70%); }
+html[data-scene="plain"] .scene-wash { display: none; }
+
+/* flying phones */
+.fly { position: absolute; top: 0; left: var(--x); width: var(--w); opacity: calc(var(--o) * var(--fly)); filter: blur(1px); transform: translate3d(0, var(--rest), 0) rotate(var(--a)); animation: fly var(--t) linear infinite; animation-delay: var(--delay); will-change: transform; }
+@keyframes fly {
+  from { transform: translate3d(0, 105vh, 0) rotate(var(--a)); }
+  50% { transform: translate3d(3vw, 35vh, 0) rotate(calc(var(--a) * -0.6)); }
+  to { transform: translate3d(0, -45vh, 0) rotate(var(--a)); }
+}
+
+/* drawn in pale theme colours, so they never compete with the words in front of them */
+.fly .phone { background: linear-gradient(150deg, color-mix(in srgb, var(--g1) 45%, var(--surface)), color-mix(in srgb, var(--g3) 45%, var(--surface))); box-shadow: none; }
+.fly .phone-screen::before { background: color-mix(in srgb, var(--g2) 40%, var(--surface)); }
+
+/* glow */
+.blob { position: absolute; border-radius: 50%; opacity: var(--blob); will-change: transform; }
+.blob-1 { width: 60vmax; height: 60vmax; left: -18vmax; top: -22vmax; background: radial-gradient(closest-side, var(--g1), transparent); animation: blob-1 34s ease-in-out infinite alternate; }
+.blob-2 { width: 54vmax; height: 54vmax; right: -18vmax; top: 10vmax; background: radial-gradient(closest-side, var(--g2), transparent); animation: blob-2 41s ease-in-out infinite alternate; }
+.blob-3 { width: 46vmax; height: 46vmax; left: 20vmax; bottom: -24vmax; background: radial-gradient(closest-side, var(--g3), transparent); animation: blob-3 38s ease-in-out infinite alternate; }
+@keyframes blob-1 { to { transform: translate3d(14vmax, 10vmax, 0) scale(1.15); } }
+@keyframes blob-2 { to { transform: translate3d(-16vmax, 12vmax, 0) scale(0.9); } }
+@keyframes blob-3 { to { transform: translate3d(-10vmax, -14vmax, 0) scale(1.2); } }
+
+/* bubbles */
+.bubble { position: absolute; top: 0; left: var(--x); width: var(--w); height: var(--w); border-radius: 50%; opacity: 0.5;
+  background: radial-gradient(circle at 32% 28%, color-mix(in srgb, var(--g1) 12%, transparent), color-mix(in srgb, var(--g3) 34%, transparent)); border: 1px solid color-mix(in srgb, var(--g2) 35%, transparent);
+  transform: translate3d(0, var(--rest), 0); animation: bubble var(--t) linear infinite; animation-delay: var(--delay); will-change: transform; }
+@keyframes bubble { from { transform: translate3d(0, 105vh, 0); } 50% { transform: translate3d(4vw, 40vh, 0); } to { transform: translate3d(0, -30vh, 0); } }
+
+/* waves: each strip is two identical halves, so sliding by half loops without a jump */
+.wave { position: absolute; left: 0; bottom: 0; width: 200%; height: 46vh; opacity: 0.12; animation: wave 36s linear infinite; will-change: transform; }
+.wave-2 { height: 36vh; opacity: 0.14; animation-duration: 27s; animation-direction: reverse; }
+.wave-3 { height: 25vh; opacity: 0.16; animation-duration: 21s; }
+@keyframes wave { to { transform: translate3d(-50%, 0, 0); } }
+
+/* stars: two tiled layers, moved by exactly one tile */
+.star-field { position: absolute; inset: 0 0 -320px 0; opacity: 0.55; animation: stars 60s linear infinite; will-change: transform;
+  background-image: radial-gradient(2.2px 2.2px at 40px 60px, var(--text-primary), transparent), radial-gradient(1.7px 1.7px at 190px 130px, var(--accent), transparent), radial-gradient(2.6px 2.6px at 270px 250px, var(--g3), transparent), radial-gradient(1.7px 1.7px at 110px 280px, var(--text-primary), transparent);
+  background-size: 320px 320px; }
+.star-field-2 { opacity: 0.35; background-size: 320px 320px; background-position: 150px 90px; animation-duration: 110s; }
+@keyframes stars { to { transform: translate3d(0, -320px, 0); } }
+
+/* grid */
+.grid-lines { position: absolute; inset: 0 0 -64px 0; animation: grid 14s linear infinite; will-change: transform;
+  background-image: linear-gradient(color-mix(in srgb, var(--text-primary) 7%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--text-primary) 7%, transparent) 1px, transparent 1px); background-size: 64px 64px; }
+@keyframes grid { to { transform: translate3d(0, -64px, 0); } }
+
+/* ---------- the little phone, used in the background and on the home page ---------- */
+.phone { position: relative; aspect-ratio: 9 / 18.5; border-radius: 15% / 7.3%; padding: 3.2%; container-type: inline-size;
+  background: linear-gradient(150deg, #39415a, #10131f 45%, #2b3147); box-shadow: 0 30px 60px -28px var(--shadow); }
+.phone-screen { position: relative; height: 100%; overflow: hidden; border-radius: 13% / 6.2%; background: var(--surface); color: var(--text-primary); display: flex; flex-direction: column; gap: 5cqw; padding: 17cqw 7cqw 7cqw; font-size: 6.4cqw; line-height: 1.3; }
+.phone-screen::before { content: ""; position: absolute; top: 4.5cqw; left: 50%; width: 27cqw; height: 6.5cqw; border-radius: 99px; transform: translateX(-50%); background: #10131f; }
+.ph-row { display: flex; align-items: center; gap: 4cqw; }
+.ph-dot { flex: none; width: 13cqw; height: 13cqw; border-radius: 32%; background: linear-gradient(135deg, var(--g1), var(--g2) 55%, var(--g3)); }
+.ph-line { display: block; height: 3.6cqw; border-radius: 99px; background: var(--tint-strong); }
+.ph-card { border-radius: 6cqw; padding: 5cqw; background: var(--tint); display: flex; flex-direction: column; gap: 3.5cqw; }
+.ph-hero { height: 32cqw; border-radius: 6cqw; background: linear-gradient(130deg, var(--g1), var(--g2) 50%, var(--g3)); }
+.ph-btn { margin-top: auto; border-radius: 99px; padding: 4cqw; text-align: center; font-weight: 600; color: #fff; background: var(--primary); }
+.ph-bubble { max-width: 82%; border-radius: 6cqw; padding: 3.5cqw 5cqw; background: var(--tint-strong); }
+.ph-bubble.me { align-self: flex-end; color: #fff; background: var(--primary); }
+.ph-bar { height: 4cqw; border-radius: 99px; background: var(--tint-strong); overflow: hidden; }
+.ph-bar > i { display: block; height: 100%; width: 68%; border-radius: inherit; background: linear-gradient(90deg, var(--g1), var(--g2), var(--g3)); transform-origin: left; animation: ph-fill 7s cubic-bezier(.22,1,.36,1) infinite alternate; }
+@keyframes ph-fill { from { transform: scaleX(.35); } 60%, to { transform: none; } }
+
+/* home page picture: three phones hovering at different depths */
+.hero-scene { position: relative; height: 24rem; max-width: 34rem; margin-inline: auto; }
+.hero-scene .halo { position: absolute; inset: 8% 6%; border-radius: 50%; opacity: calc(var(--blob) + 0.12); background: conic-gradient(from 200deg, var(--g1), var(--g2), var(--g3), var(--g1)); -webkit-mask: radial-gradient(closest-side, #000, transparent); mask: radial-gradient(closest-side, #000, transparent); }
+.hero-phone { position: absolute; top: 50%; left: 50%; width: var(--w); transform: translate(-50%, -50%) translate(var(--px), var(--py)) rotate(var(--a)); }
+.hero-phone > * { animation: hover-y var(--t, 7s) ease-in-out infinite; animation-delay: var(--delay, 0s); }
+@keyframes hover-y { 0%, 100% { transform: translateY(8px); } 50% { transform: translateY(-10px); } }
+.hero-chip { position: absolute; z-index: 2; animation: hover-y 6s ease-in-out infinite; animation-delay: var(--delay, 0s); }
+.hero-main { --w: 11rem; --px: 0px; --py: 0px; --a: 0deg; z-index: 1; }
+.hero-left { --w: 8.4rem; --px: -7rem; --py: 1rem; --a: -11deg; --t: 8.5s; --delay: -3s; }
+.hero-right { --w: 8.4rem; --px: 7rem; --py: .5rem; --a: 11deg; --t: 9.5s; --delay: -5s; }
+@media (min-width: 640px) {
+  .hero-scene { height: 36rem; }
+  .hero-main { --w: 16.5rem; }
+  .hero-left { --w: 12.5rem; --px: -10.5rem; --py: 1.5rem; }
+  .hero-right { --w: 12.5rem; --px: 10.5rem; --py: 1rem; }
+}
+
+/* phones: fewer moving pieces. The headline's colours are repainted on every frame, so there they flow once and rest. */
+@media (max-width: 767px) { .fly.lg-only, .bubble.lg-only { display: none; } .blob { animation: none; } .fly { --w: 62px !important; filter: none; } .flow-text { animation: flow-move 5s ease-out 1 !important; } }

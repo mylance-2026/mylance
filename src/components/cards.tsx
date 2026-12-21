@@ -6,18 +6,18 @@ import { label, money } from "@/lib/format";
 import { FavButton } from "./fav-button";
 import { CATEGORIES } from "@/lib/site";
 
-/** An abstract cover in the site's blues, different for each service, with its category's icon. */
-function Cover({ seed, category, src }: { seed: string; category: string; src?: string }) {
+/** An abstract cover in the theme's colours, different for each service, with its category's icon. */
+export function Cover({ seed, category, src, className = "mb-4 h-36" }: { seed: string; category: string; src?: string; className?: string }) {
   // eslint-disable-next-line @next/next/no-img-element
-  if (src) return <img src={src} alt="" loading="lazy" className="mb-4 h-36 w-full rounded-2xl object-cover ring-1 ring-white/10" />;
+  if (src) return <img src={src} alt="" loading="lazy" className={`${className} w-full rounded-2xl object-cover ring-1 ring-fg/10`} />;
   let h = 0;
   for (const ch of seed) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   const x1 = 15 + (h % 50), y1 = 10 + ((h >> 5) % 40), x2 = 50 + ((h >> 9) % 45), y2 = 45 + ((h >> 13) % 50), a = (h >> 3) % 360;
   const Icon = CATEGORIES.find((c) => c.slug === category)?.icon;
   return (
-    <div aria-hidden className="relative mb-4 h-36 overflow-hidden rounded-2xl ring-1 ring-white/10"
-      style={{ background: `radial-gradient(circle at ${x1}% ${y1}%, rgba(141,187,255,0.75), transparent 45%), radial-gradient(circle at ${x2}% ${y2}%, rgba(29,78,216,0.95), transparent 55%), conic-gradient(from ${a}deg, #0d1830, #2563eb, #0d1830, #3b82f6, #0d1830)` }}>
-      {Icon && <Icon size={30} className="absolute bottom-3 left-3 text-white/85 drop-shadow" />}
+    <div aria-hidden className={`relative ${className} overflow-hidden rounded-2xl ring-1 ring-fg/10`}
+      style={{ background: `radial-gradient(circle at ${x1}% ${y1}%, color-mix(in srgb, var(--g1) 85%, #fff), transparent 55%), radial-gradient(circle at ${x2}% ${y2}%, var(--g3), transparent 60%), linear-gradient(${a}deg, var(--g2), var(--deep))` }}>
+      {Icon && <Icon size={30} className="absolute bottom-3 left-3 text-white drop-shadow" />}
     </div>
   );
 }
@@ -41,8 +41,8 @@ export function FreelancerCard({ f }: { f: User }) {
   return (
     <Link href={`/freelancers/${f.username}`} className="card flex h-full flex-col gap-3 p-5 transition-transform hover:-translate-y-0.5">
       {f.avatarUrl
-        ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={f.avatarUrl} alt="" loading="lazy" className="h-12 w-12 shrink-0 rounded-2xl object-cover ring-1 ring-white/10" />
-        : <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#8dbbff] via-primary to-[#1d4ed8] font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.5)]">{f.name[0]?.toUpperCase()}</span>}
+        ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={f.avatarUrl} alt="" loading="lazy" className="h-12 w-12 shrink-0 rounded-2xl object-cover ring-1 ring-fg/10" />
+        : <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-(--g1) via-(--g2) to-(--g3) font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.5)]">{f.name[0]?.toUpperCase()}</span>}
       <div><h3 className="font-semibold">{f.name}</h3><p className="text-sm text-muted">{f.headline || "No headline yet"}</p></div>
       <ul className="flex flex-wrap gap-2">{f.skills.slice(0, 6).map((k) => <li key={k} className="glossy-pill px-3 py-1 text-xs">{k}</li>)}</ul>
     </Link>

@@ -87,7 +87,7 @@ export default function Messages() {
                 <li key={c.id}>
                   <button onClick={() => setSel(c.id)} aria-current={c.id === sel} className={`flex w-full items-center justify-between gap-2 rounded-2xl px-3 py-2 text-left text-sm ${c.id === sel ? "glossy-pill" : "hover:bg-elevated"}`}>
                     <span className="min-w-0"><span className="block truncate font-medium">{other(c)?.name}</span><span className="block truncate text-xs text-muted">{c.context}</span></span>
-                    {unread(c) > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-[10px] font-bold">{unread(c)}</span>}
+                    {unread(c) > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-[10px] font-bold text-white">{unread(c)}</span>}
                   </button>
                 </li>
               ))}

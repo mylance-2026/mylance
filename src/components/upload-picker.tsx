@@ -33,7 +33,7 @@ export function UploadPicker({
       <div className="flex flex-wrap items-center gap-4 rounded-3xl border border-dashed border-line p-4">
         {value ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={value} alt="" className={`${kind === "avatar" ? "h-16 w-16 rounded-2xl" : "h-16 w-28 rounded-xl"} object-cover ring-1 ring-white/10`} />
+          <img src={value} alt="" className={`${kind === "avatar" ? "h-16 w-16 rounded-2xl" : "h-16 w-28 rounded-xl"} object-cover ring-1 ring-fg/10`} />
         ) : (
           <span className="grid h-12 w-12 place-items-center rounded-2xl bg-elevated text-muted">{enabled ? <ImageIcon size={20} aria-hidden /> : <Upload size={18} aria-hidden />}</span>
         )}

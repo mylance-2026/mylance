@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { motionAllowed } from "@/lib/look";
 
 const SELECTOR = "main .card, main .glass, main h2, main [data-reveal]";
 
@@ -11,7 +12,7 @@ const SELECTOR = "main .card, main .glass, main h2, main [data-reveal]";
  */
 export function Reveal() {
   useEffect(() => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+    if (!("IntersectionObserver" in window)) return;
     const main = document.getElementById("main");
     if (!main) return;
     const seen = new WeakSet<Element>();
@@ -40,10 +41,11 @@ export function Reveal() {
           el.addEventListener("transitionend", done);
         });
       },
-      { rootMargin: "0px 0px -8% 0px", threshold: 0.08 },
+      { rootMargin: "0px 0px 4% 0px", threshold: 0 },
     );
 
     const scan = () => {
+      if (!motionAllowed()) return;
       const fold = window.innerHeight * 0.95;
       main.querySelectorAll<HTMLElement>(SELECTOR).forEach((el) => {
         if (seen.has(el)) return;

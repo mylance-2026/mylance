@@ -1,0 +1,37 @@
+/*
+ * Colour themes. Each one sets the same eleven colours; everything else on the site is derived from
+ * them in globals.css. The ids and light/dark modes must match src/lib/look.ts, and
+ * src/lib/look.test.ts checks both that and that text stays readable in every theme and accent.
+ */
+:root, [data-theme="mylance"] {--background: #f7f9fe; --surface: #ffffff; --surface-elevated: #eef2fb; --primary: #2a2cff; --primary-hover: #1c1ed6; --accent: #3a34e8; --text-primary: #141b25; --text-secondary: #525d70; --g1: #0284e8; --g2: #2a2cff; --g3: #8b3df8; }
+[data-theme="sky"] {--background: #eff8fe; --surface: #ffffff; --surface-elevated: #deeffb; --primary: #0369a1; --primary-hover: #075985; --accent: #0369a1; --text-primary: #0c2434; --text-secondary: #48606f; --g1: #0284c7; --g2: #0e7490; --g3: #4f46e5; }
+[data-theme="mint"] {--background: #effaf5; --surface: #ffffff; --surface-elevated: #dcf3e8; --primary: #047857; --primary-hover: #065f46; --accent: #047857; --text-primary: #0c2a20; --text-secondary: #466156; --g1: #059669; --g2: #0f766e; --g3: #0284c7; }
+[data-theme="blush"] {--background: #fff4f6; --surface: #ffffff; --surface-elevated: #fde4ea; --primary: #be185d; --primary-hover: #9d174d; --accent: #be185d; --text-primary: #341421; --text-secondary: #77525f; --g1: #e11d48; --g2: #be185d; --g3: #9333ea; }
+[data-theme="lavender"] {--background: #f7f4ff; --surface: #ffffff; --surface-elevated: #ebe4fd; --primary: #6d28d9; --primary-hover: #5b21b6; --accent: #6d28d9; --text-primary: #21163a; --text-secondary: #5f5575; --g1: #7c3aed; --g2: #a21caf; --g3: #4f46e5; }
+[data-theme="peach"] {--background: #fff6ef; --surface: #ffffff; --surface-elevated: #fde8d8; --primary: #c2410c; --primary-hover: #9a3412; --accent: #b83c0a; --text-primary: #33190d; --text-secondary: #76594a; --g1: #ea580c; --g2: #db2777; --g3: #c2410c; }
+[data-theme="paper"] {--background: #ffffff; --surface: #ffffff; --surface-elevated: #f2f2f3; --primary: #18181b; --primary-hover: #3f3f46; --accent: #27272a; --text-primary: #09090b; --text-secondary: #55555e; --g1: #18181b; --g2: #52525b; --g3: #27272a; }
+[data-theme="midnight"] {--background: #090d18; --surface: #0d1830; --surface-elevated: #16213a; --primary: #2563eb; --primary-hover: #1d4ed8; --accent: #60a5fa; --text-primary: #f8fafc; --text-secondary: #9aa8bd; --g1: #3b82f6; --g2: #8b5cf6; --g3: #38bdf8; }
+[data-theme="black"] {--background: #000000; --surface: #0e0e10; --surface-elevated: #1b1b1f; --primary: #4a4dff; --primary-hover: #3a3cf0; --accent: #a5a8ff; --text-primary: #fafafa; --text-secondary: #a1a1aa; --g1: #38bdf8; --g2: #6366f1; --g3: #c084fc; }
+[data-theme="ocean"] {--background: #04161c; --surface: #08252e; --surface-elevated: #0f3540; --primary: #0e7490; --primary-hover: #155e75; --accent: #38d6ee; --text-primary: #effcff; --text-secondary: #93b6c0; --g1: #22d3ee; --g2: #2dd4bf; --g3: #60a5fa; }
+[data-theme="forest"] {--background: #07140e; --surface: #0d2219; --surface-elevated: #163226; --primary: #15803d; --primary-hover: #166534; --accent: #5fe08f; --text-primary: #f0fdf5; --text-secondary: #9ab8a7; --g1: #4ade80; --g2: #2dd4bf; --g3: #a3e635; }
+[data-theme="grape"] {--background: #130a20; --surface: #1f1233; --surface-elevated: #2e1c49; --primary: #7c3aed; --primary-hover: #6d28d9; --accent: #c4a1ff; --text-primary: #faf6ff; --text-secondary: #b3a3c9; --g1: #a78bfa; --g2: #e879f9; --g3: #818cf8; }
+[data-theme="sunset"] {--background: #1a0b12; --surface: #2a131e; --surface-elevated: #3d1d2c; --primary: #c2410c; --primary-hover: #9a3412; --accent: #ff9d6b; --text-primary: #fff6f1; --text-secondary: #c8a5a4; --g1: #fb923c; --g2: #f472b6; --g3: #facc15; }
+[data-theme="rose"] {--background: #170a10; --surface: #26121b; --surface-elevated: #381b28; --primary: #be185d; --primary-hover: #9d174d; --accent: #ff8fb8; --text-primary: #fff4f8; --text-secondary: #c4a2b0; --g1: #fb7185; --g2: #f472b6; --g3: #c084fc; }
+
+/* A colour picked by the visitor replaces the theme's own buttons, links and gradients. */
+html[data-accent="blue"] { --primary: #2563eb; --primary-hover: #1d4ed8; --accent: #1d4ed8; --g1: #0ea5e9; --g2: #2563eb; --g3: #6366f1; }
+html[data-mode="dark"][data-accent="blue"] { --accent: #7db2ff; }
+html[data-accent="violet"] { --primary: #7c3aed; --primary-hover: #6d28d9; --accent: #6d28d9; --g1: #8b5cf6; --g2: #7c3aed; --g3: #d946ef; }
+html[data-mode="dark"][data-accent="violet"] { --accent: #c4a1ff; }
+html[data-accent="pink"] { --primary: #be185d; --primary-hover: #9d174d; --accent: #be185d; --g1: #ec4899; --g2: #db2777; --g3: #a855f7; }
+html[data-mode="dark"][data-accent="pink"] { --accent: #ff8fc0; }
+html[data-accent="red"] { --primary: #c81e1e; --primary-hover: #a31515; --accent: #b91c1c; --g1: #ef4444; --g2: #dc2626; --g3: #ea580c; }
+html[data-mode="dark"][data-accent="red"] { --accent: #ff9a9a; }
+html[data-accent="orange"] { --primary: #c2410c; --primary-hover: #9a3412; --accent: #b03a0a; --g1: #f97316; --g2: #ea580c; --g3: #db2777; }
+html[data-mode="dark"][data-accent="orange"] { --accent: #ffa06e; }
+html[data-accent="green"] { --primary: #15803d; --primary-hover: #166534; --accent: #166534; --g1: #16a34a; --g2: #15803d; --g3: #0d9488; }
+html[data-mode="dark"][data-accent="green"] { --accent: #62df91; }
+html[data-accent="teal"] { --primary: #0f766e; --primary-hover: #115e59; --accent: #0f6660; --g1: #14b8a6; --g2: #0f766e; --g3: #0284c7; }
+html[data-mode="dark"][data-accent="teal"] { --accent: #4ddccb; }
+html[data-accent="graphite"] { --primary: #475569; --primary-hover: #334155; --accent: #3d4a5c; --g1: #64748b; --g2: #475569; --g3: #64748b; }
+html[data-mode="dark"][data-accent="graphite"] { --accent: #c3cedc; }

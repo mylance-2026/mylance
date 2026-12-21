@@ -23,7 +23,7 @@ export default function Overview() {
       <h1 className="mb-1 page-title">Welcome, {user.name}</h1>
       <p className="mb-6 text-sm text-muted">Here is where things stand.</p>
       {!profileDone && <p className="card mb-6 p-4 text-sm">Complete your profile (headline, skills and country) to stand out. <Link className="text-accent hover:underline" href="/dashboard/settings">Open settings</Link></p>}
-      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{stats.map(([k, v]) => <li key={k} className="card p-5"><p className="text-sm text-muted">{k}</p><p className="mt-2 text-2xl font-bold">{v}</p></li>)}</ul>
+      <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">{stats.map(([k, v]) => <li key={k} className="card p-4 sm:p-5"><p className="text-sm text-muted">{k}</p><p className="mt-2 text-2xl font-bold">{v}</p></li>)}</ul>
       <div className="mt-8 flex flex-wrap gap-3">
         <Link href="/explore" className="btn-primary">Explore services</Link>
         <Link href="/projects/new" className="btn-secondary">Start a project</Link>

@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Bell, Menu, MessageCircle, X } from "lucide-react";
 import { Logo } from "./logo";
+import { LookButton } from "./look-panel";
 import { NAV } from "@/lib/site";
 import { useSession } from "@/lib/demo/store";
 import { logOut } from "@/lib/auth";
@@ -31,11 +32,11 @@ export function SiteHeader() {
     <>
       <Link href="/dashboard/messages" className="glossy-pill relative grid h-10 w-10 shrink-0 place-items-center" aria-label={`Messages${unreadMsgs ? `, ${unreadMsgs} unread` : ""}`}>
         <MessageCircle size={16} aria-hidden />
-        {unreadMsgs > 0 && <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-[10px] font-bold">{unreadMsgs > 99 ? "99+" : unreadMsgs}</span>}
+        {unreadMsgs > 0 && <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-[10px] font-bold text-white">{unreadMsgs > 99 ? "99+" : unreadMsgs}</span>}
       </Link>
       <Link href="/dashboard/notifications" className="glossy-pill relative grid h-10 w-10 shrink-0 place-items-center" aria-label={`Notifications${unread ? `, ${unread} unread` : ""}`}>
         <Bell size={16} aria-hidden />
-        {unread > 0 && <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-[10px] font-bold">{unread}</span>}
+        {unread > 0 && <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-[10px] font-bold text-white">{unread}</span>}
       </Link>
       <Link href="/dashboard" className="btn-secondary">Dashboard</Link>
       <button type="button" onClick={out} className="btn-primary">Log out</button>
@@ -48,26 +49,29 @@ export function SiteHeader() {
   );
 
   return (
-    <header className={`liquid-glass glass-bar sticky top-3 z-40 mx-3 mt-3 !rounded-[2rem] md:mx-auto md:w-[calc(100%-3rem)] md:max-w-[1344px] lg:w-[calc(100%-6rem)]`}>
+    <header className={`liquid-glass glass-bar sticky top-3 z-40 mx-3 mt-3 !rounded-[calc(2rem*var(--r))] md:mx-auto md:w-[calc(100%-3rem)] md:max-w-[1344px] lg:w-[calc(100%-6rem)]`}>
       <div className="grid h-16 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 pl-7 pr-3 md:pl-8 md:pr-3">
         <Logo mark={false} />
         <nav aria-label="Primary" className="hidden min-w-0 justify-center overflow-hidden xl:flex">
           <Suspense fallback={<DesktopLinks path="" />}><WithPath>{(p) => <DesktopLinks path={p} />}</WithPath></Suspense>
         </nav>
-        <div className="col-start-3 hidden items-center justify-end gap-2.5 xl:flex">{account}</div>
+        <div className="col-start-3 flex items-center justify-end gap-2.5">
+        <LookButton />
+        <div className="hidden items-center gap-2.5 xl:flex">{account}</div>
         <button
           type="button"
-          className="col-start-3 justify-self-end rounded-full p-2 text-fg ring-1 ring-white/10 hover:bg-white/5 xl:hidden"
+          className="glossy-pill grid h-10 w-10 place-items-center text-fg xl:hidden"
           aria-expanded={open}
           aria-controls="mobile-nav"
           aria-label={open ? "Close menu" : "Open menu"}
           onClick={() => setOpen((v) => !v)}
         >
-          {open ? <X size={22} /> : <Menu size={22} />}
+          {open ? <X size={20} /> : <Menu size={20} />}
         </button>
+        </div>
       </div>
       {open && (
-        <nav id="mobile-nav" aria-label="Mobile" className="swap mx-3 border-t border-white/10 px-2 pb-4 xl:hidden">
+        <nav id="mobile-nav" aria-label="Mobile" className="swap mx-3 border-t border-line px-2 pb-4 xl:hidden">
           <Suspense fallback={<MobileLinks path="" close={() => setOpen(false)} />}><WithPath>{(p) => <MobileLinks path={p} close={() => setOpen(false)} />}</WithPath></Suspense>
           <div className="flex flex-wrap items-center gap-3" onClick={(e) => { if ((e.target as HTMLElement).closest("a")) setOpen(false); }}>{account}</div>
         </nav>
@@ -151,7 +155,7 @@ function MobileLinks({ path, close }: { path: string; close: () => void }) {
         return (
           <li key={n.href}>
             <Link href={n.href} onClick={close} aria-current={on ? "page" : undefined}
-              className={`block rounded-2xl px-4 py-3 ${on ? "bg-primary/20 text-fg" : "text-fg hover:bg-white/5"}`}>
+              className={`block rounded-2xl px-4 py-3 ${on ? "bg-primary/20 text-fg" : "text-fg hover:bg-fg/5"}`}>
               {n.label}
             </Link>
           </li>
