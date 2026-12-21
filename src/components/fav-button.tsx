@@ -16,7 +16,7 @@ export function FavButton({ serviceId }: { serviceId: string }) {
       type="button"
       aria-pressed={on}
       aria-label={on ? "Remove from favourites" : "Save to favourites"}
-      className="glossy-pill absolute right-8 top-8 grid h-9 w-9 place-items-center"
+      className="absolute right-7 top-7 grid h-10 w-10 place-items-center rounded-full bg-surface/90 shadow-md transition-transform active:scale-90"
       onClick={() => {
         if (!user) return router.push("/login");
         toast(toggleFavourite(serviceId));

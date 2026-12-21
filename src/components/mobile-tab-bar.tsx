@@ -36,10 +36,10 @@ function Bar({ pathname }: { pathname: string }) {
                 <span className="relative">
                   <t.icon size={22} strokeWidth={active ? 2.3 : 1.8} aria-hidden />
                   {t.label === "Messages" && unreadMsgs > 0 && (
-                    <span className="absolute -right-2 -top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-[#ff453a] px-1 text-[9px] font-bold text-white ring-2 ring-[#0b1326]" aria-label={`${unreadMsgs} unread messages`}>{unreadMsgs > 9 ? "9+" : unreadMsgs}</span>
+                    <span className="absolute -right-2 -top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-[#d92c22] px-1 text-[9px] font-bold text-white ring-2 ring-surface" aria-label={`${unreadMsgs} unread messages`}>{unreadMsgs > 9 ? "9+" : unreadMsgs}</span>
                   )}
                   {t.label === "Account" && unread > 0 && (
-                    <span className="absolute -right-1.5 -top-1 h-2.5 w-2.5 rounded-full bg-[#ff453a] ring-2 ring-[#0b1326]" aria-label={`${unread} unread notifications`} />
+                    <span className="absolute -right-1.5 -top-1 h-2.5 w-2.5 rounded-full bg-[#d92c22] ring-2 ring-surface" aria-label={`${unread} unread notifications`} />
                   )}
                 </span>
                 <span className="text-[10.5px] font-medium">{t.label}</span>

@@ -27,7 +27,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <Ctx.Provider value={show}>
       {children}
-      <div aria-live="polite" role="status" className="fixed bottom-4 right-4 z-50 flex max-w-sm flex-col gap-2">
+      <div aria-live="polite" role="status" className="fixed bottom-24 right-4 z-50 ml-4 md:bottom-4 flex max-w-sm flex-col gap-2">
         {items.map((t) => (
           <div key={t.id} className="card flex items-start gap-3 px-4 py-3 text-sm shadow-xl">
             {t.kind === "ok" ? <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-success" aria-hidden /> : <XCircle size={18} className="mt-0.5 shrink-0 text-danger" aria-hidden />}
