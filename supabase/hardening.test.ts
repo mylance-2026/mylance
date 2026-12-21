@@ -18,7 +18,7 @@ create function auth.jwt() returns jsonb language sql stable as $$ select nullif
 create function auth.uid() returns uuid language sql stable as $$ select (auth.jwt() ->> 'sub')::uuid $$;
 create function auth.role() returns text language sql stable as $$ select auth.jwt() ->> 'role' $$;
 create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
-create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text, name text, unique (bucket_id, name));
+create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text, name text, metadata jsonb, created_at timestamptz not null default now(), unique (bucket_id, name));
 alter table storage.objects enable row level security;
 create function storage.foldername(name text) returns text[] language sql immutable as $$ select (string_to_array(name, '/'))[1:array_length(string_to_array(name, '/'), 1) - 1] $$;
 create function cron.schedule(text, text, text) returns bigint language sql as $$ select 1::bigint $$;
@@ -149,6 +149,32 @@ describe("limits", () => {
     await fails(q("insert into storage.objects (bucket_id, name) values ('public-images', $1)", [`${U.carl}/a.png`]), /row-level security/);
     for (let i = 0; i < 100; i++) await q("insert into storage.objects (bucket_id, name) values ('public-images', $1)", [`${U.eve}/${i}.png`]);
     await fails(q("insert into storage.objects (bucket_id, name) values ('public-images', $1)", [`${U.eve}/100.png`]), /row-level security/);
+  });
+});
+
+describe("order files", () => {
+  it("are open to the two sides only, and only after the second login step", async () => {
+    await addUser("nora");
+    const s = await service("fay");
+    await as("nora");
+    const [{ id }] = await q<{ id: string }>("select place_service_order($1,'basic','Please build me something') id", [s]);
+    await root();
+    await q("select system_order_transition($1,'payment_confirmed')", [id]);
+    const upload = (name: string) => q("insert into storage.objects (bucket_id, name) values ('order-files', $1)", [`${id}/${name}`]);
+    await as("nora");
+    await upload("brief.pdf");
+    await as("fay");
+    expect(await q("select name from storage.objects where bucket_id='order-files'")).toHaveLength(1);
+    await as("eve");
+    expect(await q("select name from storage.objects where bucket_id='order-files'")).toHaveLength(0);
+    await fails(upload("virus.exe"), /row-level security/);
+    await root();
+    await q("insert into auth.mfa_factors (user_id, status) values ($1,'verified')", [U.nora]);
+    await as("nora");
+    expect(await q("select name from storage.objects where bucket_id='order-files'")).toHaveLength(0);
+    await fails(upload("more.pdf"), /row-level security/);
+    await as("nora", "aal2");
+    await upload("more.pdf");
   });
 });
 
