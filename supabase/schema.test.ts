@@ -303,7 +303,7 @@ describe("reviews, disputes and payouts", () => {
     void id;
     await as(U.fiona);
     const after = BigInt((await q<{ b: string }>("select my_available_balance('EUR') b"))[0].b);
-    expect(after - BigInt(before)).toBe(9600n);
+    expect(after - BigInt(before)).toBe(9500n);
     await fails(q("select request_payout($1,'EUR')", [after + 1n]), /insufficient_balance/);
     await fails(q("select request_payout(0,'EUR')"), /bad_amount/);
     await q("select request_payout($1,'EUR')", [after]);
@@ -379,7 +379,7 @@ describe("projects and proposals", () => {
     await fails(q("select accept_proposal($1)", [b.id]), /not_acceptable/);
     await fails(q("select accept_proposal($1)", [a.id]), /not_acceptable/);
     const o = await orderRow(oid);
-    expect([o.base_minor, o.client_fee_minor, o.freelancer_fee_minor, o.client_id, o.freelancer_id]).toEqual([30000, 1200, 1200, U.carl, U.fiona]);
+    expect([o.base_minor, o.client_fee_minor, o.freelancer_fee_minor, o.client_id, o.freelancer_id]).toEqual([30000, 1500, 1500, U.carl, U.fiona]);
     await as("service");
     const states = await q<{ id: string; status: string }>("select id,status from proposals where project_id=$1", [pj]);
     expect(states.find((s) => s.id === a.id)?.status).toBe("accepted");

@@ -1,0 +1,4 @@
+Contact: https://mylance.in/contact
+Expires: 2027-12-01T00:00:00Z
+Preferred-Languages: en, fr
+Canonical: https://mylance.in/.well-known/security.txt

@@ -23,10 +23,28 @@ function friendly(message: string): string {
   if (m.includes("invalid login credentials")) return "Incorrect email or password.";
   if (m.includes("email not confirmed")) return "Please confirm your email first: open the link we sent you.";
   if (m.includes("already registered") || m.includes("already been registered")) return "An account with this email already exists.";
-  if (m.includes("password should be") || m.includes("weak")) return "Choose a stronger password (at least 8 characters).";
+  if (m.includes("password should be") || m.includes("weak")) return `Choose a stronger password (at least ${MIN_PASSWORD} characters).`;
   if (m.includes("rate limit") || m.includes("too many")) return "Too many attempts. Please wait a minute and try again.";
   if (m.includes("same password") || m.includes("different from the old")) return "Choose a password different from your current one.";
   return message || "Something went wrong. Please try again.";
+}
+
+export const MIN_PASSWORD = 10;
+
+/**
+ * Refuses passwords that are too short or already public in known data leaks. Only the first five
+ * characters of the password's SHA-1 fingerprint leave the browser. If the check cannot run, it is skipped.
+ */
+async function weakPassword(password: string): Promise<string | null> {
+  if (password.length < MIN_PASSWORD) return `Password must be at least ${MIN_PASSWORD} characters.`;
+  if (!LIVE) return null;
+  try {
+    const digest = await crypto.subtle.digest("SHA-1", new TextEncoder().encode(password));
+    const hash = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+    const r = await fetch(`/api/password-check?prefix=${hash.slice(0, 5)}`);
+    if (r.ok && (await r.text()).split("\n").some((line) => line.startsWith(hash.slice(5) + ":"))) return "This password has appeared in a data leak, so attackers try it first. Please choose another one.";
+  } catch { /* offline or blocked: do not stop the person */ }
+  return null;
 }
 
 const callback = (next: string) => `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
@@ -36,7 +54,8 @@ export async function signUp(i: { name: string; email: string; password: string;
   const email = i.email.trim().toLowerCase();
   if (!name) return fail("Enter your name.");
   if (!/^\S+@\S+\.\S+$/.test(email)) return fail("Enter a valid email.");
-  if (i.password.length < 8) return fail("Password must be at least 8 characters.");
+  const weak = await weakPassword(i.password);
+  if (weak) return fail(weak);
   if (!LIVE) {
     const r = demo.signUp({ name, email, password: i.password, role: i.role });
     return r.ok ? ok({ needsEmailConfirmation: false }) : r;
@@ -78,12 +97,15 @@ export async function requestPasswordReset(email: string): Promise<Res<string | 
 
 /** Preview mode needs the token from the link; with Supabase the link already signed the person in. */
 export async function resetPassword(token: string, password: string): Promise<Res<undefined>> {
-  if (password.length < 8) return fail("Password must be at least 8 characters.");
+  const weak = await weakPassword(password);
+  if (weak) return fail(weak);
   if (!LIVE) { const r = demo.resetPassword(token, password); return r.ok ? ok(undefined) : r; }
   const { data } = await supabase().auth.getUser();
   if (!data.user) return fail("This reset link has expired. Request a new one.");
   const { error } = await supabase().auth.updateUser({ password });
   if (error) return fail(friendly(error.message));
+  // Whoever knew the old password may still be signed in somewhere.
+  await supabase().auth.signOut({ scope: "others" });
   await refreshLiveUser();
   return ok(undefined);
 }
@@ -131,5 +153,55 @@ export async function deleteAccount(): Promise<Res<undefined>> {
   const body = (await res.json().catch(() => ({}))) as { error?: string };
   if (!res.ok) return fail(body.error ?? "Could not delete the account. Please contact us.");
   await supabase().auth.signOut();
+  return ok(undefined);
+}
+
+// ---------- two-step login (codes from an authenticator app) ----------
+export interface TwoStepSetup { factorId: string; qr: string; secret: string }
+
+/** "needed" when this account has two-step login on and this session has not passed it yet. */
+export async function twoStepState(): Promise<"off" | "needed" | "passed"> {
+  if (!LIVE) return "off";
+  const { data } = await supabase().auth.mfa.getAuthenticatorAssuranceLevel();
+  if (!data || data.nextLevel !== "aal2") return "off";
+  return data.currentLevel === "aal2" ? "passed" : "needed";
+}
+
+export async function startTwoStep(): Promise<Res<TwoStepSetup>> {
+  const mfa = supabase().auth.mfa;
+  const { data: list, error: listError } = await mfa.listFactors();
+  if (listError) return fail(friendly(listError.message));
+  // Clear setups that were started but never finished.
+  for (const f of list.all) if (f.status === "unverified") await mfa.unenroll({ factorId: f.id });
+  const { data, error } = await mfa.enroll({ factorType: "totp", issuer: "Mylance", friendlyName: "Authenticator app" });
+  if (error) return fail(friendly(error.message));
+  return ok({ factorId: data.id, qr: data.totp.qr_code, secret: data.totp.secret });
+}
+
+/** Checks a 6-digit code; on success the session counts as fully signed in. */
+export async function confirmTwoStep(code: string, factorId?: string): Promise<Res<undefined>> {
+  const digits = code.replace(/\s/g, "");
+  if (!/^\d{6}$/.test(digits)) return fail("Enter the 6-digit code from your app.");
+  const mfa = supabase().auth.mfa;
+  let id = factorId;
+  if (!id) {
+    const { data } = await mfa.listFactors();
+    id = data?.totp[0]?.id;
+  }
+  if (!id) return fail("Two-step login is not set up on this account.");
+  const { error } = await mfa.challengeAndVerify({ factorId: id, code: digits });
+  if (error) return fail(/invalid|expired/i.test(error.message) ? "That code is not right. Wait for the next one and try again." : friendly(error.message));
+  return ok(undefined);
+}
+
+export async function stopTwoStep(): Promise<Res<undefined>> {
+  const mfa = supabase().auth.mfa;
+  const { data, error } = await mfa.listFactors();
+  if (error) return fail(friendly(error.message));
+  for (const f of data.totp) {
+    const r = await mfa.unenroll({ factorId: f.id });
+    if (r.error) return fail(friendly(r.error.message));
+  }
+  await supabase().auth.refreshSession();
   return ok(undefined);
 }

@@ -1,0 +1,183 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { PGlite } from "@electric-sql/pglite";
+import { beforeAll, describe, expect, it } from "vitest";
+
+/**
+ * Runs every migration in order in an in-process Postgres, with the Supabase parts stubbed
+ * (auth, storage, cron, net), and attacks the result the way a hostile user of the API could.
+ */
+let db: PGlite;
+const dir = new URL("./migrations/", import.meta.url);
+
+const SHIM = `
+create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
+create schema auth; create schema storage; create schema cron; create schema net;
+create table auth.users (id uuid primary key default gen_random_uuid(), email text, raw_user_meta_data jsonb not null default '{}');
+create table auth.mfa_factors (id uuid primary key default gen_random_uuid(), user_id uuid not null, status text not null);
+create function auth.jwt() returns jsonb language sql stable as $$ select nullif(current_setting('request.jwt.claims', true), '')::jsonb $$;
+create function auth.uid() returns uuid language sql stable as $$ select (auth.jwt() ->> 'sub')::uuid $$;
+create function auth.role() returns text language sql stable as $$ select auth.jwt() ->> 'role' $$;
+create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
+create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text, name text, unique (bucket_id, name));
+alter table storage.objects enable row level security;
+create function storage.foldername(name text) returns text[] language sql immutable as $$ select (string_to_array(name, '/'))[1:array_length(string_to_array(name, '/'), 1) - 1] $$;
+create function cron.schedule(text, text, text) returns bigint language sql as $$ select 1::bigint $$;
+create publication supabase_realtime;
+grant usage on schema public, auth, storage to anon, authenticated, service_role;
+grant select, insert, update, delete on storage.objects to authenticated;
+`;
+
+const U: Record<string, string> = {};
+async function as(who: string | null, aal = "aal1") {
+  await db.exec("reset role");
+  const claims = who ? { sub: U[who], role: "authenticated", aal } : { role: "anon" };
+  await db.query("select set_config('request.jwt.claims', $1, false)", [JSON.stringify(claims)]);
+  await db.exec(`set role ${who ? "authenticated" : "anon"}`);
+}
+async function root() {
+  await db.exec("reset role");
+  await db.query("select set_config('request.jwt.claims', '', false)");
+}
+const q = async <T = Record<string, unknown>>(sql: string, p: unknown[] = []) => (await db.query<T>(sql, p)).rows;
+async function fails(p: Promise<unknown>, match: RegExp) {
+  let err: unknown;
+  try { await p; } catch (e) { err = e; }
+  expect(String((err as Error | undefined)?.message ?? "nothing was rejected")).toMatch(match);
+}
+async function addUser(key: string, name = key) {
+  await root();
+  const [r] = await q<{ id: string }>("insert into auth.users (email, raw_user_meta_data) values ($1, $2) returning id", [`${key}@t.dev`, JSON.stringify({ name, role: "both" })]);
+  U[key] = r.id;
+}
+const IMG = "https://ewerltwooqkqddhxidsy.supabase.co/storage/v1/object/public/public-images/";
+async function service(seller: string) {
+  await as(seller);
+  const [s] = await q<{ id: string }>("insert into services (seller_id, category_slug, slug, title, description, status) values ($1,'development',$2,'A good service','A long enough description.','published') returning id", [U[seller], "s-" + Math.random().toString(36).slice(2)]);
+  await q("insert into service_packages (service_id, tier, price_minor, currency, delivery_days, revisions) values ($1,'basic',10000,'EUR',3,1)", [s.id]);
+  return s.id;
+}
+
+beforeAll(async () => {
+  db = new PGlite();
+  await db.exec(SHIM);
+  for (const f of readdirSync(dir).filter((x) => x.endsWith(".sql")).sort()) {
+    // Extensions are part of Supabase and do not exist here.
+    await db.exec(readFileSync(new URL(f, dir), "utf8").replace(/^create extension .*$/gm, ""));
+  }
+  for (const n of ["fay", "carl", "eve", "boss"]) await addUser(n);
+  await q("insert into admin_users (user_id) values ($1)", [U.boss]);
+}, 60_000);
+
+describe("two-step login", () => {
+  it("keeps a password-only session out of everything private once it is on", async () => {
+    await addUser("mia");
+    const s = await service("fay");
+    await as("mia");
+    await q("select place_service_order($1,'basic','Please build me something')", [s]);
+    const [{ c }] = await q<{ c: string }>("select start_conversation($1,'Hi') c", [U.fay]);
+    await q("insert into messages (conversation_id, sender_id, body) values ($1,$2,'private words')", [c, U.mia]);
+    await root();
+    await q("insert into auth.mfa_factors (user_id, status) values ($1,'unverified')", [U.mia]);
+    await as("mia");
+    expect(await q("select id from orders")).toHaveLength(1);           // half-finished setup never locks anyone out
+    await root();
+    await q("update auth.mfa_factors set status='verified' where user_id=$1", [U.mia]);
+    await as("mia");
+    for (const t of ["orders", "order_events", "conversations", "messages", "notifications"]) expect(await q(`select * from ${t}`), t).toHaveLength(0);
+    expect((await db.query("update profiles set headline='x' where id=$1 returning id", [U.mia])).rows).toHaveLength(0);
+    await fails(q("select place_service_order($1,'basic','Please build me something')", [s]), /not_allowed/);
+    await as("mia", "aal2");
+    expect(await q("select id from orders")).toHaveLength(1);
+    expect(await q("select id from messages")).toHaveLength(1);
+  });
+  it("applies to admin rights too", async () => {
+    await as("boss");
+    expect((await q<{ a: boolean }>("select is_admin() a"))[0].a).toBe(true);
+    await root();
+    await q("insert into auth.mfa_factors (user_id, status) values ($1,'verified')", [U.boss]);
+    await as("boss");
+    expect((await q<{ a: boolean }>("select is_admin() a"))[0].a).toBe(false);
+    await fails(q("select admin_set_suspended($1,true)", [U.carl]), /forbidden/);
+    await as("boss", "aal2");
+    expect((await q<{ a: boolean }>("select is_admin() a"))[0].a).toBe(true);
+  });
+  it("leaves public pages readable for visitors", async () => {
+    await as(null);
+    expect((await q("select id from services")).length).toBeGreaterThan(0);
+    expect((await q("select id from profiles")).length).toBeGreaterThan(0);
+  });
+});
+
+describe("impersonation", () => {
+  it("never lets a member look like Mylance staff", async () => {
+    await addUser("fake", "Mylance Support");
+    const [p] = await q<{ username: string; display_name: string }>("select username, display_name from profiles where id=$1", [U.fake]);
+    expect(p.display_name).toBe("New member");
+    expect(p.username).toMatch(/^member_/);
+    await as("fake");
+    await fails(q("update profiles set display_name='My Lance team' where id=$1", [U.fake]), /reserved_name/);
+    await fails(q("update profiles set username='support_1' where id=$1", [U.fake]), /reserved_name/);
+    await q("update profiles set display_name='Lance Adminson', username='lance_a' where id=$1", [U.fake]);
+    await as("boss", "aal2");
+    await q("update profiles set display_name='Mylance' where id=$1", [U.boss]);
+  });
+});
+
+describe("limits", () => {
+  it("stops order and conversation floods", async () => {
+    const s = await service("fay");
+    await as("eve");
+    for (let i = 0; i < 10; i++) await q("select place_service_order($1,'basic','Please build me something')", [s]);
+    await fails(q("select place_service_order($1,'basic','Please build me something')", [s]), /rate_limited/);
+    await fails(q("insert into conversations (user_a, user_b, context) values ($1,$2,'x')", [U.eve, U.carl]), /permission denied/);
+    await fails(q("insert into conversations (user_a, user_b, context) values ($1,$2,'x')", [U.carl, U.eve]), /permission denied/);
+  });
+  it("allows one cancellation request per side per day", async () => {
+    const s = await service("fay");
+    await as("carl");
+    const [{ id }] = await q<{ id: string }>("select place_service_order($1,'basic','Please build me something') id", [s]);
+    await root();
+    await q("select system_order_transition($1,'payment_confirmed')", [id]);
+    await as("carl");
+    await q("select request_cancellation($1,'I changed my mind')", [id]);
+    await fails(q("select request_cancellation($1,'I changed my mind')", [id]), /rate_limited/);
+    await as("fay");
+    await q("select request_cancellation($1,'I am too busy now')", [id]);
+  });
+  it("caps public images per person and keeps people in their own folder", async () => {
+    await as("eve");
+    await fails(q("insert into storage.objects (bucket_id, name) values ('public-images', $1)", [`${U.carl}/a.png`]), /row-level security/);
+    for (let i = 0; i < 100; i++) await q("insert into storage.objects (bucket_id, name) values ('public-images', $1)", [`${U.eve}/${i}.png`]);
+    await fails(q("insert into storage.objects (bucket_id, name) values ('public-images', $1)", [`${U.eve}/100.png`]), /row-level security/);
+  });
+});
+
+describe("content", () => {
+  it("accepts only images uploaded to Mylance", async () => {
+    await as("carl");
+    await q("update profiles set avatar_url=$1 where id=$2", [`${IMG}${U.carl}/avatar-1.png`, U.carl]);
+    await fails(q("update profiles set avatar_url='https://tracker.example/p.png' where id=$1", [U.carl]), /check constraint/);
+    await fails(q("update profiles set avatar_url=$1 where id=$2", [`https://ewerltwooqkqddhxidsy.supabase.co.evil.example/x.png`, U.carl]), /check constraint/);
+  });
+  it("accepts only EUR and sane amounts", async () => {
+    const s = await service("fay");
+    await fails(q("insert into service_packages (service_id, tier, price_minor, currency, delivery_days) values ($1,'premium',100,'JPY',3)", [s]), /check constraint/);
+    await fails(q("insert into service_packages (service_id, tier, price_minor, currency, delivery_days) values ($1,'premium',999999999,'EUR',3)", [s]), /check constraint/);
+  });
+  it("sends edited services back to review when moderation is on", async () => {
+    const s = await service("fay");
+    await root();
+    await q(`update platform_settings set value='{"require":true}' where key='moderation'`);
+    await as("fay");
+    await q("update services set status='paused' where id=$1", [s]);
+    expect((await q<{ m: string }>("select moderation m from services where id=$1", [s]))[0].m).toBe("approved");
+    await q("update services set title='Something else entirely', status='published' where id=$1", [s]);
+    expect((await q<{ m: string }>("select moderation m from services where id=$1", [s]))[0].m).toBe("pending");
+    await root();
+    await q(`update platform_settings set value='{"require":false}' where key='moderation'`);
+  });
+  it("gives no table to signed-in or anonymous people without row level security", async () => {
+    await root();
+    expect(await q("select relname from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r' and not c.relrowsecurity")).toHaveLength(0);
+  });
+});

@@ -14,6 +14,8 @@ export async function DELETE() {
   const { data } = await sb.auth.getUser();
   if (!data.user) return NextResponse.json({ error: "Please log in first." }, { status: 401 });
   const id = data.user.id;
+  const { data: verified } = await sb.rpc("mfa_ok");
+  if (verified === false) return NextResponse.json({ error: "Enter your two-step code first, then try again." }, { status: 403 });
 
   const { count } = await sb
     .from("orders")

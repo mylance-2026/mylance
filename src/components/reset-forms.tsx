@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import { requestPasswordReset, resetPassword } from "@/lib/auth";
+import { MIN_PASSWORD, requestPasswordReset, resetPassword } from "@/lib/auth";
 import { LIVE } from "@/lib/backend";
 import { DEMO, useSession } from "@/lib/demo/store";
 import { useQueryParam } from "@/lib/use-query";
@@ -63,8 +63,8 @@ export function ResetForm() {
     return <div className="liquid-glass pop-in mt-6 p-6 text-sm text-muted">This reset link has expired or was already used. <Link href="/forgot-password" className="text-accent underline">Request a new one</Link>.</div>;
   return (
     <form onSubmit={submit} className="liquid-glass pop-in mt-6 space-y-4 p-6 sm:p-8">
-      <Field id="pw" label="New password" hint="At least 8 characters."><input id="pw" name="pw" type="password" minLength={8} required autoComplete="new-password" className="input" /></Field>
-      <Field id="pw2" label="Confirm password"><input id="pw2" name="pw2" type="password" minLength={8} required autoComplete="new-password" className="input" /></Field>
+      <Field id="pw" label="New password" hint={`At least ${MIN_PASSWORD} characters.`}><input id="pw" name="pw" type="password" minLength={MIN_PASSWORD} required autoComplete="new-password" className="input" /></Field>
+      <Field id="pw2" label="Confirm password"><input id="pw2" name="pw2" type="password" minLength={MIN_PASSWORD} required autoComplete="new-password" className="input" /></Field>
       <button type="submit" disabled={!ENABLED || busy || (LIVE && !ready)} className="btn-primary w-full">{busy ? "Saving…" : "Update password"}</button>
       {!ENABLED && <NotConnected>Authentication is not connected yet.</NotConnected>}
     </form>

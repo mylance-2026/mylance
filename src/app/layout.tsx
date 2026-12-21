@@ -5,6 +5,7 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { ToastProvider } from "@/components/toast";
 import { PreviewBanner } from "@/components/guards";
+import { TwoStepGate } from "@/components/two-step";
 import { Aurora } from "@/components/aurora";
 import { MobileTabBar } from "@/components/mobile-tab-bar";
 import { SmoothPointer } from "@/components/smooth-pointer";
@@ -59,6 +60,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <SmoothPointer />
           <Reveal />
           <ScrollState />
+          <TwoStepGate />
         </ToastProvider>
       </body>
     </html>

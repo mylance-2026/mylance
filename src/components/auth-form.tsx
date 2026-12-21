@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent, type PointerEvent, type ReactNode } from "react";
 import { ArrowRight, Eye, EyeOff, Globe2, Lock, Mail, MailCheck, ShieldCheck, Sparkles, User } from "lucide-react";
-import { logIn, resendConfirmation, signUp, type Role } from "@/lib/auth";
+import { logIn, MIN_PASSWORD, resendConfirmation, signUp, type Role } from "@/lib/auth";
 import { safeNext } from "@/lib/backend";
 import { useSession } from "@/lib/demo/store";
 import { useQueryParam } from "@/lib/use-query";
@@ -37,8 +37,9 @@ export function GlassPanel({ children, className = "" }: { children: ReactNode; 
 
 function strength(pw: string) {
   let s = 0;
-  if (pw.length >= 8) s++;
-  if (pw.length >= 12) s++;
+  if (pw.length < MIN_PASSWORD) return 0;
+  s++;
+  if (pw.length >= 14) s++;
   if (/[a-z]/.test(pw) && /[A-Z]/.test(pw)) s++;
   if (/\d/.test(pw) && /[^A-Za-z0-9]/.test(pw)) s++;
   return s;
@@ -194,7 +195,7 @@ export function AuthForm({ mode: initial }: { mode: Mode }) {
                   <div className="glass-field">
                     <Lock size={18} className="field-icon" aria-hidden />
                     <input
-                      id="password" name="password" type={showPw ? "text" : "password"} placeholder=" " minLength={8} required
+                      id="password" name="password" type={showPw ? "text" : "password"} placeholder=" " minLength={signup ? MIN_PASSWORD : undefined} required
                       autoComplete={signup ? "new-password" : "current-password"} value={pw} onChange={(e) => setPw(e.target.value)} className="!pr-12"
                     />
                     <label htmlFor="password">Password</label>
