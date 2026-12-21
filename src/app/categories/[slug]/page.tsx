@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: PageProps<"/categories/[slug]
   return c
     ? {
         title: CATEGORY_COPY[c.slug]?.headline ?? `${c.name} freelancers`,
-        description: `${CATEGORY_COPY[c.slug]?.headline ?? `Hire ${c.name.toLowerCase()} freelancers`} on Mylance. ${c.blurb} Fixed prices, protected payments, pay in your currency.`,
+        description: `${CATEGORY_COPY[c.slug]?.headline ?? `Hire ${c.name.toLowerCase()} freelancers`} on Mylance. ${c.blurb} Fixed prices, protected payments, any major card.`,
         alternates: { canonical: `/categories/${c.slug}` },
       }
     : { title: "Category" };

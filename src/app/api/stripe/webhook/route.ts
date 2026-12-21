@@ -25,7 +25,7 @@ export async function POST(request: NextRequest) {
     if (s.payment_status !== "paid" || !orderId) return NextResponse.json({ received: true });
     const { data: order } = await db.from("orders").select("id, status, currency, base_minor, client_fee_minor").eq("id", orderId).maybeSingle();
     if (!order) return NextResponse.json({ received: true, note: "unknown order" });
-    // With Adaptive Pricing the customer may pay in another currency; currency_conversion holds the EUR side.
+    // Adaptive Pricing is off, but if it is ever switched on in the Dashboard, currency_conversion holds the EUR side.
     const paidEur = s.currency_conversion ? s.currency_conversion.amount_total : s.amount_total;
     const paidCur = (s.currency_conversion ? s.currency_conversion.source_currency : s.currency).toUpperCase();
     const expected = Number(order.base_minor) + Number(order.client_fee_minor);

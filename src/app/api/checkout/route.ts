@@ -6,7 +6,8 @@ import { adminSupabase, stripe, stripeConfigured } from "@/lib/server/stripe";
 /**
  * Starts a Stripe Checkout payment for one of the signed-in client's orders. The amount comes
  * from the order in the database (price + client fee frozen when it was placed), never from the browser.
- * Clients pay in their own currency through Stripe's Adaptive Pricing; Mylance receives EUR.
+ * Clients are charged the exact EUR total (price + 5% fee). Adaptive Pricing is off on purpose: it adds a
+ * 2–4% conversion margin paid by the client, and the owner wants currency costs on the freelancer's payout instead.
  */
 export async function POST(request: NextRequest) {
   if (!LIVE || !stripeConfigured()) return NextResponse.json({ error: "Card payments are being connected. Your order is saved." }, { status: 503 });
@@ -29,7 +30,7 @@ export async function POST(request: NextRequest) {
     line_items: { 0: { quantity: 1, price_data: { currency: String(order.currency).toLowerCase(), unit_amount: amount, product_data: { name: order.title.slice(0, 250) } } } },
     metadata: { order_id: order.id },
     payment_intent_data: { metadata: { order_id: order.id }, description: `Mylance order ${order.id}` },
-    adaptive_pricing: { enabled: true },
+    adaptive_pricing: { enabled: false },
     success_url: `${origin}/dashboard/orders/${order.id}?paid=1`,
     cancel_url: `${origin}/dashboard/orders/${order.id}`,
   }, `checkout-${order.id}-${amount}`);

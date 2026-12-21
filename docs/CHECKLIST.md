@@ -78,3 +78,21 @@ threat model and deployment docs.
 
 ## External configuration required
 Supabase project, payment provider (capabilities for marketplace payouts must be verified), Cloudflare R2, email provider.
+
+## Turning on card payments (owner)
+Money flow: the client pays price + 5% by card, in EUR, to Mylance's own Stripe account. The order's money stays
+there until the client approves the delivery; the freelancer's balance is then price − 5%. Payouts are sent by an
+admin through Wise (or Payoneer), and the transfer + currency conversion fee is deducted from the payout.
+Stripe Connect is not used: a French platform cannot send Connect payouts to Indian bank accounts.
+Adaptive Pricing stays OFF so clients never pay a conversion margin.
+
+1. Create a Stripe account at stripe.com as "Rizwane Anevarhoussene EI" (trade name Mylance), with the SIRET and a
+   French bank account (IBAN). Statement descriptor: MYLANCE.
+2. Developers > API keys: copy the secret key (sk_live_…). Start with test mode keys (sk_test_…) to try it first.
+3. Developers > Webhooks > Add endpoint: https://mylance.in/api/stripe/webhook, events
+   checkout.session.completed and checkout.session.async_payment_succeeded. Copy the signing secret (whsec_…).
+4. Hostinger > the Node.js site > Environment variables: STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET,
+   SUPABASE_SERVICE_ROLE_KEY (Supabase > Settings > API keys, secret key), NEXT_PUBLIC_APP_URL=https://mylance.in.
+   Then redeploy.
+5. Settings > Payments > Adaptive Pricing: leave it off.
+

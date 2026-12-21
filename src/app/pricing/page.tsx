@@ -17,7 +17,7 @@ export default function PricingPage() {
         <section className="card p-6">
           <h2 className="text-lg font-semibold">Freelancers</h2>
           <p className="mt-2 text-3xl font-bold">5% <span className="text-base font-normal text-muted">service fee</span></p>
-          <p className="mt-3 text-sm text-muted">Deducted from the agreed price of each order. Currency conversion and transfer fees on payouts are paid by the freelancer.</p>
+          <p className="mt-3 text-sm text-muted">Deducted from the agreed price of each order. Currency conversion and transfer fees on payouts are paid by the freelancer, never by the client.</p>
         </section>
       </div>
       <p className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-12 text-sm text-muted">

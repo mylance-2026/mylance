@@ -14,5 +14,5 @@ export const FAQ = [
   { q: "Can I be both a client and a freelancer?", a: "Yes. One account can hire and sell." },
   { q: "How are disputes handled?", a: "Either party can open a dispute on an order, and the Mylance team reviews it." },
   { q: "How do I hire a freelancer from India?", a: "Search the services or browse a category, then order a fixed-price package. Or post your project for free and compare the proposals you receive. You only approve the payment once the work is delivered." },
-  { q: "Can I pay in my own currency?", a: "Yes. Clients pay in their preferred currency at checkout, and freelancers receive their earnings in their local currency." },
+  { q: "Which currency do I pay in?", a: "Prices are in euros, and any major card works from any country: your bank converts the amount. Mylance adds no currency fee for clients. Freelancers are paid in their local currency, and the conversion cost comes out of their payout." },
 ];

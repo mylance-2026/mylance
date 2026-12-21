@@ -91,8 +91,8 @@ export function categoryFaq(name: string): { q: string; a: string }[] {
       a: "Freelancers set their own prices. Mylance adds a 5% service fee for clients, shown before you pay. There is no subscription and joining is free.",
     },
     {
-      q: "Can I pay in my own currency?",
-      a: "Yes. Clients can pay in their preferred currency at checkout, and freelancers receive their earnings in their local currency.",
+      q: "Which currency do I pay in?",
+      a: "Prices are in euros, and any major card works from any country: your bank converts the amount. Mylance adds no currency fee for clients. Freelancers are paid in their local currency, and the conversion cost comes out of their payout.",
     },
   ];
 }
