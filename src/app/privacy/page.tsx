@@ -21,6 +21,7 @@ export default function Privacy() {
         <p>To run the marketplace, process orders, prevent fraud and abuse, send service notifications and meet legal obligations. We do not sell personal data.</p>
         <h2>Who sees it</h2>
         <p>Public profile content is visible to everyone. Messages and order details are visible only to the people involved and to staff reviewing a dispute or report. Service providers (hosting, payments, email) process data on our behalf.</p>
+        <p>Files shared on an order are deleted 7 days after the order ends.</p>
         <h2>Your controls</h2>
         <ul>
           <li>Edit your profile and portfolio in Settings.</li>
@@ -28,7 +29,6 @@ export default function Privacy() {
           <li>Data export and requests under privacy law: [process to be added before launch].</li>
         </ul>
         <h2>Security and retention</h2>
-        <p>Files shared on an order are deleted 7 days after the order ends.</p>
         <p>Access is restricted by account and role. Financial records may be kept after account deletion where the law requires. [Retention periods to be added.]</p>
         <h2>Contact</h2>
         <p>[Privacy contact to be added.]</p>
