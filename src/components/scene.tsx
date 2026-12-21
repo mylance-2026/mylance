@@ -57,35 +57,29 @@ export function Scene() {
   );
 }
 
-/** The home page picture: the marketplace on three hovering phones. Decoration only. */
-export function HeroPhones() {
+/** The home page picture: Mylance's slogan as three points orbiting the logo. */
+export function HeroOrbit() {
+  const nodes = [["Connect", "left-1/2 top-0"], ["Grow", "left-[6.7%] top-3/4"], ["Succeed", "left-[93.3%] top-3/4"]];
   return (
-    <div aria-hidden className="hero-scene select-none">
-      <div className="halo" />
-      <div className="hero-phone hero-left"><div><Phone>
-        <b>Messages</b>
-        <div className="ph-bubble">Here is the first draft.</div>
-        <div className="ph-bubble me">Love it! One small change?</div>
-        <div className="ph-bubble">Of course, on it now.</div>
-        <div className="ph-bubble me">Perfect.</div>
-      </Phone></div></div>
-      <div className="hero-phone hero-right"><div><Phone>
-        <b>Choose a package</b>
-        {["Basic", "Standard", "Premium"].map((p) => <div key={p} className="ph-card"><b>{p}</b><i className="ph-line w-4/5" /></div>)}
-        <div className="ph-btn">Continue</div>
-      </Phone></div></div>
-      <div className="hero-phone hero-main"><div><Phone>
-        <div className="grid place-items-center pt-[2cqw]"><LogoMark className="w-[46cqw]" priority /></div>
-        <div className="ph-card"><b>Website project</b><span className="text-muted">In progress</span><span className="ph-bar"><i /></span></div>
-        <div className="ph-card"><div className="ph-row"><i className="ph-dot" /><Lines /></div><div className="ph-row"><i className="ph-dot" /><Lines /></div></div>
-        <div className="ph-hero" />
-        <div className="ph-btn">Approve delivery</div>
-      </Phone></div></div>
-      {([["Connect", "left-0 top-[8%] sm:left-[4%]", "-1s"], ["Grow", "right-0 top-[4%] sm:right-[5%]", "-3s"], ["Succeed", "bottom-[5%] left-[2%] sm:left-[8%]", "-4.5s"]] as const).map(([t, pos, d]) => (
-        <span key={t} className={`hero-chip ${pos} flex items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-1.5 text-sm font-semibold shadow-lg`} style={vars({ "--delay": d })}>
-          <span className="h-2 w-2 rounded-full bg-accent" />{t}
-        </span>
-      ))}
+    <div aria-hidden className="hero-scene relative mx-auto aspect-square w-full max-w-[19rem] select-none sm:max-w-[34rem]">
+      <div className="hero-glow absolute inset-[12%] rounded-full" />
+      <div className="absolute inset-0 rounded-full border border-fg/15" />
+      <div className="absolute inset-[14%] rounded-full border border-dashed border-accent/45" />
+      <div className="absolute inset-[30%] rounded-full border border-fg/15" />
+      <div className="absolute inset-[4%] [animation:orbit_48s_linear_infinite]">
+        {nodes.map(([label, pos]) => (
+          <div key={label} className={`absolute ${pos} -translate-x-1/2 -translate-y-1/2`}>
+            <div className="[animation:orbit-rev_48s_linear_infinite]">
+              <span className="flex items-center gap-2 whitespace-nowrap rounded-full border border-line bg-surface px-3.5 py-1.5 text-sm font-semibold shadow-[0_10px_30px_-10px_var(--halo)] sm:px-4 sm:py-2">
+                <span className="h-2 w-2 rounded-full bg-accent" />{label}
+              </span>
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="absolute inset-[28%] grid place-items-center [animation:float-y_6s_ease-in-out_infinite]">
+        <LogoMark className="w-full" priority />
+      </div>
     </div>
   );
 }
