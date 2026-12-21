@@ -28,6 +28,7 @@ export default function Privacy() {
           <li>Data export and requests under privacy law: [process to be added before launch].</li>
         </ul>
         <h2>Security and retention</h2>
+        <p>Files shared on an order are deleted 7 days after the order ends.</p>
         <p>Access is restricted by account and role. Financial records may be kept after account deletion where the law requires. [Retention periods to be added.]</p>
         <h2>Contact</h2>
         <p>[Privacy contact to be added.]</p>

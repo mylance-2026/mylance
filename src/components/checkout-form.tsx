@@ -13,13 +13,13 @@ import { Loading } from "./guards";
 import { useResult } from "./toast";
 
 export function CheckoutForm({ slug }: { slug: string }) {
-  const { db, user, ready } = useSession();
+  const { db, user } = useSession();
   const router = useRouter();
   const toast = useResult();
   const urlTier = useQueryParam("tier");
   const [tierSel, setTier] = useState<string | null>(null);
   const tier = tierSel ?? urlTier;
-  if (!ready) return <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-12 py-10"><Loading /></div>;
+  if (!db.ready) return <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-12 py-10"><Loading /></div>;
   const s = db.services.find((x) => x.slug === slug);
   if (!s || !isPublic(s)) notFound();
   const p = s.packages.find((x) => x.tier === tier) ?? s.packages[0];

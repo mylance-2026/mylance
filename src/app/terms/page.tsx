@@ -28,6 +28,7 @@ export default function Terms() {
         </ul>
         <h2>4. Delivery, revisions and completion</h2>
         <p>Freelancers deliver work through the order page. Clients may approve the delivery or request revisions up to the number included in the package. Approval completes the order and releases earnings to the freelancer&apos;s balance.</p>
+        <p>Files shared on an order are deleted 7 days after the order is completed, cancelled or refunded. Both sides must download what they want to keep before then; deleted files cannot be recovered.</p>
         <h2>5. Cancellations, refunds and disputes</h2>
         <ul>
           <li>An unpaid order can be cancelled by the client at any time.</li>
