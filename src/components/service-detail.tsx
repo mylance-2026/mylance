@@ -10,13 +10,14 @@ import { useSession } from "@/lib/demo/store";
 import { money } from "@/lib/format";
 import { Loading } from "./guards";
 import { useResult } from "./toast";
+import { Cover } from "./cards";
 import { CATEGORIES } from "@/lib/site";
 
 export function ServiceDetail({ slug }: { slug: string }) {
-  const { db, user, ready } = useSession();
+  const { db, user } = useSession();
   const router = useRouter();
   const toast = useResult();
-  if (!ready) return <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-12 py-10"><Loading /></div>;
+  if (!db.ready) return <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-12 py-10"><Loading /></div>;
   const s = db.services.find((x) => x.slug === slug);
   const seller = s && db.users.find((u) => u.id === s.sellerId);
   const canSee = s && (isPublic(s) || user?.id === s.sellerId || user?.isAdmin);
@@ -47,7 +48,8 @@ export function ServiceDetail({ slug }: { slug: string }) {
           {cat && <span>· {cat}</span>}
           {reviews.length > 0 && <span className="inline-flex items-center gap-1"><Star size={14} className="text-warning" aria-hidden />{avg.toFixed(1)} ({reviews.length})</span>}
         </p>
-        <div className="card mt-6 h-64 bg-gradient-to-br from-primary/40 to-elevated" aria-hidden />
+        <a href="#packages" className="btn-primary mt-5 lg:hidden">See packages from {money(Math.min(...s.packages.map((p) => p.priceMinor)), s.packages[0].currency)}</a>
+        <Cover seed={s.slug} category={s.categorySlug} src={s.coverUrl} className="mt-6 h-48 sm:h-72" />
         <h2 className="mt-8 text-xl font-semibold">About this service</h2>
         <p className="mt-3 whitespace-pre-line leading-7 text-muted">{s.description}</p>
         {s.requirements && (<><h2 className="mt-8 text-xl font-semibold">What the seller needs from you</h2><p className="mt-3 whitespace-pre-line text-muted">{s.requirements}</p></>)}
@@ -69,7 +71,7 @@ export function ServiceDetail({ slug }: { slug: string }) {
           {own && <Link href="/dashboard/services" className="btn-secondary">Manage my services</Link>}
         </div>
       </div>
-      <aside aria-label="Packages" className="space-y-4 lg:sticky lg:top-24 lg:h-fit">
+      <aside id="packages" aria-label="Packages" className="space-y-4 lg:sticky lg:top-24 lg:h-fit">
         {s.packages.map((p) => (
           <section key={p.tier} className="card p-5">
             <div className="flex items-baseline justify-between">

@@ -5,7 +5,9 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { ToastProvider } from "@/components/toast";
 import { PreviewBanner } from "@/components/guards";
-import { Aurora } from "@/components/aurora";
+import { TwoStepGate } from "@/components/two-step";
+import { Scene } from "@/components/scene";
+import { BOOT_SCRIPT } from "@/lib/look";
 import { MobileTabBar } from "@/components/mobile-tab-bar";
 import { SmoothPointer } from "@/components/smooth-pointer";
 import { Reveal, ScrollState } from "@/components/reveal";
@@ -14,7 +16,7 @@ import { SITE_URL, jsonLd } from "@/lib/server/public-data";
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 /** Mylance's brand font, used for the "mylance" wordmark as in the logo. */
-const brand = Outfit({ variable: "--font-brand", subsets: ["latin"], weight: ["300", "400"] });
+const brand = Outfit({ variable: "--font-brand", subsets: ["latin"] });
 
 const DESCRIPTION =
   "Hire skilled developers, designers, writers and marketers at affordable, fixed prices. Quality work, secure payments, and you only pay when you approve.";
@@ -45,12 +47,16 @@ const ORGANIZATION = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} ${brand.variable} h-full antialiased`}>
+    <html lang="en" suppressHydrationWarning data-theme="mylance" data-mode="light" className={`${geistSans.variable} ${geistMono.variable} ${brand.variable} h-full antialiased`}>
+      <head>
+        {/* Applies the visitor's saved theme before the first paint (see lib/look.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
+      </head>
       <body className="flex min-h-full flex-col">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ORGANIZATION) }} />
-        <Aurora />
+        <Scene />
         <ToastProvider>
-          <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-primary focus:px-3 focus:py-2">Skip to content</a>
+          <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-primary focus:text-white focus:px-3 focus:py-2">Skip to content</a>
           <SiteHeader />
           <PreviewBanner />
           <main id="main" className="flex-1">{children}</main>
@@ -59,6 +65,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <SmoothPointer />
           <Reveal />
           <ScrollState />
+          <TwoStepGate />
         </ToastProvider>
       </body>
     </html>

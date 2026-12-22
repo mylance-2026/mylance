@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent, type PointerEvent, type ReactNode } from "react";
 import { ArrowRight, Eye, EyeOff, Globe2, Lock, Mail, MailCheck, ShieldCheck, Sparkles, User } from "lucide-react";
-import { logIn, resendConfirmation, signUp, type Role } from "@/lib/auth";
+import { logIn, MIN_PASSWORD, resendConfirmation, signUp, type Role } from "@/lib/auth";
 import { safeNext } from "@/lib/backend";
 import { useSession } from "@/lib/demo/store";
 import { useQueryParam } from "@/lib/use-query";
@@ -37,8 +37,9 @@ export function GlassPanel({ children, className = "" }: { children: ReactNode; 
 
 function strength(pw: string) {
   let s = 0;
-  if (pw.length >= 8) s++;
-  if (pw.length >= 12) s++;
+  if (pw.length < MIN_PASSWORD) return 0;
+  s++;
+  if (pw.length >= 14) s++;
   if (/[a-z]/.test(pw) && /[A-Z]/.test(pw)) s++;
   if (/\d/.test(pw) && /[^A-Za-z0-9]/.test(pw)) s++;
   return s;
@@ -194,7 +195,7 @@ export function AuthForm({ mode: initial }: { mode: Mode }) {
                   <div className="glass-field">
                     <Lock size={18} className="field-icon" aria-hidden />
                     <input
-                      id="password" name="password" type={showPw ? "text" : "password"} placeholder=" " minLength={8} required
+                      id="password" name="password" type={showPw ? "text" : "password"} placeholder=" " minLength={signup ? MIN_PASSWORD : undefined} required
                       autoComplete={signup ? "new-password" : "current-password"} value={pw} onChange={(e) => setPw(e.target.value)} className="!pr-12"
                     />
                     <label htmlFor="password">Password</label>
@@ -256,7 +257,7 @@ function CheckEmail({ email }: { email: string }) {
     <div className="fixed inset-0 z-50 grid place-items-center bg-background/60 px-4 [animation:swap_.4s_ease_both]">
       <div className="pop-in w-full max-w-md">
         <GlassPanel className="flex flex-col items-center p-8 text-center">
-          <span className="float-chip grid h-16 w-16 place-items-center rounded-2xl bg-gradient-to-br from-primary/40 to-primary/5 text-accent ring-1 ring-accent/40 shadow-[0_0_40px_-8px_rgba(96,165,250,0.8)]"><MailCheck size={28} aria-hidden /></span>
+          <span className="float-chip grid h-16 w-16 place-items-center rounded-2xl bg-gradient-to-br from-primary/40 to-primary/5 text-accent ring-1 ring-accent/40 shadow-[0_0_40px_-8px_var(--halo)]"><MailCheck size={28} aria-hidden /></span>
           <h1 className="mt-6 text-2xl font-semibold tracking-tight">Check your email</h1>
           <p className="mt-3 text-sm text-muted">We sent a confirmation link to <strong className="text-fg">{email}</strong>. Open it to activate your account; it signs you in and takes you to your profile setup.</p>
           <p className="mt-4 text-xs text-muted">Nothing after a few minutes? Check your spam folder, or send it again.</p>

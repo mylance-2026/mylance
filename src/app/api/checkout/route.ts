@@ -11,7 +11,7 @@ import { adminSupabase, stripe, stripeConfigured } from "@/lib/server/stripe";
 export async function POST(request: NextRequest) {
   if (!LIVE || !stripeConfigured()) return NextResponse.json({ error: "Card payments are being connected. Your order is saved." }, { status: 503 });
   const { orderId } = (await request.json().catch(() => ({}))) as { orderId?: string };
-  if (!orderId) return NextResponse.json({ error: "Missing order." }, { status: 400 });
+  if (typeof orderId !== "string" || !/^[0-9a-f-]{36}$/i.test(orderId)) return NextResponse.json({ error: "Missing order." }, { status: 400 });
 
   const sb = await serverSupabase();
   const { data: auth } = await sb.auth.getUser();
@@ -32,7 +32,12 @@ export async function POST(request: NextRequest) {
     adaptive_pricing: { enabled: true },
     success_url: `${origin}/dashboard/orders/${order.id}?paid=1`,
     cancel_url: `${origin}/dashboard/orders/${order.id}`,
-  }, `checkout-${order.id}-${amount}`);
+  }, `checkout-${order.id}-${amount}`).catch((e: unknown) => {
+    // Stripe's own message can describe our account, so it goes to the server log only.
+    console.error("checkout failed", order.id, e instanceof Error ? e.message : e);
+    return null;
+  });
+  if (!session) return NextResponse.json({ error: "The payment page could not be opened. Please try again." }, { status: 502 });
 
   const admin = adminSupabase();
   await admin.from("payments").upsert(

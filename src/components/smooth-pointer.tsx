@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { motionAllowed } from "@/lib/look";
 
 const SELECTOR = ".btn, .btn-primary, .btn-secondary, .glossy-pill, [data-magnetic]";
 /** Clickable cards: no movement, just a soft light that follows the cursor across them. */
@@ -14,7 +15,7 @@ type Item = { x: number; y: number; g: number; gx: number; gy: number };
  */
 export function SmoothPointer() {
   useEffect(() => {
-    if (matchMedia("(pointer: coarse)").matches || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (matchMedia("(pointer: coarse)").matches) return;
     const items = new Map<HTMLElement, Item>();
     const cards = new Map<HTMLElement, { g: number; x: number; y: number }>();
     let hovered: HTMLElement | null = null;
@@ -71,6 +72,7 @@ export function SmoothPointer() {
     const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
 
     const onMove = (e: PointerEvent) => {
+      if (!motionAllowed()) { onLeave(); return; }
       px = e.clientX;
       py = e.clientY;
       const el = (e.target as Element | null)?.closest?.(SELECTOR) as HTMLElement | null;

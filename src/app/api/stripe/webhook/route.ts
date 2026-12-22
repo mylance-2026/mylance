@@ -18,12 +18,18 @@ export async function POST(request: NextRequest) {
   const { error: dup } = await db.from("payment_events").insert({ provider: "stripe", provider_event_id: event.id, payload: event });
   if (dup?.code === "23505") return NextResponse.json({ received: true, duplicate: true });
   if (dup) return NextResponse.json({ error: "could not record event" }, { status: 500 });
+  // Forget the event when handling it fails, so Stripe's retry is processed instead of skipped as a duplicate.
+  const retryLater = async (error: string) => {
+    await db.from("payment_events").delete().eq("provider", "stripe").eq("provider_event_id", event.id);
+    return NextResponse.json({ error }, { status: 500 });
+  };
 
   if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
     const s = event.data.object;
     const orderId = s.metadata?.order_id;
     if (s.payment_status !== "paid" || !orderId) return NextResponse.json({ received: true });
-    const { data: order } = await db.from("orders").select("id, status, currency, base_minor, client_fee_minor").eq("id", orderId).maybeSingle();
+    const { data: order, error: readError } = await db.from("orders").select("id, status, currency, base_minor, client_fee_minor").eq("id", orderId).maybeSingle();
+    if (readError) return retryLater("could not read order");
     if (!order) return NextResponse.json({ received: true, note: "unknown order" });
     // With Adaptive Pricing the customer may pay in another currency; currency_conversion holds the EUR side.
     const paidEur = s.currency_conversion ? s.currency_conversion.amount_total : s.amount_total;
@@ -33,13 +39,17 @@ export async function POST(request: NextRequest) {
       await db.from("audit_logs").insert({ action: "payment.amount_mismatch", entity: "order", entity_id: orderId, detail: { paidEur, paidCur, expected } });
       return NextResponse.json({ received: true, note: "amount mismatch, held for review" });
     }
-    await db.from("payments").upsert(
+    const { error: payError } = await db.from("payments").upsert(
       { order_id: orderId, provider: "stripe", provider_ref: s.id, status: "succeeded", amount_minor: expected, currency: order.currency },
       { onConflict: "provider,provider_ref" },
     );
+    if (payError) return retryLater("could not record payment");
     if (order.status === "pending_payment") {
       const { error } = await db.rpc("system_order_transition", { p_order: orderId, p_to: "payment_confirmed", p_note: "paid by card" });
-      if (error) return NextResponse.json({ error: "could not confirm order" }, { status: 500 });
+      if (error) return retryLater("could not confirm order");
+    } else {
+      // Paid twice, or paid after cancelling: the money is recorded above, and an admin must look at it.
+      await db.from("audit_logs").insert({ action: "payment.order_not_pending", entity: "order", entity_id: orderId, detail: { status: order.status, session: s.id } });
     }
   }
   return NextResponse.json({ received: true });

@@ -121,6 +121,7 @@ async function fetchAll(): Promise<Db> {
       deliveries: ((o.order_deliveries ?? []) as Row[]).sort((a, b) => a.created_at.localeCompare(b.created_at)).map((d) => ({ id: d.id, notes: d.notes, at: d.created_at })),
       events: ((o.order_events ?? []) as Row[]).sort((a, b) => a.created_at.localeCompare(b.created_at)).map((e) => ({ at: e.created_at, text: capital(e.text) })),
       createdAt: o.created_at,
+      closedAt: o.closed_at ?? null,
       files: ((o.order_files ?? []) as Row[]).sort((a, b) => a.created_at.localeCompare(b.created_at)).map((f) => ({ id: f.id, name: f.name, sizeBytes: Number(f.size_bytes), path: f.path, uploaderId: f.uploader_id, at: f.created_at })),
     })),
     payments: payments.map((p): PaymentRec => ({
