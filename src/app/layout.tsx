@@ -19,16 +19,16 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 const brand = Outfit({ variable: "--font-brand", subsets: ["latin"] });
 
 const DESCRIPTION =
-  "Mylance connects businesses worldwide with skilled freelancers from India: developers, designers, writers and marketers. Clear prices, secure orders, transparent fees.";
+  "Hire skilled developers, designers, writers and marketers at affordable, fixed prices. Quality work, secure payments, and you only pay when you approve.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: "Mylance — Hire skilled freelancers from India | Connect, grow, succeed", template: "%s | Mylance" },
+  title: { default: "Mylance — Quality freelance work at affordable prices | Connect, grow, succeed", template: "%s | Mylance" },
   description: DESCRIPTION,
   applicationName: "Mylance",
-  keywords: ["freelance marketplace", "hire freelancers", "Indian freelancers", "hire developers India", "freelance designers", "outsourcing", "remote talent", "Mylance"],
-  openGraph: { type: "website", siteName: "Mylance", url: "/", title: "Mylance — Hire skilled freelancers from India", description: DESCRIPTION, locale: "en_US" },
-  twitter: { card: "summary_large_image", title: "Mylance — Hire skilled freelancers from India", description: DESCRIPTION },
+  keywords: ["freelance marketplace", "hire freelancers", "affordable freelancers", "hire developers", "freelance designers", "outsourcing", "remote talent", "Mylance"],
+  openGraph: { type: "website", siteName: "Mylance", url: "/", title: "Mylance — Quality work at prices that make sense", description: DESCRIPTION, locale: "en_US" },
+  twitter: { card: "summary_large_image", title: "Mylance — Quality work at prices that make sense", description: DESCRIPTION },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
   verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION } : undefined,
   category: "business",

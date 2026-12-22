@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { PageHeader, Prose } from "@/components/ui";
 import { Sparkles } from "lucide-react";
 
-export const metadata: Metadata = { title: "About Mylance", description: "Mylance bridges skilled freelancers in India and clients worldwide, so great work is paid fairly. Connect, grow, succeed.", alternates: { canonical: "/about" } };
+export const metadata: Metadata = { title: "About Mylance", description: "Mylance makes quality freelance work affordable for businesses everywhere, and makes sure great work is paid fairly. Connect, grow, succeed.", alternates: { canonical: "/about" } };
 
 export default function About() {
   return (

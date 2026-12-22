@@ -29,10 +29,10 @@ export default function Home() {
       <section className={`${WRAP} grid items-center gap-12 overflow-x-clip pb-4 pt-8 md:pb-8 md:pt-20 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] xl:gap-20`}>
         <div className="min-w-0">
           <h1 className="text-4xl font-bold leading-[1.04] tracking-tight sm:text-5xl md:text-6xl xl:text-7xl">
-            Find the right talent. <span className="flow-text">Get work done.</span>
+            Quality work at <span className="flow-text">prices that make sense.</span>
           </h1>
           <p className="mt-6 max-w-xl text-lg text-muted xl:text-xl">
-            Mylance helps businesses discover skilled professionals, hire with confidence, manage projects and pay through a transparent marketplace.
+            Hire skilled freelancers for a fraction of agency rates. Fixed prices, and you only pay when you approve the work.
           </p>
           <form action="/explore" role="search" className="glass search-pill mt-8 flex max-w-2xl items-center gap-2 rounded-full p-1.5 pl-5">
             <Search size={18} className="shrink-0 text-muted" aria-hidden />
