@@ -52,6 +52,8 @@ export interface OrderRec {
   deliveries: { id: string; notes: string; at: string }[];
   events: { at: string; text: string }[]; createdAt: string;
   files?: OrderFile[];
+  /** When the order was completed, cancelled or refunded. */
+  closedAt?: string | null;
 }
 export interface OrderFile { id: string; name: string; sizeBytes: number; path: string; uploaderId: string; at: string }
 export interface PaymentRec { id: string; orderId: string; ref: string; status: "succeeded" | "refunded"; amountMinor: number; currency: string; at: string }
@@ -148,7 +150,9 @@ export function useSession() {
       const users = live.db.users.some((u) => u.id === s.user!.id)
         ? live.db.users.map((u) => (u.id === s.user!.id ? { ...u, email: s.user!.email, isAdmin: s.user!.isAdmin } : u))
         : [...live.db.users, s.user];
-      return { ...live.db, ready: s.ready, sessionUserId: s.user.id, users };
+      // Right after signing in, the loaded data may still be a visitor's: wait for this person's own.
+      const own = !live.loading && live.db.sessionUserId === s.user.id;
+      return { ...live.db, ready: s.ready && own, sessionUserId: s.user.id, users };
     }, [s, live]);
     return { db, user: s.user, ready: s.ready };
   }

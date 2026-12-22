@@ -56,7 +56,7 @@ export default async function CategoryPage({ params }: PageProps<"/categories/[s
             <p className="mt-4 text-lg text-muted">{c.blurb}</p>
             <ul className="mt-6 flex flex-wrap gap-2">
               {copy.skills.map((s) => (
-                <li key={s} className="rounded-full bg-white/[0.07] px-4 py-2 text-sm">{s}</li>
+                <li key={s} className="rounded-full bg-fg/[0.07] px-4 py-2 text-sm">{s}</li>
               ))}
             </ul>
           </div>

@@ -9,9 +9,9 @@ import { LIVE, SUPABASE_ANON_KEY, SUPABASE_URL } from "./lib/backend";
 export async function proxy(request: NextRequest) {
   // One address for search engines: send www.mylance.in to mylance.in, keeping the path.
   const host = request.headers.get("host") ?? "";
-  if (host.startsWith("www.")) {
+  if (host.toLowerCase() === "www.mylance.in") {
     const url = request.nextUrl.clone();
-    url.host = host.slice(4);
+    url.host = "mylance.in";
     url.protocol = "https:";
     url.port = "";
     return NextResponse.redirect(url, 308);

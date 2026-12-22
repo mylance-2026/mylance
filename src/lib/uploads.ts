@@ -6,7 +6,7 @@ import { reloadLive } from "./live/data";
 
 /**
  * Uploads to Supabase Storage. Images (profile photos, service covers, portfolio) go to the public
- * "public-images" bucket under the uploader's own folder; delivery files go to the private
+ * "public-images" bucket under the uploader's own folder; order files go to the private
  * "order-files" bucket under the order's folder and are opened through short-lived signed links.
  * The database's storage rules enforce who may write where; these checks only give clearer messages.
  */
@@ -30,23 +30,44 @@ export async function uploadImage(file: File, kind: "avatar" | "cover" | "portfo
   return { ok: true, data: sb.storage.from("public-images").getPublicUrl(path).data.publicUrl };
 }
 
-export async function uploadOrderFile(orderId: string, file: File): Promise<Res<undefined>> {
+async function uploadOrderFile(orderId: string, uid: string, file: File): Promise<Res<undefined>> {
   if (file.size === 0) return { ok: false, error: `${file.name} is empty.` };
   if (file.size > MAX_FILE) return { ok: false, error: `${file.name} is larger than 25 MB.` };
   const sb = supabase();
-  const { data: auth } = await sb.auth.getUser();
-  if (!auth.user) return { ok: false, error: "Please log in first." };
   const path = `${orderId}/${rid()}-${safeName(file.name)}`;
+  const { data: left } = await sb.rpc("order_storage_left", { p_order: orderId });
+  if (typeof left === "number" && file.size > left) return { ok: false, error: `${file.name} does not fit: an order can hold 200 MB of files.` };
   const up = await sb.storage.from("order-files").upload(path, file, { contentType: file.type || "application/octet-stream", upsert: false });
-  if (up.error) return { ok: false, error: `Could not upload ${file.name}.` };
-  const row = await sb.from("order_files").insert({ order_id: orderId, uploader_id: auth.user.id, path, name: file.name.slice(0, 200), size_bytes: file.size });
-  if (row.error) return { ok: false, error: `Could not save ${file.name}.` };
-  await reloadLive();
+  if (up.error) return { ok: false, error: `Could not upload ${file.name}. Check your connection and try again.` };
+  const row = await sb.from("order_files").insert({ order_id: orderId, uploader_id: uid, path, name: file.name.slice(0, 200), size_bytes: file.size });
+  if (row.error) return { ok: false, error: `Could not save ${file.name}. Please try again.` };
   return { ok: true, data: undefined };
 }
 
-/** A download link valid for 10 minutes. */
-export async function orderFileLink(path: string): Promise<string | null> {
-  const { data } = await supabase().storage.from("order-files").createSignedUrl(path, 600);
-  return data?.signedUrl ?? null;
+/** Shares files on an order, one after another. A file that fails does not stop the others; the first problem is reported. */
+export async function uploadOrderFiles(orderId: string, files: File[], onStart?: (n: number) => void): Promise<Res<undefined>> {
+  const { data: auth } = await supabase().auth.getUser();
+  if (!auth.user) return { ok: false, error: "Please log in first." };
+  const errors: string[] = [];
+  for (const [i, f] of files.entries()) {
+    onStart?.(i + 1);
+    const r = await uploadOrderFile(orderId, auth.user.id, f).catch(() => ({ ok: false as const, error: `Could not upload ${f.name}. Check your connection and try again.` }));
+    if (!r.ok) errors.push(r.error);
+  }
+  await reloadLive();
+  if (!errors.length) return { ok: true, data: undefined };
+  return { ok: false, error: errors.length > 1 ? `${errors[0]} ${errors.length - 1} more could not be shared.` : errors[0] };
+}
+
+/** Downloads a file under its original name, through a link valid for 10 minutes. No new tab, so pop-up blockers do not stop it. */
+export async function downloadOrderFile(path: string, name: string): Promise<Res<undefined>> {
+  const { data } = await supabase().storage.from("order-files").createSignedUrl(path, 600, { download: name });
+  if (!data?.signedUrl) return { ok: false, error: "Could not open the file. It may have been deleted." };
+  const a = document.createElement("a");
+  a.href = data.signedUrl;
+  a.download = name;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  return { ok: true, data: undefined };
 }

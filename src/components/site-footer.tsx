@@ -4,7 +4,7 @@ import { FOOTER } from "@/lib/site";
 
 export function SiteFooter() {
   return (
-    <footer className="liquid-glass mx-3 mb-3 mt-16 !rounded-[2rem] md:mt-24 md:!rounded-[2.5rem] md:mx-auto md:w-[calc(100%-3rem)] md:max-w-[1344px] lg:w-[calc(100%-6rem)]">
+    <footer className="liquid-glass mx-3 mb-3 mt-16 !rounded-[calc(2rem*var(--r))] md:mt-24 md:!rounded-[calc(2.5rem*var(--r))] md:mx-auto md:w-[calc(100%-3rem)] md:max-w-[1344px] lg:w-[calc(100%-6rem)]">
       <div className="mx-auto grid max-w-[1440px] grid-cols-2 gap-8 px-6 py-10 md:py-12 md:grid-cols-4 md:px-10">
         <div className="col-span-2 md:col-span-1">
           <Logo />

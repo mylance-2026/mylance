@@ -9,5 +9,12 @@ export const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? ""
 export const LIVE = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 
 /** Only relative paths on this site, so a link can never send someone elsewhere after login. */
-export const safeNext = (n: string | null | undefined, fallback = "/dashboard") =>
-  n && n.startsWith("/") && !n.startsWith("//") && !n.startsWith("/\\") ? n : fallback;
+export const safeNext = (n: string | null | undefined, fallback = "/dashboard") => {
+  // Browsers drop tabs and line breaks inside addresses and read "\\" as "/", so refuse them all.
+  if (!n || !n.startsWith("/") || n.startsWith("//") || /[\u0000-\u001f\u007f\\]/.test(n)) return fallback;
+  try {
+    return new URL(n, "https://site.invalid").origin === "https://site.invalid" ? n : fallback;
+  } catch {
+    return fallback;
+  }
+};
