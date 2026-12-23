@@ -71,7 +71,7 @@ export function AdminView({ slug }: { slug: string }) {
     return (
       <>
         <h1 className="mb-6 page-title">Overview</h1>
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{METRICS.map((m) => <li key={m} className="card p-5"><p className="text-sm text-muted">{m}</p><p className="mt-2 text-2xl font-bold">{values[m]}</p></li>)}</ul>
+        <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">{METRICS.map((m) => <li key={m} className="card p-5"><p className="text-sm text-muted">{m}</p><p className="mt-2 text-2xl font-bold">{values[m]}</p></li>)}</ul>
         <h2 className="mb-3 mt-8 text-lg font-semibold">Finance ({BASE_CURRENCY})</h2>
         <p className="mb-3 text-sm text-muted">Transaction volume is the total paid by clients. Platform revenue is only the fees on completed orders. They are reported separately.</p>
         <ul className="grid gap-4 sm:grid-cols-3">{FINANCE.map((m) => <li key={m} className="card p-5"><p className="text-sm text-muted">{m}</p><p className="mt-2 text-2xl font-bold">{values[m]}</p></li>)}</ul>

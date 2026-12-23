@@ -108,7 +108,7 @@ export default function Messages() {
                 <label className="flex items-center gap-2"><span className="sr-only">Translate into</span>to
                   <select value={target} onChange={(e) => { setTarget(e.target.value); savePref("translateTo", e.target.value); }} className="input w-auto py-1 text-xs">{LANGUAGES.map(([c, n]) => <option key={c} value={c}>{n}</option>)}</select>
                 </label>
-                {!canTranslate && <span className="text-muted">Translation needs a browser with built-in translation (e.g. recent Chrome). A translation service will be added with the backend.</span>}
+                {!canTranslate && <span className="text-muted">Translation needs a browser with built-in translation (e.g. recent Chrome).</span>}
               </div>
               <div className="flex-1 space-y-3 overflow-y-auto p-4" style={{ maxHeight: "24rem" }}>
                 {current.messages.length === 0 && <p className="text-center text-sm text-muted">Say hello to start the conversation.</p>}

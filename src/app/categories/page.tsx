@@ -10,11 +10,11 @@ export default function CategoriesPage() {
   return (
     <>
       <PageHeader eyebrow="Categories" icon={LayoutGrid} title="Categories" subtitle="Browse talent by area of expertise." />
-      <ul className="mx-auto grid max-w-[1440px] gap-4 px-4 sm:px-6 lg:px-12 py-10 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="mx-auto grid max-w-[1440px] gap-3 px-4 py-6 sm:grid-cols-2 sm:gap-4 sm:px-6 lg:px-12 xl:grid-cols-5">
         {CATEGORIES.map((c) => (
           <li key={c.slug}>
-            <Link href={`/categories/${c.slug}`} className="card flex h-full gap-4 p-5 transition-colors hover:border-accent">
-              <c.icon size={24} className="mt-0.5 shrink-0 text-accent" aria-hidden />
+            <Link href={`/categories/${c.slug}`} className="card group flex h-full gap-4 p-5 hover:border-accent xl:flex-col">
+              <span aria-hidden className="grid h-12 w-12 shrink-0 place-items-center rounded-md bg-gradient-to-br from-(--g1) via-(--g2) to-(--g3) text-white transition-transform duration-500 group-hover:scale-110"><c.icon size={22} /></span>
               <span>
                 <span className="block font-semibold">{c.name}</span>
                 <span className="mt-1 block text-sm text-muted">{c.blurb}</span>

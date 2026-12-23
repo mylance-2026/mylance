@@ -24,7 +24,7 @@ export const THEMES = [
 /** Every option other than the theme. The first value is the default and sets no attribute. */
 export const OPTIONS = {
   accent: { label: "Colour", values: [["theme", "Theme colour"], ["blue", "Blue"], ["violet", "Violet"], ["pink", "Pink"], ["red", "Red"], ["orange", "Orange"], ["green", "Green"], ["teal", "Teal"], ["graphite", "Graphite"]] },
-  scene: { label: "Background", values: [["devices", "Phones"], ["glow", "Glow"], ["bubbles", "Bubbles"], ["waves", "Waves"], ["stars", "Stars"], ["grid", "Grid"], ["plain", "Plain"]] },
+  scene: { label: "Background", values: [["ribbons", "Ribbons"], ["glow", "Glow"], ["bubbles", "Bubbles"], ["waves", "Waves"], ["stars", "Stars"], ["grid", "Grid"], ["plain", "Plain"]] },
   motion: { label: "Animations", values: [["full", "Full"], ["calm", "Calm"], ["off", "Off"]] },
   surface: { label: "Cards", values: [["glass", "Glass"], ["solid", "Solid"], ["outline", "Outline"]] },
   corners: { label: "Corners", values: [["round", "Round"], ["soft", "Soft"], ["sharp", "Sharp"]] },
