@@ -78,10 +78,7 @@ export default function Home() {
         </ul>
       </section>
 
-      <section className={`${WRAP} pt-14 md:pt-24`} aria-labelledby="featured">
-        <SectionTitle id="featured" eyebrow="Services" title="Featured services" />
-        <div className="mt-8"><FeaturedServices /></div>
-      </section>
+      <FeaturedServices className={`${WRAP} pt-14 md:pt-24`} />
 
       {/* How it works: title on the left, steps on the right */}
       <section className={`${WRAP} grid gap-6 pt-14 md:gap-12 md:pt-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] xl:gap-20`} aria-labelledby="how">

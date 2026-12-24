@@ -5,29 +5,32 @@ import { usePathname } from "next/navigation";
 import { Suspense } from "react";
 import { Briefcase, Home, MessageCircle, Search, UserRound } from "lucide-react";
 import { useSession } from "@/lib/demo/store";
+import { withContent } from "@/lib/site";
+import type { HasContent } from "@/lib/server/public-data";
 
 type Tab = { href: string; label: string; icon: typeof Home; match: (p: string) => boolean };
 
 /** iPhone-style tab bar, shown on phones only, so the main places are one tap away with the thumb. */
-function Bar({ pathname }: { pathname: string }) {
+function Bar({ pathname, has }: { pathname: string; has: HasContent }) {
   const { db, user } = useSession();
   const unread = user ? db.notifs.filter((n) => n.userId === user.id && !n.read).length : 0;
   const unreadMsgs = user
     ? db.convs.filter((c) => c.a === user.id || c.b === user.id)
         .reduce((n, c) => n + c.messages.filter((m) => m.from !== user.id && (!c.reads[user.id] || m.at > c.reads[user.id])).length, 0)
     : 0;
-  const tabs: Tab[] = [
+  const all: Tab[] = [
     { href: "/", label: "Home", icon: Home, match: (p) => p === "/" },
     { href: "/explore", label: "Explore", icon: Search, match: (p) => p.startsWith("/explore") || p.startsWith("/categories") || p.startsWith("/services") },
     { href: "/projects", label: "Projects", icon: Briefcase, match: (p) => p.startsWith("/projects") },
     { href: user ? "/dashboard/messages" : "/login?next=/dashboard/messages", label: "Messages", icon: MessageCircle, match: (p) => p.startsWith("/dashboard/messages") },
     { href: user ? "/dashboard" : "/login", label: user ? "Account" : "Log in", icon: UserRound, match: (p) => (p.startsWith("/dashboard") && !p.startsWith("/dashboard/messages")) || p === "/login" || p === "/signup" },
   ];
+  const tabs = withContent(all, has);
   const activeIndex = tabs.findIndex((t) => t.match(pathname));
   return (
     <nav aria-label="Main" className="tab-bar md:hidden">
-      <ul className="relative grid grid-cols-5">
-        <span aria-hidden className="tab-glide" style={{ transform: `translateX(${Math.max(activeIndex, 0) * 100}%)`, opacity: activeIndex < 0 ? 0 : 1 }} />
+      <ul className="relative grid" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
+        <span aria-hidden className="tab-glide" style={{ width: `${100 / tabs.length}%`, transform: `translateX(${Math.max(activeIndex, 0) * 100}%)`, opacity: activeIndex < 0 ? 0 : 1 }} />
         {tabs.map((t) => {
           const active = t.match(pathname);
           return (
@@ -52,14 +55,14 @@ function Bar({ pathname }: { pathname: string }) {
   );
 }
 
-function WithPath() {
-  return <Bar pathname={usePathname()} />;
+function WithPath({ has }: { has: HasContent }) {
+  return <Bar pathname={usePathname()} has={has} />;
 }
 
-export function MobileTabBar() {
+export function MobileTabBar({ has }: { has: HasContent }) {
   return (
     <Suspense fallback={null}>
-      <WithPath />
+      <WithPath has={has} />
     </Suspense>
   );
 }

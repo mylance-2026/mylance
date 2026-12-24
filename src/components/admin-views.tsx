@@ -9,6 +9,7 @@ import { BASE_CURRENCY, toMinorUnits } from "@/lib/domain/money";
 import { LIVE } from "@/lib/backend";
 import type { PayoutRec } from "@/lib/demo/store";
 import { FINANCE, METRICS } from "@/lib/admin";
+import { AdminVisitors } from "./admin-visitors";
 import { Field } from "./ui";
 import { StatusBadge } from "./cards";
 import { useResult } from "./toast";
@@ -82,6 +83,8 @@ export function AdminView({ slug }: { slug: string }) {
   }
 
   switch (slug) {
+    case "visitors":
+      return <AdminVisitors />;
     case "users":
       return <Table title="Users" empty="No users yet." columns={["Name", "Username", "Roles", "Status", "Joined", ""]} rows={db.users.map((u) => [
         u.name, `@${u.username}`, [u.isClient && "client", u.isFreelancer && "freelancer", u.isAdmin && "admin"].filter(Boolean).join(", "),

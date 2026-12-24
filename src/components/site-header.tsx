@@ -6,7 +6,8 @@ import { Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode 
 import { Bell, Menu, MessageCircle, X } from "lucide-react";
 import { Logo } from "./logo";
 import { LookButton } from "./look-panel";
-import { NAV } from "@/lib/site";
+import { NAV, withContent } from "@/lib/site";
+import type { HasContent } from "@/lib/server/public-data";
 import { useSession } from "@/lib/demo/store";
 import { logOut } from "@/lib/auth";
 import { useResult } from "./toast";
@@ -16,7 +17,8 @@ import { useResult } from "./toast";
  * browser translates the labels into a longer language: the middle column shrinks and the links
  * stay on one line. Below xl the links move into the menu.
  */
-export function SiteHeader() {
+export function SiteHeader({ has }: { has: HasContent }) {
+  const nav = withContent(NAV, has);
   const [open, setOpen] = useState(false);
   const { db, user, ready } = useSession();
   const router = useRouter();
@@ -53,7 +55,7 @@ export function SiteHeader() {
       <div className="grid h-16 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 pl-7 pr-3 md:pl-8 md:pr-3">
         <Logo mark={false} />
         <nav aria-label="Primary" className="hidden min-w-0 justify-center overflow-hidden xl:flex">
-          <Suspense fallback={<DesktopLinks path="" />}><WithPath>{(p) => <DesktopLinks path={p} />}</WithPath></Suspense>
+          <Suspense fallback={<DesktopLinks nav={nav} path="" />}><WithPath>{(p) => <DesktopLinks nav={nav} path={p} />}</WithPath></Suspense>
         </nav>
         <div className="col-start-3 flex items-center justify-end gap-2.5">
         <LookButton />
@@ -72,7 +74,7 @@ export function SiteHeader() {
       </div>
       {open && (
         <nav id="mobile-nav" aria-label="Mobile" className="swap mx-3 border-t border-line px-2 pb-4 xl:hidden">
-          <Suspense fallback={<MobileLinks path="" close={() => setOpen(false)} />}><WithPath>{(p) => <MobileLinks path={p} close={() => setOpen(false)} />}</WithPath></Suspense>
+          <Suspense fallback={<MobileLinks nav={nav} path="" close={() => setOpen(false)} />}><WithPath>{(p) => <MobileLinks nav={nav} path={p} close={() => setOpen(false)} />}</WithPath></Suspense>
           <div className="flex flex-wrap items-center gap-3" onClick={(e) => { if ((e.target as HTMLElement).closest("a")) setOpen(false); }}>{account}</div>
         </nav>
       )}
@@ -87,13 +89,13 @@ function WithPath({ children }: { children: (path: string) => ReactNode }) {
   return <>{children(usePathname() ?? "")}</>;
 }
 
-function DesktopLinks({ path }: { path: string }) {
+function DesktopLinks({ nav, path }: { nav: typeof NAV; path: string }) {
   const listRef = useRef<HTMLUListElement>(null);
   const linkRefs = useRef<(HTMLAnchorElement | null)[]>([]);
   const [hover, setHover] = useState<number | null>(null);
   const [glide, setGlide] = useState<{ x: number; w: number } | null>(null);
   const [animate, setAnimate] = useState(false);
-  const current = NAV.findIndex((n) => isActive(path, n.href));
+  const current = nav.findIndex((n) => isActive(path, n.href));
   const target = hover ?? (current >= 0 ? current : null);
 
   // Measure the option the highlight should sit on; re-measure when the bar resizes.
@@ -124,7 +126,7 @@ function DesktopLinks({ path }: { path: string }) {
         className={`nav-glide ${target !== null && target === current ? "is-current" : ""} ${animate ? "" : "no-anim"}`}
         style={{ transform: `translateX(${glide?.x ?? 0}px)`, width: glide?.w ?? 0, opacity: glide ? 1 : 0 }}
       />
-      {NAV.map((n, i) => {
+      {nav.map((n, i) => {
         const on = i === current;
         const lit = i === target;
         return (
@@ -147,10 +149,10 @@ function DesktopLinks({ path }: { path: string }) {
   );
 }
 
-function MobileLinks({ path, close }: { path: string; close: () => void }) {
+function MobileLinks({ nav, path, close }: { nav: typeof NAV; path: string; close: () => void }) {
   return (
     <ul className="grid gap-1 py-3 sm:grid-cols-2">
-      {NAV.map((n) => {
+      {nav.map((n) => {
         const on = isActive(path, n.href);
         return (
           <li key={n.href}>
