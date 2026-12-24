@@ -5,10 +5,10 @@ import Link from "next/link";
 import { CreditCard, RotateCcw } from "lucide-react";
 import type { Db, User } from "@/lib/demo/store";
 import { BASE_CURRENCY as CUR } from "@/lib/domain/money";
-import { buckets, inRange, percent, rangeOf, RANGES, spendingOf, type RangeId } from "@/lib/domain/wallet";
+import { buckets, inRange, percent, rangeOf, spendingOf, type RangeId } from "@/lib/domain/wallet";
 import { label, nice } from "@/lib/format";
 import { MoneyChart } from "./money-chart";
-import { day, Line, MoneyRow, More, PAGE, Panel, RangePicker, Trend } from "./parts";
+import { day, Line, MoneyRow, More, PAGE, Panel, periodName, RangePicker, Trend } from "./parts";
 
 const eur = (minor: number) => nice(minor, CUR);
 
@@ -22,7 +22,7 @@ export function SpendingView({ db, user, now }: { db: Db; user: User; now: Date 
   const rows = s.payments.filter((p) => inRange(p.at, r.from));
   const sum = (from: Date | null, to?: Date) => s.moves.filter((m) => inRange(m.at, from, to)).reduce((t, m) => t + m.in, 0);
   const spent = sum(r.from);
-  const period = RANGES.find(([id]) => id === range)![1];
+  const period = periodName(range);
 
   if (s.payments.length === 0 && s.toPay.length === 0)
     return (

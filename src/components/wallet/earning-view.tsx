@@ -6,14 +6,14 @@ import { ArrowDownLeft, ArrowUpRight, Check } from "lucide-react";
 import { balanceOf, requestPayout } from "@/lib/data";
 import type { Db, User } from "@/lib/demo/store";
 import { BASE_CURRENCY as CUR, toMinorUnits } from "@/lib/domain/money";
-import { buckets, earningsOf, inRange, percent, rangeOf, RANGES, type EarningTx, type PayoutTx, type RangeId, type WalletTx } from "@/lib/domain/wallet";
+import { buckets, earningsOf, inRange, percent, rangeOf, type EarningTx, type PayoutTx, type RangeId, type WalletTx } from "@/lib/domain/wallet";
 import { nice } from "@/lib/format";
 import { useLocalEstimate } from "@/lib/fx";
 import { StatusBadge } from "@/components/cards";
 import { useResult } from "@/components/toast";
 import { Field } from "@/components/ui";
 import { MoneyChart } from "./money-chart";
-import { Choice, day, Line, MoneyRow, More, PAGE, Panel, RangePicker, Trend } from "./parts";
+import { Choice, day, Line, MoneyRow, More, PAGE, Panel, periodName, RangePicker, Trend } from "./parts";
 
 const eur = (minor: number) => nice(minor, CUR);
 const isEarning = (t: WalletTx): t is EarningTx => t.kind === "earning";
@@ -38,7 +38,7 @@ export function EarningView({ db, user, now }: { db: Db; user: User; now: Date }
   const earned = inside.filter(isEarning);
   const earnedNow = total(earned, (t) => t.net);
   const earnedBefore = r.prevFrom ? total(w.txs.filter(isEarning).filter((t) => inRange(t.at, r.prevFrom, r.from)), (t) => t.net) : null;
-  const period = RANGES.find(([id]) => id === range)![1];
+  const period = periodName(range);
   const rows = inside.filter((t) => show === "all" || t.kind === show);
   const started = w.moves.length > 0;
 

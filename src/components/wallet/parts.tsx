@@ -8,7 +8,7 @@ import { RANGES, type RangeId } from "@/lib/domain/wallet";
 /** A row of choices where exactly one is on. */
 export function Choice<T extends string>({ label, options, value, onChange }: { label: string; options: readonly (readonly [T, string])[]; value: T; onChange: (v: T) => void }) {
   return (
-    <div role="group" aria-label={label} className="flex max-w-full gap-1 overflow-x-auto rounded-full bg-fg/5 p-1 [scrollbar-width:none]">
+    <div role="group" aria-label={label} className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-full bg-fg/5 p-1 [scrollbar-width:none]">
       {options.map(([id, text]) => (
         <button key={id} type="button" aria-pressed={id === value} onClick={() => onChange(id)}
           className={`whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold transition-colors sm:px-4 sm:text-sm ${id === value ? "bg-surface text-fg shadow-sm ring-1 ring-line" : "text-muted hover:text-fg"}`}>{text}</button>
@@ -16,11 +16,13 @@ export function Choice<T extends string>({ label, options, value, onChange }: { 
     </div>
   );
 }
+/** "in the last 30 days", "in the last year". */
+export const periodName = (id: RangeId) => (id === "1y" ? "year" : RANGES.find(([r]) => r === id)![1]);
 export const RangePicker = ({ value, onChange }: { value: RangeId; onChange: (v: RangeId) => void }) => <Choice label="Time range" options={RANGES} value={value} onChange={onChange} />;
 
 /** "▲ €120.00 more than the 30 days before". Hidden when there is nothing to compare. */
 export function Trend({ now, before, period, neutral }: { now: number; before: number | null; period: string; neutral?: boolean }) {
-  if (before == null || (now === 0 && before === 0)) return null;
+  if (!before) return null;
   const d = now - before;
   const Icon = d > 0 ? ArrowUpRight : d < 0 ? ArrowDownRight : Minus;
   const tone = neutral || d === 0 ? "text-muted" : d > 0 ? "text-success" : "text-danger";

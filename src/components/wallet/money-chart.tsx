@@ -74,7 +74,7 @@ export function MoneyChart({ data, unit, kind, currency, label, inLabel, outLabe
     <>
       <div
         ref={box} role="img" tabIndex={0} aria-label={`${label}. Use the left and right arrow keys to read each date.`}
-        className="relative h-[230px] w-full touch-pan-y rounded-lg sm:h-[300px]"
+        className="relative h-[230px] w-full touch-pan-y rounded-lg sm:h-[300px] xl:h-[340px]"
         onPointerMove={pick} onPointerDown={pick} onPointerLeave={() => setAt(null)} onKeyDown={keys} onBlur={() => setAt(null)}
       >
         {w > 0 && (
