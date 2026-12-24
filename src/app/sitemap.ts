@@ -7,7 +7,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const fixed: [string, number, MetadataRoute.Sitemap[number]["changeFrequency"]][] = [
     ["", 1, "daily"], ["/explore", 0.9, "daily"], ["/projects", 0.8, "daily"], ["/freelancers", 0.8, "daily"], ["/categories", 0.7, "weekly"],
     ["/how-it-works", 0.6, "monthly"], ["/pricing", 0.6, "monthly"], ["/about", 0.5, "monthly"], ["/why-mylance", 0.5, "monthly"], ["/trust-and-safety", 0.5, "monthly"], ["/faq", 0.6, "monthly"], ["/contact", 0.4, "yearly"],
-    ["/terms", 0.2, "yearly"], ["/privacy", 0.2, "yearly"], ["/community-guidelines", 0.2, "yearly"],
+    ["/terms", 0.2, "yearly"], ["/privacy", 0.2, "yearly"], ["/community-guidelines", 0.2, "yearly"], ["/legal-notice", 0.1, "yearly"],
   ];
   const { services, profiles, projects } = await sitemapEntries();
   return [

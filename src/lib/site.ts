@@ -46,6 +46,16 @@ const NEEDS: Record<string, "services" | "projects" | "freelancers"> = { "/explo
 export const withContent = <T extends { href: string }>(links: T[], has: Record<"services" | "projects" | "freelancers", boolean>) =>
   links.filter((l) => !NEEDS[l.href] || has[NEEDS[l.href]]);
 
+/** Who runs Mylance, shown on the legal and contact pages. */
+export const OWNER = {
+  name: "Rizwane Anevarhoussene",
+  /** Legal form required after the name of a French sole trader. */
+  legalName: "Rizwane Anevarhoussene EI",
+  country: "France",
+  registration: "RCS Cherbourg 132 760 398",
+  email: "rizwane.anevar@mylance.in",
+};
+
 export const FOOTER = {
   Marketplace: [
     { href: "/explore", label: "Explore services" },
@@ -64,5 +74,6 @@ export const FOOTER = {
     { href: "/terms", label: "Terms of Service" },
     { href: "/privacy", label: "Privacy Policy" },
     { href: "/community-guidelines", label: "Community Guidelines" },
+    { href: "/legal-notice", label: "Legal notice" },
   ],
 };

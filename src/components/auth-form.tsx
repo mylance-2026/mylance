@@ -126,7 +126,7 @@ export function AuthForm({ mode: initial }: { mode: Mode }) {
         </p>
         <ul className="mt-10 space-y-3">
           {[
-            [ShieldCheck, "Payments held safely until you approve the work"],
+            [ShieldCheck, "Secure card payments are coming soon"],
             [Globe2, "Clients pay in their currency, freelancers are paid in theirs"],
             [Sparkles, "A simple 5% service fee, nothing hidden"],
           ].map(([Icon, text], i) => {
