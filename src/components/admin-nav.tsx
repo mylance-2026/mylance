@@ -3,9 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ADMIN } from "@/lib/admin";
+import { useSession } from "@/lib/demo/store";
 
 export function AdminNav() {
   const path = usePathname();
+  const { user } = useSession();
+  // Nobody else gets to see what the admin area contains, not even the names of its pages.
+  if (!user?.isAdmin) return null;
   return (
     <nav aria-label="Admin" className="side-panel flex gap-1 overflow-x-auto md:flex-col">
       {ADMIN.map((a) => {
