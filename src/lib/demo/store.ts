@@ -3,6 +3,7 @@
 import { useMemo, useSyncExternalStore } from "react";
 import type { OrderStatus, Package } from "../types";
 import { LIVE } from "../backend";
+import { previewSeed } from "./preview-seed";
 import { useLiveSession } from "../live/session";
 import { useLiveData } from "../live/data";
 
@@ -12,8 +13,8 @@ import { useLiveData } from "../live/data";
  * with NEXT_PUBLIC_DEMO_MODE=1 and must be replaced by the server-backed adapter.
  * Nothing here moves real money.
  */
-export const DEMO = !LIVE && process.env.NEXT_PUBLIC_DEMO_MODE === "1";
-const KEY = "mylance.local.v1";
+export const DEMO = !LIVE;
+const KEY = "mylance.sides.v1";
 
 export interface User {
   id: string; email: string; pw: string; name: string; username: string;
@@ -102,7 +103,7 @@ function load(): Db {
   } catch {
     /* corrupted or blocked storage: start clean */
   }
-  return base;
+  return { ...base, ...previewSeed(), ready: true };
 }
 function persist(d: Db) {
   try { localStorage.setItem(KEY, JSON.stringify({ ...d, ready: undefined })); } catch { /* storage full or blocked */ }
