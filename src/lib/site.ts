@@ -27,7 +27,6 @@ export const CATEGORIES: Category[] = [
 /** Before signing in: what Mylance is. After: the marketplace. */
 export const VISITOR_NAV = [
   { href: "/how-it-works", label: "How it works" },
-  { href: "/why-mylance", label: "Why Mylance" },
   { href: "/pricing", label: "Pricing" },
   { href: "/faq", label: "FAQ" },
   { href: "/explore", label: "Browse services" },

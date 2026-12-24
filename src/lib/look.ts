@@ -1,5 +1,5 @@
 /**
- * The visitor's own look: theme, colour, background, motion and so on. It is kept in this browser
+ * The visitor's own look: theme, colour, corners, font and so on. It is kept in this browser
  * only (localStorage) and applied as data-* attributes on <html>, which the CSS reads. Every value
  * is checked against the lists below, so nothing else can ever reach the page.
  */
@@ -24,8 +24,7 @@ export const THEMES = [
 /** Every option other than the theme. The first value is the default and sets no attribute. */
 export const OPTIONS = {
   accent: { label: "Colour", values: [["theme", "Theme colour"], ["blue", "Blue"], ["violet", "Violet"], ["pink", "Pink"], ["red", "Red"], ["orange", "Orange"], ["green", "Green"], ["teal", "Teal"], ["graphite", "Graphite"]] },
-  scene: { label: "Background", values: [["orbits", "Orbits"], ["ribbons", "Ribbons"], ["glow", "Glow"], ["bubbles", "Bubbles"], ["waves", "Waves"], ["stars", "Stars"], ["grid", "Grid"], ["plain", "Plain"]] },
-  motion: { label: "Animations", values: [["full", "Full"], ["calm", "Calm"], ["off", "Off"]] },
+  motion: { label: "Animations", values: [["full", "On"], ["off", "Off"]] },
   surface: { label: "Cards", values: [["glass", "Glass"], ["solid", "Solid"], ["outline", "Outline"]] },
   corners: { label: "Corners", values: [["round", "Round"], ["soft", "Soft"], ["sharp", "Sharp"]] },
   font: { label: "Font", values: [["modern", "Modern"], ["rounded", "Rounded"], ["classic", "Classic"], ["mono", "Mono"]] },

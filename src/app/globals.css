@@ -191,6 +191,8 @@ input[type=radio], input[type=checkbox] { accent-color: var(--primary); }
   background: radial-gradient(420px circle at var(--mx, 30%) var(--my, 0%), color-mix(in srgb, var(--accent) 8%, transparent), transparent 60%);
   transition: opacity .4s ease;
 }
+/* the footer has nothing behind it worth blurring, so it doesn't pay for the effect */
+footer.liquid-glass { background: var(--card-bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .liquid-glass { background-color: color-mix(in srgb, var(--surface) 92%, transparent); }
 }
@@ -237,11 +239,11 @@ input[type=radio], input[type=checkbox] { accent-color: var(--primary); }
 
 /* entrances */
 .rise { animation: rise .8s cubic-bezier(.22,1,.36,1) both; animation-delay: calc(var(--d, 0) * 80ms); }
-@keyframes rise { from { opacity: 0; transform: translate3d(0, 16px, 0); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes rise { from { opacity: 0; transform: translate3d(0, 16px, 0); } to { opacity: 1; transform: none; } }
 .pop-in { animation: pop-in .9s cubic-bezier(.22,1,.36,1) both; }
-@keyframes pop-in { from { opacity: 0; transform: translate3d(0, 24px, 0) scale(.96); filter: blur(10px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes pop-in { from { opacity: 0; transform: translate3d(0, 24px, 0) scale(.96); } to { opacity: 1; transform: none; } }
 .swap { animation: swap .5s cubic-bezier(.22,1,.36,1) both; }
-@keyframes swap { from { opacity: 0; transform: translate3d(0, 8px, 0); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes swap { from { opacity: 0; transform: translate3d(0, 8px, 0); } to { opacity: 1; transform: none; } }
 .shake { animation: shake .45s cubic-bezier(.36,.07,.19,.97); }
 @keyframes shake { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
 .float-chip { animation: float-y 7s ease-in-out infinite; animation-delay: calc(var(--d, 0) * -2.3s); }
@@ -253,8 +255,7 @@ input[type=radio], input[type=checkbox] { accent-color: var(--primary); }
 .glass-bar { position: sticky; }
 
 /* ---------- site-wide polish: page transitions, titles, cards ---------- */
-.page-enter { animation: page-enter .7s cubic-bezier(.22,1,.36,1) both; }
-@keyframes page-enter { from { opacity: 0; transform: translate3d(0, 12px, 0); } to { opacity: 1; transform: none; } }
+@keyframes page-enter { from { opacity: 0; transform: translate3d(0, 6px, 0); } to { opacity: 1; transform: none; } }
 
 /* page titles outside the big page header: large, glowing gradient text */
 .page-title {
@@ -337,15 +338,6 @@ a.card:hover, .card-hover:hover {
 .glass-bar { box-shadow: 0 18px 44px -32px var(--shadow); }
 .nav-track { border-radius: calc(20px * var(--r)); background: color-mix(in srgb, var(--text-primary) 4%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text-primary) 6%, transparent); }
 
-/* Hero: "Get work done." colours that slowly flow like liquid paint */
-.flow-text {
-  background-image: linear-gradient(100deg, var(--g1), var(--g2) 25%, var(--g3) 50%, var(--g2) 75%, var(--g1));
-  background-size: 300% 100%;
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-  animation: flow-move 16s linear infinite;
-}
-@keyframes flow-move { from { background-position: 0% 50%; } to { background-position: 150% 50%; } }
-@media (prefers-reduced-motion: reduce) { h1 .flow-text { animation: none !important; } }
 
 /* Buttons: soft light that follows the pointer, and silky colour changes */
 .btn, .btn-primary, .btn-secondary, .glossy-pill {
@@ -376,7 +368,7 @@ html { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--text-sec
 ::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--text-secondary) 45%, transparent); }
 
 /* pages arrive softly */
-.page-enter { animation: page-enter .6s cubic-bezier(.22,1,.36,1) both; }
+.page-enter { animation: page-enter .28s cubic-bezier(.22,1,.36,1) both; }
 
 /* content below the first screen glides in as you scroll (see components/reveal.tsx) */
 .reveal { opacity: 0; transform: translate3d(0, 26px, 0) scale(.985); }
@@ -452,9 +444,26 @@ html[data-surface="solid"], html[data-surface="solid"] [data-theme] { --card-bg:
 html[data-surface="outline"], html[data-surface="outline"] [data-theme] { --card-bg: var(--background); --bar: 96%; --shade: 0; --edge: color-mix(in srgb, var(--text-primary) 34%, transparent); }
 html[data-surface="solid"] .liquid-glass, html[data-surface="outline"] .liquid-glass { -webkit-backdrop-filter: none; backdrop-filter: none; }
 html[data-motion="off"] { scroll-behavior: auto; }
-html[data-motion="off"] *, html[data-motion="off"] .flow-text, html[data-motion="off"] *::before, html[data-motion="off"] *::after { animation: none !important; transition-duration: 0.01ms !important; transition-delay: 0s !important; }
+html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="off"] *::after { animation: none !important; transition-duration: 0.01ms !important; transition-delay: 0s !important; }
 html[data-motion="off"] .reveal { opacity: 1; transform: none; }
-html[data-motion="calm"] :is(.scene, .hero-scene) * { animation: none !important; }
+
+/* "How it works": steps joined by a line, downwards on phones and across on wider screens */
+.steps { display: grid; gap: 1.5rem; }
+.steps > li { position: relative; display: flex; gap: 1rem; }
+.steps > li:not(:last-child)::before { content: ""; position: absolute; left: 1.4375rem; top: 3rem; bottom: -1.5rem; width: 2px; background: linear-gradient(var(--g1), var(--g3)); opacity: 0.45; }
+.step-dot { position: relative; display: grid; place-items: center; flex: none; width: 3rem; height: 3rem; border-radius: 50%; color: #fff; background: linear-gradient(135deg, var(--primary), var(--deep)); }
+@media (min-width: 768px) {
+  .steps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .steps > li { flex-direction: column; }
+  .steps > li:not(:last-child)::before { left: 3.5rem; right: -1rem; top: 1.4375rem; bottom: auto; width: auto; height: 2px; background: linear-gradient(90deg, var(--g1), var(--g3)); }
+}
+
+/* one-tap theme circles on the welcome panel */
+.theme-dot { width: 2.25rem; height: 2.25rem; padding: 3px; border-radius: 50%; border: 2px solid transparent; transition: border-color .25s ease, scale .25s ease; }
+.theme-dot > span { display: block; width: 100%; height: 100%; border-radius: 50%; border: 3px solid var(--background); background: linear-gradient(135deg, var(--g1), var(--g2) 55%, var(--g3)); }
+.theme-dot:hover { scale: 1.12; }
+.theme-dot.is-on { border-color: #fff; }
+.theme-dot:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
 /* Look panel: a sheet from the bottom on phones, a side panel on wider screens */
 .look-panel {
