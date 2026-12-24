@@ -13,5 +13,5 @@ export function FeaturedServices() {
   const rows = db.services.filter(isPublic).sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 3);
   if (rows.length === 0)
     return <EmptyState icon={PackageSearch} title="Be one of the first freelancers on Mylance" body="New services are shown here first. Publish yours today and reach clients around the world, paid in your own currency." action={{ href: "/signup?role=freelancer", label: "Publish your first service" }} />;
-  return <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{rows.map((s) => <li key={s.id}><ServiceCard s={s} seller={db.users.find((u) => u.id === s.sellerId)} /></li>)}</ul>;
+  return <ul data-no-reveal className="swipe swipe-s grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{rows.map((s) => <li key={s.id}><ServiceCard s={s} seller={db.users.find((u) => u.id === s.sellerId)} /></li>)}</ul>;
 }

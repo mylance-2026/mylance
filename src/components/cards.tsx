@@ -66,6 +66,11 @@ export function ProjectCard({ p }: { p: ProjectRec }) {
   );
 }
 
+/** A skill or tag that searches the services for itself. */
+export function SkillLink({ skill }: { skill: string }) {
+  return <Link href={`/explore?q=${encodeURIComponent(skill)}`} className="btn-secondary !px-3.5 !py-1.5 text-xs">{skill}</Link>;
+}
+
 const TONE: Record<string, string> = {
   completed: "text-success", delivered: "text-accent", in_progress: "text-accent", payment_confirmed: "text-accent",
   published: "text-success", accepted: "text-success", paid: "text-success", resolved: "text-success",

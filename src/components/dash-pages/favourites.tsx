@@ -6,6 +6,7 @@ import { useSession } from "@/lib/demo/store";
 import { EmptyState } from "@/components/ui";
 import { Loading } from "@/components/guards";
 import { ServiceCard } from "@/components/cards";
+import { PageBand } from "@/components/page-band";
 
 export default function Favourites() {
   const { db, user } = useSession();
@@ -14,7 +15,7 @@ export default function Favourites() {
     .map((f) => db.services.find((s) => s.id === f.serviceId)).filter((s) => !!s && isPublic(s));
   return (
     <>
-      <h1 className="mb-6 page-title">Favourites</h1>
+      <PageBand icon={Heart} title="Favourites" subtitle="Services you saved for later." />
       {saved.length === 0 ? (
         <EmptyState icon={Heart} title="No favourites yet" body="Tap the heart on a service to save it here." action={{ href: "/explore", label: "Explore services" }} />
       ) : (

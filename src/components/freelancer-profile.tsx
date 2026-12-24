@@ -4,9 +4,11 @@ import { notFound, useRouter } from "next/navigation";
 import { Globe, Languages, MapPin, Star } from "lucide-react";
 import { isPublic, startConversation } from "@/lib/data";
 import { useSession } from "@/lib/demo/store";
-import { ServiceCard } from "./cards";
+import { SkillLink, ServiceCard } from "./cards";
 import { Loading } from "./guards";
 import { useResult } from "./toast";
+import { BandBackdrop, SharedBand } from "./page-band";
+import { Orbits } from "./scene";
 
 export function FreelancerProfile({ username }: { username: string }) {
   const { db, user } = useSession();
@@ -27,13 +29,15 @@ export function FreelancerProfile({ username }: { username: string }) {
   };
 
   return (
-    <div className="mx-auto max-w-[1440px] space-y-6 px-4 sm:px-6 lg:px-12 py-10">
-      <section className="card flex flex-col gap-6 p-6 md:flex-row md:items-center md:p-8">
+    <div className="mx-auto max-w-[1440px] space-y-6 px-4 pb-10 pt-4 sm:px-6 md:pt-6 lg:px-12">
+      <SharedBand>
+      <section className="page-band flex flex-col gap-6 p-6 md:flex-row md:items-center md:p-10">
+        <BandBackdrop /><Orbits id="band" inner />
         {f.avatarUrl
           ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={f.avatarUrl} alt="" className="h-24 w-24 shrink-0 rounded-3xl object-cover ring-1 ring-fg/10" />
-          : <span className="grid h-24 w-24 shrink-0 place-items-center rounded-3xl bg-gradient-to-br from-(--g1) via-(--g2) to-(--g3) text-3xl font-bold text-white shadow-[inset_0_2px_0_rgba(255,255,255,0.5)]">{f.name[0]?.toUpperCase()}</span>}
+          : <span className="grid h-24 w-24 shrink-0 place-items-center rounded-3xl bg-white/20 text-3xl font-bold text-white ring-1 ring-white/30">{f.name[0]?.toUpperCase()}</span>}
         <div className="flex-1">
-          <h1 className="page-title">{f.name}</h1>
+          <h1 className="text-3xl font-bold tracking-[-0.03em] md:text-5xl">{f.name}</h1>
           <p className="mt-1 text-muted">{f.headline || "No headline yet"}</p>
           <p className="mt-3 flex flex-wrap gap-4 text-sm text-muted">
             {f.country && <span className="inline-flex items-center gap-1"><MapPin size={14} aria-hidden />{f.country}</span>}
@@ -48,11 +52,12 @@ export function FreelancerProfile({ username }: { username: string }) {
           {user?.id !== f.id && <button className="btn-primary" onClick={contact}>Contact</button>}
         </div>
       </section>
+      </SharedBand>
       {(f.bio || f.skills.length > 0) && (
         <section className="card p-6">
           <h2 className="text-lg font-semibold">About</h2>
           {f.bio && <p className="mt-2 whitespace-pre-line text-muted">{f.bio}</p>}
-          <ul className="mt-4 flex flex-wrap gap-2">{f.skills.map((k) => <li key={k} className="glossy-pill px-3 py-1 text-xs">{k}</li>)}</ul>
+          <ul className="mt-4 flex flex-wrap gap-2">{f.skills.map((k) => <li key={k}><SkillLink skill={k} /></li>)}</ul>
         </section>
       )}
       <section>

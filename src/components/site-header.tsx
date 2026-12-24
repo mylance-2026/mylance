@@ -50,7 +50,7 @@ export function SiteHeader() {
   );
 
   return (
-    <header className={`liquid-glass glass-bar sticky top-3 z-40 mx-3 mt-3 !rounded-[calc(2rem*var(--r))] md:mx-auto md:w-[calc(100%-3rem)] md:max-w-[1344px] lg:w-[calc(100%-6rem)]`}>
+    <header className={`site-header liquid-glass glass-bar sticky top-3 z-40 mx-3 mt-3 !rounded-[calc(2rem*var(--r))] md:mx-auto md:w-[calc(100%-3rem)] md:max-w-[1344px] lg:w-[calc(100%-6rem)]`}>
       <div className="grid h-16 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 pl-7 pr-3 md:pl-8 md:pr-3">
         <Logo mark={false} href={user ? "/home" : "/"} />
         <nav aria-label="Primary" className={`hidden min-w-0 justify-center overflow-hidden transition-opacity duration-300 xl:flex ${ready ? "" : "opacity-0"}`}>

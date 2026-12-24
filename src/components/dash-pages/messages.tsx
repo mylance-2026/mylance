@@ -10,6 +10,7 @@ import { useQueryParam } from "@/lib/use-query";
 import { LANGUAGES, translateText, translationSupported } from "@/lib/translate";
 import { Loading } from "@/components/guards";
 import { useResult } from "@/components/toast";
+import { PageBand } from "@/components/page-band";
 
 type Tr = { text?: string; from?: string; same?: boolean; error?: string };
 const inflight = new Set<string>(); // translations in progress (module level so renders never touch refs)
@@ -76,7 +77,7 @@ export default function Messages() {
 
   return (
     <>
-      <h1 className="mb-6 page-title">Messages</h1>
+      <PageBand icon={MessageSquare} title="Messages" subtitle="Talk things through with clients and freelancers." />
       <div className="card grid min-h-[30rem] md:grid-cols-[260px_minmax(0,1fr)]">
         <aside aria-label="Conversations" className={`border-b border-line p-4 md:border-b-0 md:border-r ${current ? "hidden md:block" : ""}`}>
           <label htmlFor="cs" className="sr-only">Search conversations</label>

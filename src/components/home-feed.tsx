@@ -9,6 +9,7 @@ import { CategoryGrid } from "./category-grid";
 import { ProjectCard, StatusBadge } from "./cards";
 import { FeaturedServices } from "./featured-services";
 import { Loading } from "./guards";
+import { PageBand } from "./page-band";
 import { EmptyState, SectionTitle } from "./ui";
 
 /** The welcome page is for visitors; people who are signed in go straight to their own page. */
@@ -54,7 +55,7 @@ export function HomeReviews({ className }: { className?: string }) {
   return (
     <section className={className} aria-labelledby="reviews">
       <SectionTitle id="reviews" eyebrow="Reviews" title="What people say" body={`${average.toFixed(1)} out of 5, from ${db.reviews.length} ${db.reviews.length === 1 ? "review" : "reviews"} of real orders.`} />
-      <ul className="mt-6 grid gap-3 sm:mt-10 sm:gap-4 md:grid-cols-3">
+      <ul data-no-reveal className="swipe mt-6 grid gap-3 sm:mt-10 sm:gap-4 md:grid-cols-3">
         {rows.map((r) => (
           <li key={r.id} className="card flex flex-col gap-4 p-6">
             <span className="flex gap-1 text-accent" role="img" aria-label={`${r.rating} out of 5`}>
@@ -71,8 +72,8 @@ export function HomeReviews({ className }: { className?: string }) {
 
 function Block({ id, title, link, children }: { id: string; title: string; link: { href: string; label: string }; children: ReactNode }) {
   return (
-    <section className="mt-12 md:mt-16" aria-labelledby={id}>
-      <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+    <section className="mt-9 md:mt-16" aria-labelledby={id}>
+      <div className="mb-4 flex flex-wrap items-end md:mb-5 justify-between gap-3">
         <h2 id={id} className="text-2xl font-bold tracking-tight md:text-3xl">{title}</h2>
         <Link href={link.href} className="inline-flex items-center gap-1 text-sm font-semibold text-accent hover:underline">{link.label} <ArrowRight size={14} aria-hidden /></Link>
       </div>
@@ -101,20 +102,21 @@ export function HomeFeed() {
     <Block key="projects" id="open-projects" title="Open projects" link={{ href: "/projects", label: "All projects" }}>
       {projects.length === 0
         ? <EmptyState icon={FolderSearch} title="No open projects right now" body="New projects from clients show up here." action={{ href: "/projects/new", label: "Post a project" }} />
-        : <ul className="grid gap-4 md:grid-cols-2">{projects.map((p) => <li key={p.id}><ProjectCard p={p} /></li>)}</ul>}
+        : <ul data-no-reveal className="swipe grid gap-4 md:grid-cols-2">{projects.map((p) => <li key={p.id}><ProjectCard p={p} /></li>)}</ul>}
     </Block>
   );
   const serviceBlock = <Block key="services" id="new-services" title="New services" link={{ href: "/explore", label: "All services" }}><FeaturedServices /></Block>;
   return (
     <>
-      <h1 className="text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl">Hi {user.name.split(" ")[0]}, <span className="text-gradient">what&apos;s next?</span></h1>
-      <form action="/explore" role="search" className="glass search-pill mt-6 flex max-w-2xl items-center gap-2 rounded-full p-1.5 pl-5">
-        <Search size={18} className="shrink-0 text-muted" aria-hidden />
-        <label htmlFor="home-q" className="sr-only">Search services and freelancers</label>
-        <input id="home-q" name="q" type="search" placeholder="Search services or skills" className="min-w-0 flex-1 bg-transparent py-2.5 text-sm text-fg placeholder:text-muted focus:outline-none" />
-        <button type="submit" className="btn-primary shrink-0">Search</button>
-      </form>
-      <ul className={`mt-8 grid grid-cols-2 gap-3 sm:gap-4 ${actions.length > 3 ? "lg:grid-cols-5" : "lg:grid-cols-3"}`}>
+      <PageBand large title={<>Hi {user.name.split(" ")[0]}, what&apos;s next?</>} subtitle="Pick up where you left off, or start something new.">
+        <form action="/explore" role="search" className="search-pill mt-6 bg-surface text-fg flex max-w-2xl items-center gap-2 rounded-full p-1.5 pl-5">
+          <Search size={18} className="shrink-0 text-muted" aria-hidden />
+          <label htmlFor="home-q" className="sr-only">Search services and freelancers</label>
+          <input id="home-q" name="q" type="search" placeholder="Search services or skills" className="min-w-0 flex-1 bg-transparent py-2.5 text-sm text-fg placeholder:text-muted focus:outline-none" />
+          <button type="submit" className="btn-primary shrink-0">Search</button>
+        </form>
+      </PageBand>
+      <ul className={`mt-4 grid grid-cols-2 gap-3 sm:gap-4 md:mt-6 ${actions.length > 3 ? "lg:grid-cols-5" : "lg:grid-cols-3"}`}>
         {actions.map((a, i) => (
           <li key={a.title} className={i === actions.length - 1 && actions.length % 2 ? "col-span-2 lg:col-span-1" : undefined}>
             <Link href={a.href} className="card flex h-full flex-col p-4 transition-transform hover:-translate-y-1 sm:p-5">
@@ -127,7 +129,7 @@ export function HomeFeed() {
       </ul>
       {orders.length > 0 && (
         <Block id="my-orders" title="In progress" link={{ href: "/dashboard/orders", label: "All my orders" }}>
-          <ul className="grid gap-3 md:grid-cols-3 md:gap-4">
+          <ul data-no-reveal className="swipe grid gap-3 md:grid-cols-3 md:gap-4">
             {orders.map((o) => (
               <li key={o.id}>
                 <Link href={`/dashboard/orders/${o.id}`} className="card flex h-full flex-col items-start gap-3 p-5 transition-transform hover:-translate-y-0.5">

@@ -32,7 +32,7 @@ export default function About() {
       </section>
       <section className={`${WRAP} pt-14 md:pt-20`} aria-labelledby="beliefs">
         <SectionTitle id="beliefs" title="What we believe" />
-        <ul className="mt-6 grid gap-3 sm:gap-4 md:mt-8 md:grid-cols-3">
+        <ul data-no-reveal className="swipe swipe-s mt-5 grid gap-3 sm:gap-4 md:mt-8 md:grid-cols-3">
           {BELIEFS.map((b) => (
             <li key={b.title} className="card p-6">
               <span className="grid h-11 w-11 place-items-center rounded-2xl bg-primary/15 text-accent ring-1 ring-accent/25"><b.icon size={20} aria-hidden /></span>

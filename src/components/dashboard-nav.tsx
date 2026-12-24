@@ -2,20 +2,16 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { ChevronLeft } from "lucide-react";
 import { DASH } from "@/lib/dashboard";
 
 export function DashboardNav() {
   const path = usePathname();
-  const nav = useRef<HTMLElement>(null);
-  // On phones the menu is one scrolling row: keep the current page's tab in view.
-  useEffect(() => {
-    const el = nav.current;
-    const on = el?.querySelector<HTMLElement>("[aria-current]");
-    if (el && on) el.scrollLeft = on.offsetLeft - (el.clientWidth - on.offsetWidth) / 2;
-  }, [path]);
   return (
-    <nav ref={nav} aria-label="Dashboard" className="side-panel relative flex gap-1 overflow-x-auto max-md:-mx-4 max-md:px-4 max-md:[scrollbar-width:none] md:flex-col">
+    <>
+    {/* phones: the first page shows the menu as tiles, like an app's home screen; the others a way back to it */}
+    {path !== "/dashboard" && <Link href="/dashboard" className="-mb-3 inline-flex items-center gap-1 self-start py-1 text-sm font-semibold text-accent md:hidden"><ChevronLeft size={18} aria-hidden />Dashboard</Link>}
+    <nav aria-label="Dashboard" className={`side-panel md:flex md:flex-col md:gap-1 ${path === "/dashboard" ? "menu-tiles" : "max-md:hidden"}`}>
       {DASH.map((d) => {
         const href = d.slug ? `/dashboard/${d.slug}` : "/dashboard";
         const active = path === href;
@@ -31,5 +27,6 @@ export function DashboardNav() {
         );
       })}
     </nav>
+    </>
   );
 }

@@ -156,20 +156,6 @@ input[type=radio], input[type=checkbox] { accent-color: var(--primary); }
 ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 9999px; }
 
 /* ---------- auth pages: frosted glass, smooth motion ---------- */
-.auth-orbs { opacity: calc(var(--blob) * 1.4); position: absolute; inset: -10% -5%; z-index: -1; pointer-events: none; overflow: hidden; }
-.auth-orb { position: absolute; border-radius: 50%; will-change: transform; }
-.auth-orb-1 { width: 520px; height: 520px; right: 2%; top: 4%;
-  background: radial-gradient(circle, color-mix(in srgb, var(--primary) 55%, transparent), color-mix(in srgb, var(--primary) 0%, transparent) 65%);
-  animation: auth-orb-1 18s cubic-bezier(.45,0,.55,1) infinite alternate; }
-.auth-orb-2 { width: 380px; height: 380px; right: 26%; bottom: 0;
-  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 45%, transparent), color-mix(in srgb, var(--accent) 0%, transparent) 65%);
-  animation: auth-orb-2 22s cubic-bezier(.45,0,.55,1) infinite alternate; }
-.auth-orb-3 { width: 300px; height: 300px; left: 4%; top: 30%;
-  background: radial-gradient(circle, color-mix(in srgb, var(--primary) 50%, transparent), color-mix(in srgb, var(--primary) 0%, transparent) 65%);
-  animation: auth-orb-3 26s cubic-bezier(.45,0,.55,1) infinite alternate; }
-@keyframes auth-orb-1 { to { transform: translate3d(-70px, 60px, 0) scale(1.12); } }
-@keyframes auth-orb-2 { to { transform: translate3d(90px, -50px, 0) scale(0.9); } }
-@keyframes auth-orb-3 { to { transform: translate3d(60px, 70px, 0) scale(1.18); } }
 
 .liquid-glass {
   position: relative; isolation: isolate; border-radius: calc(2rem * var(--r));
@@ -255,7 +241,6 @@ footer.liquid-glass { background: var(--card-bg); -webkit-backdrop-filter: none;
 .glass-bar { position: sticky; }
 
 /* ---------- site-wide polish: page transitions, titles, cards ---------- */
-@keyframes page-enter { from { opacity: 0; transform: translate3d(0, 6px, 0); } to { opacity: 1; transform: none; } }
 
 /* page titles outside the big page header: large, glowing gradient text */
 .page-title {
@@ -368,7 +353,6 @@ html { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--text-sec
 ::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--text-secondary) 45%, transparent); }
 
 /* pages arrive softly */
-.page-enter { animation: page-enter .28s cubic-bezier(.22,1,.36,1) both; }
 
 /* content below the first screen glides in as you scroll (see components/reveal.tsx) */
 .reveal { opacity: 0; transform: translate3d(0, 26px, 0) scale(.985); }
@@ -482,3 +466,54 @@ html[data-motion="off"] .reveal { opacity: 1; transform: none; }
 .look-opt { border: 1px solid var(--edge); border-radius: calc(0.9rem * var(--r)); background: var(--tint); transition: border-color .2s ease, background-color .2s ease; }
 .look-opt:hover { background: var(--tint-strong); }
 .look-opt[aria-checked="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+
+/* ================= Moving between pages =================
+   The old page fades out, the new one glides in, and the coloured panel travels from its old place
+   to its new one (components/page-transition.tsx and page-band.tsx). */
+.site-header { view-transition-name: site-header; }
+.tab-bar { view-transition-name: tab-bar; }
+::view-transition { pointer-events: none; }
+::view-transition-group(site-header), ::view-transition-group(tab-bar) { z-index: 100; animation: none; }
+::view-transition-old(site-header), ::view-transition-old(tab-bar) { display: none; }
+::view-transition-new(site-header), ::view-transition-new(tab-bar) { animation: none; }
+::view-transition-old(.page-out) { animation: vt-out .16s ease-in both; }
+::view-transition-new(.page-in) { animation: vt-in .42s cubic-bezier(.22,1,.36,1) .08s both; }
+::view-transition-group(.band) { animation-duration: .55s; animation-timing-function: cubic-bezier(.22,1,.36,1); overflow: clip; border-radius: calc(2rem * var(--r)); }
+::view-transition-old(.band), ::view-transition-new(.band) { width: 100%; height: 100%; object-fit: cover; object-position: 0 0; }
+::view-transition-old(.band) { animation-duration: .25s; }
+::view-transition-new(.band) { animation-duration: .4s; }
+@keyframes vt-out { to { opacity: 0; transform: translateY(-8px); } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(18px); } }
+@supports not (view-transition-class: a) {
+  .page-enter { animation: vt-in .3s cubic-bezier(.22,1,.36,1) backwards; }
+}
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 0s !important; animation-delay: 0s !important; } }
+html[data-motion="off"]::view-transition-group(*), html[data-motion="off"]::view-transition-old(*), html[data-motion="off"]::view-transition-new(*) { animation-duration: 0s !important; animation-delay: 0s !important; }
+
+/* ================= What can be selected =================
+   The site behaves like an app: dragging the mouse doesn't paint text blue. What people may need to
+   copy stays selectable: anything they type, messages, descriptions and other text written by
+   people (always "whitespace-pre-*"), tables with references, email addresses and legal pages. */
+body { -webkit-user-select: none; user-select: none; }
+input, textarea, select, [contenteditable], .copyable, .whitespace-pre-line, .whitespace-pre-wrap, td, a[href^="mailto:"] { -webkit-user-select: text; user-select: text; }
+a, img { -webkit-user-drag: none; }
+
+/* ================= Made for phones =================
+   Rows of cards are swiped sideways instead of stacked into one long column, the dashboard menu is a
+   grid of tiles, and signed-in pages end where their content ends, like in an app. */
+@media (max-width: 767px) {
+  .swipe { display: flex; margin-inline: -1rem; padding: 2px 1rem 1.25rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 1rem; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .swipe::-webkit-scrollbar, .chip-rows::-webkit-scrollbar { display: none; }
+  .swipe > * { flex: 0 0 86%; scroll-snap-align: start; }
+  .swipe.swipe-s > * { flex-basis: 72%; }
+  .swipe > :only-child { flex-basis: 100%; }
+  .chip-rows { display: grid; grid-auto-flow: column; grid-template-rows: auto auto; justify-content: start; margin-inline: -1rem; padding: 2px 1rem 1rem; overflow-x: auto; scrollbar-width: none; }
+  .chip-rows > li > a { width: 100%; white-space: nowrap; }
+  .menu-tiles { order: 2; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .625rem; }
+  .menu-tiles a { flex-direction: column; justify-content: center; gap: .5rem; min-height: 5.5rem; padding: .75rem .25rem; text-align: center; font-size: .8125rem; font-weight: 600; line-height: 1.2; white-space: normal;
+    color: var(--text-primary); background: var(--card-bg); border: 1px solid var(--edge); border-radius: calc(1.25rem * var(--r)); }
+  .menu-tiles a svg { width: 1.4rem; height: 1.4rem; color: var(--accent); }
+  .menu-tiles a[aria-current] { display: none; }
+  .btn-primary, .btn-secondary { min-height: 2.75rem; }
+  body:has(.is-app) .site-footer { display: none; }
+}

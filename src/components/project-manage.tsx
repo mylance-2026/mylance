@@ -8,6 +8,7 @@ import { money } from "@/lib/format";
 import { Loading } from "./guards";
 import { StatusBadge } from "./cards";
 import { useResult } from "./toast";
+import { PageBand } from "@/components/page-band";
 
 export function ProjectManage({ id }: { id: string }) {
   const { db, user } = useSession();
@@ -25,9 +26,7 @@ export function ProjectManage({ id }: { id: string }) {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="page-title">{p.title}</h1><StatusBadge status={p.status} />
-      </div>
+      <PageBand eyebrow="Your project" title={p.title} actions={<StatusBadge status={p.status} />} />
       <div className="flex flex-wrap gap-3">
         <Link href={`/projects/${p.id}`} className="btn-secondary">View public page</Link>
         {p.status === "draft" && <button className="btn-primary" onClick={() => toast(publishProject(p.id), "Project published.")}>Publish</button>}

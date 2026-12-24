@@ -1,28 +1,16 @@
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
+import { PageBand } from "./page-band";
 
-/**
- * Top of a page, Apple-style: a small icon tile, a coloured label, a large tight title and a calm
- * line under it, centred with generous space. Pages can add their own element under it.
- */
+/** Top of a public page: the front page's coloured panel, across the page's full width. */
 export function PageHeader({
-  title, subtitle, eyebrow, icon: Icon, children,
+  title, subtitle, eyebrow, icon, children,
 }: { title: string; subtitle?: string; eyebrow?: string; icon?: LucideIcon; children?: ReactNode }) {
   return (
-    <header className="mx-auto max-w-[1440px] px-4 pb-6 pt-8 text-left sm:px-6 md:pb-8 md:pt-12 md:text-center lg:px-12">
-      {Icon && (
-        <span aria-hidden className="pop-in mx-auto mb-5 hidden h-14 w-14 md:grid place-items-center rounded-lg bg-gradient-to-br from-(--g1) via-(--g2) to-(--g3) text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_18px_40px_-14px_var(--halo)]">
-          <Icon size={30} strokeWidth={1.8} />
-        </span>
-      )}
-      {eyebrow && <p className="eyebrow rise md:justify-center">{eyebrow}</p>}
-      <h1 className="rise mt-2 max-w-4xl text-[2rem] font-bold md:mx-auto md:mt-3 leading-[1.04] tracking-[-0.035em] sm:text-5xl xl:text-6xl" style={{ ["--d" as string]: 1 }}>
-        {title}
-      </h1>
-      {subtitle && <p className="rise mt-3 max-w-2xl text-base leading-relaxed text-muted md:mx-auto md:mt-5 md:text-xl" style={{ ["--d" as string]: 2 }}>{subtitle}</p>}
-      {children && <div className="rise mt-5 md:mt-8" style={{ ["--d" as string]: 3 }}>{children}</div>}
-    </header>
+    <div className="mx-auto max-w-[1440px] px-4 pb-4 pt-4 sm:px-6 md:pb-6 md:pt-6 lg:px-12">
+      <PageBand large eyebrow={eyebrow} icon={icon} title={title} subtitle={subtitle}>{children && <div className="mt-6">{children}</div>}</PageBand>
+    </div>
   );
 }
 
@@ -74,7 +62,7 @@ export function NotConnected({ children = "This action is not connected yet." }:
 
 export function Prose({ children }: { children: ReactNode }) {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-12 text-muted [&_h2]:mb-3 [&_h2]:mt-10 [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:text-fg [&_p]:mb-4 [&_p]:leading-7 [&_ul]:mb-4 [&_ul]:list-disc [&_ul]:pl-6 [&_li]:mb-1">
+    <div className="copyable mx-auto max-w-3xl px-4 py-12 text-muted [&_h2]:mb-3 [&_h2]:mt-10 [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:text-fg [&_p]:mb-4 [&_p]:leading-7 [&_ul]:mb-4 [&_ul]:list-disc [&_ul]:pl-6 [&_li]:mb-1">
       {children}
     </div>
   );

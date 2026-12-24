@@ -8,20 +8,19 @@ import { label, money } from "@/lib/format";
 import { BASE_CURRENCY, toMinorUnits } from "@/lib/domain/money";
 import { LIVE } from "@/lib/backend";
 import type { PayoutRec } from "@/lib/demo/store";
-import { FINANCE, METRICS } from "@/lib/admin";
+import { ADMIN, FINANCE, METRICS } from "@/lib/admin";
 import { Field } from "./ui";
 import { StatusBadge } from "./cards";
 import { useResult } from "./toast";
+import { PageBand } from "@/components/page-band";
 
 function Table({ title, columns, rows, empty }: { title: string; columns: string[]; rows: ReactNode[][]; empty: string }) {
   const [q, setQ] = useState("");
   const shown = q ? rows.filter((r) => r.map((c) => (typeof c === "string" || typeof c === "number" ? String(c) : "")).join(" ").toLowerCase().includes(q.toLowerCase())) : rows;
   return (
     <>
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="page-title">{title}</h1>
-        <div><label htmlFor="s" className="sr-only">Search {title}</label><input id="s" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Search ${title.toLowerCase()}`} className="input" /></div>
-      </div>
+      <PageBand icon={ADMIN.find((a) => a.title === title)?.icon} eyebrow="Admin" title={title}
+        actions={<div><label htmlFor="s" className="sr-only">Search {title}</label><input id="s" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Search ${title.toLowerCase()}`} className="input" /></div>} />
       <div className="card overflow-x-auto">
         <table className="w-full text-left text-sm">
           <caption className="sr-only">{title}</caption>
@@ -70,7 +69,7 @@ export function AdminView({ slug }: { slug: string }) {
     const byStatus = db.orders.reduce<Record<string, number>>((a, o) => ({ ...a, [o.status]: (a[o.status] ?? 0) + 1 }), {});
     return (
       <>
-        <h1 className="mb-6 page-title">Overview</h1>
+        <PageBand icon={ADMIN[0].icon} eyebrow="Admin" title="Overview" />
         <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">{METRICS.map((m) => <li key={m} className="card p-5"><p className="text-sm text-muted">{m}</p><p className="mt-2 text-2xl font-bold">{values[m]}</p></li>)}</ul>
         <h2 className="mb-3 mt-8 text-lg font-semibold">Finance ({BASE_CURRENCY})</h2>
         <p className="mb-3 text-sm text-muted">Transaction volume is the total paid by clients. Platform revenue is only the fees on completed orders. They are reported separately.</p>
@@ -123,7 +122,7 @@ export function AdminView({ slug }: { slug: string }) {
             toast({ ok: true, data: undefined }, "Settings saved and logged.");
           })();
         }}>
-          <h1 className="page-title">Settings</h1>
+          <PageBand icon={ADMIN[ADMIN.length - 1].icon} eyebrow="Admin" title="Settings" />
           <section className="card space-y-4 p-6">
             <h2 className="font-semibold">Platform fees</h2>
             <p className="text-sm text-muted">Rates are in percent. Existing orders keep the rates frozen when they were created.</p>

@@ -8,6 +8,7 @@ import { GoHomeWhenSignedIn, HomeReviews } from "@/components/home-feed";
 import { SectionTitle } from "@/components/ui";
 import { ThemeDots } from "@/components/look-panel";
 import { FAQ } from "@/lib/home-content";
+import { BandBackdrop, SharedBand } from "@/components/page-band";
 import { HeroOrbit } from "@/components/scene";
 
 const STEPS = [
@@ -34,35 +35,36 @@ export default function Home() {
       <GoHomeWhenSignedIn />
       {/* The welcome panel: the slogan, the two ways in and the visitor's own colours */}
       <section className={`${WRAP} pt-4 md:pt-6`} aria-labelledby="welcome">
-        <div className="welcome-panel relative isolate overflow-hidden rounded-4xl px-6 pb-8 pt-9 text-white sm:px-10 md:py-12 lg:px-14 xl:px-16">
-          <div aria-hidden className="absolute inset-y-0 left-0 -z-10 w-[200%] bg-[linear-gradient(110deg,var(--deep),var(--primary),var(--primary-hover),var(--deep),var(--primary),var(--primary-hover),var(--deep))] [animation:band-slide_24s_linear_infinite]" />
-          <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_left,rgba(255,255,255,0.25),transparent_60%)]" />
-          <div className="grid items-center gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
+        <SharedBand>
+        <div className="welcome-panel page-band px-6 pb-6 pt-8 sm:px-10 md:py-12 lg:px-14 xl:px-16">
+          <BandBackdrop />
+          <div className="grid items-center gap-x-12 gap-y-5 max-lg:text-center lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
             <div className="min-w-0">
-              <p className="text-xs font-semibold uppercase tracking-[0.25em] text-white/80 sm:text-sm">{SLOGAN.join(" · ")}</p>
-              <h1 id="welcome" className="mt-4 text-[2.6rem] font-bold leading-[1.02] tracking-tight sm:text-6xl xl:text-7xl">Your next project starts here.</h1>
-              <p className="mt-5 max-w-xl text-lg text-white/85 xl:text-xl">Find skilled people for your work, or find work for your skills. Agree on a price, build it together and get it done, all in one place.</p>
-              <div className="mt-8 flex flex-wrap gap-3">
+              <p className="hidden text-sm font-semibold uppercase tracking-[0.25em] text-white/80 lg:block">{SLOGAN.join(" · ")}</p>
+              <h1 id="welcome" className="lg:mt-4 text-[2.3rem] font-bold leading-[1.04] tracking-tight sm:text-6xl xl:text-7xl">Your next project starts here.</h1>
+              <p className="mt-3 max-w-xl text-base text-white/85 max-lg:mx-auto sm:mt-5 sm:text-lg xl:text-xl">Find skilled people for your work, or find work for your skills. Agree on a price, build it together and get it done, all in one place.</p>
+              <div className="mt-6 grid gap-2.5 sm:mt-8 sm:flex sm:flex-wrap sm:gap-3 max-lg:justify-center">
                 <Link href="/signup?role=client" className="btn h-12 bg-white px-6 text-[#141b25] hover:-translate-y-0.5">Hire talent <ArrowRight size={16} aria-hidden /></Link>
                 <Link href="/signup?role=freelancer" className="btn h-12 border border-white/50 px-6 text-white hover:-translate-y-0.5 hover:bg-white/10">Become a freelancer</Link>
               </div>
-              <p className="mt-5 text-sm text-white/85">
+              <p className="mt-4 text-sm text-white/85 sm:mt-5">
                 Joining is free. Already have an account? <Link href="/login" className="font-semibold text-white underline underline-offset-4">Log in</Link>
               </p>
             </div>
-            <div className="min-w-0 px-5 py-4 sm:px-14 lg:px-2 lg:py-8"><HeroOrbit /></div>
+            <div className="min-w-0 px-9 pb-3 pt-2 max-lg:order-first sm:px-14 lg:px-2 lg:py-8"><HeroOrbit /></div>
           </div>
-          <div className="mt-8 flex flex-col gap-3 border-t border-white/20 pt-6 md:flex-row md:items-center md:justify-between md:gap-8">
+          <div className="mt-6 flex flex-col gap-3 border-t border-white/20 pt-5 md:mt-8 md:pt-6 md:flex-row md:items-center md:justify-between md:gap-8">
             <p className="text-sm text-white/85"><strong className="block text-base text-white">Make yourself at home</strong>Pick the colours you like. The whole site follows.</p>
             <ThemeDots label="Colour theme" />
           </div>
         </div>
+        </SharedBand>
       </section>
 
       {/* The two ways in */}
-      <section className={`${WRAP} pt-14 md:pt-24`} aria-labelledby="ways">
+      <section className={`${WRAP} pt-11 md:pt-24`} aria-labelledby="ways">
         <SectionTitle id="ways" eyebrow="Start here" title="What brings you to Mylance?" />
-        <div className="mt-6 grid gap-3 sm:mt-10 md:grid-cols-2 md:gap-5">
+        <div data-no-reveal className="swipe mt-5 grid gap-3 sm:mt-10 md:grid-cols-2 md:gap-5">
           {WAYS.map((w) => (
             <div key={w.role} className={`relative flex flex-col overflow-hidden rounded-4xl p-6 sm:p-8 lg:p-10 ${w.strong ? "bg-gradient-to-br from-primary to-deep text-white" : "card"}`}>
               <span className={`grid h-12 w-12 place-items-center rounded-2xl ring-1 ${w.strong ? "bg-white/15 ring-white/25" : "bg-primary/15 text-accent ring-accent/25"}`}><w.icon size={22} aria-hidden /></span>
@@ -89,7 +91,7 @@ export default function Home() {
             <Link href="/faq" className="underline-offset-4 hover:text-fg hover:underline">FAQ</Link>
           </p>
         </div>
-        <ol className="grid gap-3 sm:grid-cols-2 sm:gap-4">
+        <ol data-no-reveal className="swipe swipe-s grid gap-3 sm:grid-cols-2 sm:gap-4">
           {STEPS.map((s, i) => (
             <li key={s.title} className={`glass group relative overflow-hidden rounded-3xl p-5 transition-[translate,border-color] duration-500 hover:-translate-y-1 sm:p-6 ${i === STEPS.length - 1 ? "border-accent/50" : ""}`}>
               <span aria-hidden className="step-number pointer-events-none absolute -right-1 -top-4 select-none text-[5.5rem] font-black leading-none sm:-right-2 sm:-top-6 sm:text-[7.5rem]">{i + 1}</span>
@@ -104,9 +106,9 @@ export default function Home() {
       </section>
 
       {/* Fields of work, open to everyone */}
-      <section className={`${WRAP} pt-14 md:pt-24`} aria-labelledby="cats">
+      <section className={`${WRAP} pt-11 md:pt-24`} aria-labelledby="cats">
         <SectionTitle id="cats" eyebrow="Categories" title="Whatever you need done" />
-        <ul className="mt-6 flex flex-wrap gap-2.5 sm:mt-8 sm:gap-3">
+        <ul data-no-reveal className="chip-rows mt-5 flex flex-wrap gap-2.5 sm:mt-8 sm:gap-3">
           {CATEGORIES.map((c) => (
             <li key={c.slug}>
               <Link href={`/categories/${c.slug}`} className="card inline-flex items-center gap-2.5 !rounded-full px-4 py-2.5 text-sm font-medium transition-transform hover:-translate-y-0.5 sm:px-5 sm:py-3 sm:text-base">
@@ -117,7 +119,7 @@ export default function Home() {
         </ul>
       </section>
 
-      <HomeReviews className={`${WRAP} pt-14 md:pt-24`} />
+      <HomeReviews className={`${WRAP} pt-11 md:pt-24`} />
 
       {/* First questions, then the way in once more */}
       <section className={`${WRAP} grid gap-6 pt-14 md:gap-12 md:pt-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] xl:gap-20`} aria-labelledby="questions">

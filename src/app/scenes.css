@@ -28,9 +28,28 @@
 /* the big welcome panel: its rings and light are white, whatever the theme */
 .welcome-panel .hero-scene { --g1: #fff; --g2: #fff; --g3: #fff; --blob: 0.75; }
 
+.orbits-live { z-index: 0; }
+.orbits-live a, .orbit-pill { pointer-events: auto; transition: scale .25s ease; }
+.orbits-live a:hover, .orbit-pill:hover { scale: 1.12; }
+/* pointing at the circle holds it still, so the buttons are easy to press */
+.hero-scene:has(a:hover, a:focus-visible) * { animation-play-state: paused; }
+
+/* the coloured panel at the top of every page, with the circle at its right end */
+.page-band { position: relative; isolation: isolate; overflow: hidden; color: #fff; border-radius: calc(2rem * var(--r)); }
+.page-band > .orbits { --g1: #fff; --g2: #fff; --g3: #fff; inset: 50% 0 auto auto; width: 15rem; height: 15rem; margin: -7.5rem -1rem 0 0; opacity: 0.7; }
+.page-band .text-muted, .page-band .text-accent:not(.glossy-pill) { color: rgba(255,255,255,.88); }
+.page-band .btn-primary { background-color: #fff; color: #141b25; box-shadow: none; }
+.page-band .btn-secondary { background-color: rgba(255,255,255,.16); color: #fff; }
+.page-band .glossy-pill { background-color: var(--surface); }
+.page-band .search-pill .btn-primary { background-color: var(--primary); color: #fff; }
+.page-band .search-pill .text-muted { color: var(--text-secondary); }
+.page-band .input { background-color: var(--surface); color: var(--text-primary); }
+.page-band :focus-visible { outline-color: #fff; }
+
 /* phones: fewer moving pieces */
 @media (max-width: 767px) {
   .orbit-wide, .scene .orbit-arm { display: none; }
+  .page-band > .orbits { opacity: 0.4; }
   .orbit-token { width: 1.75rem; height: 1.75rem; left: -0.875rem; top: -0.875rem; }
   .scene .orbits { width: 19rem; height: 19rem; inset: -4rem -7rem auto auto; opacity: 0.6; }
 }

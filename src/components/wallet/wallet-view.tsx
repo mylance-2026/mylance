@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { Wallet } from "lucide-react";
+import { PageBand } from "@/components/page-band";
 import type { Db, User } from "@/lib/demo/store";
 import { Choice } from "./parts";
 import { EarningView } from "./earning-view";
@@ -14,13 +16,8 @@ export function WalletView({ db, user }: { db: Db; user: User }) {
   const [side, setSide] = useState<"earning" | "spending">(earns ? "earning" : "spending");
   return (
     <>
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="page-title">Wallet</h1>
-          <p className="mt-1 text-sm text-muted">{side === "earning" ? "What you earn, what is on its way and what it costs." : "What you spend and where your money is."}</p>
-        </div>
-        {earns && spends && <Choice label="Wallet side" options={[["earning", "Money I earn"], ["spending", "Money I spend"]] as const} value={side} onChange={setSide} />}
-      </div>
+      <PageBand icon={Wallet} title="Wallet" subtitle={side === "earning" ? "What you earn, what is on its way and what it costs." : "What you spend and where your money is."}
+        actions={earns && spends && <Choice label="Wallet side" options={[["earning", "Money I earn"], ["spending", "Money I spend"]] as const} value={side} onChange={setSide} />} />
       {side === "earning" ? <EarningView db={db} user={user} now={now} /> : <SpendingView db={db} user={user} now={now} />}
     </>
   );

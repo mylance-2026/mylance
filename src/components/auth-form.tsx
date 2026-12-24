@@ -3,27 +3,18 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent, type PointerEvent, type ReactNode } from "react";
-import { ArrowRight, Eye, EyeOff, Globe2, Lock, Mail, MailCheck, ShieldCheck, Sparkles, User } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, Globe2, Lock, Mail, MailCheck, ShieldCheck, Sparkles, User, type LucideIcon } from "lucide-react";
 import { logIn, MIN_PASSWORD, resendConfirmation, signUp, type Role } from "@/lib/auth";
 import { safeNext } from "@/lib/backend";
 import { useSession } from "@/lib/demo/store";
 import { useQueryParam } from "@/lib/use-query";
 import { LogoMark } from "./logo";
+import { BandBackdrop, SharedBand } from "./page-band";
+import { Orbits } from "./scene";
 import { useResult } from "./toast";
 
 const nextParam = () => new URLSearchParams(location.search).get("next");
 type Mode = "login" | "signup";
-
-/** Slow glowing shapes behind the glass, so the blur has colour to pick up. */
-export function AuthBackdrop() {
-  return (
-    <div aria-hidden className="auth-orbs">
-      <span className="auth-orb auth-orb-1" />
-      <span className="auth-orb auth-orb-2" />
-      <span className="auth-orb auth-orb-3" />
-    </div>
-  );
-}
 
 /** A frosted-glass panel whose highlight follows the pointer (CSS variables only, no re-render). */
 export function GlassPanel({ children, className = "" }: { children: ReactNode; className?: string }) {
@@ -52,6 +43,11 @@ const STRENGTH = [
   { label: "Strong", color: "#22c55e" },
 ];
 
+const CHIPS: [LucideIcon, string, string][] = [
+  [ShieldCheck, "Payments held safely until you approve the work", "/trust-and-safety"],
+  [Globe2, "Clients pay in their currency, freelancers are paid in theirs", "/faq"],
+  [Sparkles, "A simple 5% service fee, nothing hidden", "/pricing"],
+];
 const ROLES = [["client", "Hire talent"], ["freelancer", "Offer services"], ["both", "Both"]] as const;
 
 export function AuthForm({ mode: initial }: { mode: Mode }) {
@@ -112,44 +108,37 @@ export function AuthForm({ mode: initial }: { mode: Mode }) {
   const roleIndex = ROLES.findIndex(([v]) => v === role);
 
   return (
-    <section className="relative isolate mx-auto grid min-h-[calc(100svh-9rem)] max-w-6xl items-center gap-10 px-4 py-10 md:py-16 lg:grid-cols-[1.1fr_1fr] lg:gap-20 xl:gap-24">
-      <AuthBackdrop />
-
-      {/* left: welcome */}
-      <div className="hidden lg:block">
-        <span className="eyebrow rise" style={{ ["--d" as string]: 0 }}><Sparkles size={13} aria-hidden /> Mylance</span>
-        <h1 key={mode} className="swap mt-5 text-5xl font-bold leading-[1.05] tracking-tight lg:text-6xl">
-          {signup ? <>Start something<br /><span className="text-gradient">worth doing.</span></> : <>Welcome<br /><span className="text-gradient">back.</span></>}
+    <section className="mx-auto grid max-w-[1440px] content-start gap-4 px-4 py-4 sm:px-6 md:py-6 lg:min-h-[calc(100svh-9rem)] lg:grid-cols-[1.1fr_1fr] lg:gap-10 lg:px-12">
+      {/* left: welcome, on the coloured panel that grows out of the one on the page before */}
+      <SharedBand>
+      <div className="page-band flex flex-col justify-center px-6 py-6 lg:px-14 lg:py-14">
+        <BandBackdrop /><Orbits id="band" inner />
+        <span className="text-xs font-semibold uppercase tracking-[0.25em] text-white/80 max-lg:hidden">Connect · Grow · Succeed</span>
+        <h1 key={mode} className="swap text-3xl font-bold leading-[1.05] tracking-tight max-lg:[&_br]:hidden lg:mt-5 lg:text-6xl">
+          {signup ? <>Start something<br /> worth doing.</> : <>Welcome<br /> back.</>}
         </h1>
-        <p className="rise mt-5 max-w-md text-lg text-muted" style={{ ["--d" as string]: 2 }}>
+        <p className="mt-5 max-w-md text-lg text-muted max-lg:hidden">
           {signup ? "Hire skilled freelancers from India, or offer your own services to clients around the world." : "Pick up your orders, messages and projects where you left them."}
         </p>
-        <ul className="mt-10 space-y-3">
-          {[
-            [ShieldCheck, "Payments held safely until you approve the work"],
-            [Globe2, "Clients pay in their currency, freelancers are paid in theirs"],
-            [Sparkles, "A simple 5% service fee, nothing hidden"],
-          ].map(([Icon, text], i) => {
-            const I = Icon as typeof ShieldCheck;
-            return (
-              <li key={i} className="rise" style={{ ["--d" as string]: 3 + i }}>
-                <div className="float-chip liquid-glass inline-flex items-center gap-3 rounded-2xl px-4 py-3 text-sm" style={{ ["--d" as string]: i }}>
-                  <span className="grid h-8 w-8 place-items-center rounded-xl bg-primary/20 text-accent ring-1 ring-accent/30"><I size={16} aria-hidden /></span>
-                  {text as string}
-                </div>
-              </li>
-            );
-          })}
+        <ul className="mt-10 space-y-3 max-lg:hidden">
+          {CHIPS.map(([Icon, text, href]) => (
+            <li key={text}>
+              <Link href={href} className="inline-flex items-center gap-3 rounded-2xl bg-white/12 px-4 py-3 text-sm ring-1 ring-white/20 transition-colors hover:bg-white/22">
+                <span className="grid h-8 w-8 place-items-center rounded-xl bg-white/20"><Icon size={16} aria-hidden /></span>{text}
+              </Link>
+            </li>
+          ))}
         </ul>
       </div>
+      </SharedBand>
 
       {/* right: the form */}
-      <div className="pop-in mx-auto w-full max-w-md">
+      <div className="auth-card mx-auto w-full max-w-md self-center lg:py-8">
         <GlassPanel className="p-6 sm:p-8">
           <div className={shake ? "shake" : undefined} onAnimationEnd={(e) => { if (e.animationName === "shake") setShake(false); }}>
             <div className="flex flex-col items-center text-center">
-              <LogoMark className="h-11" priority />
-              <h2 key={mode} className="swap mt-4 text-2xl font-semibold tracking-tight">{signup ? "Create your account" : "Log in to Mylance"}</h2>
+              <LogoMark className="h-11 max-lg:hidden" priority />
+              <h2 key={mode} className="swap lg:mt-4 text-2xl font-semibold tracking-tight">{signup ? "Create your account" : "Log in to Mylance"}</h2>
               <p key={`${mode}-sub`} className="swap mt-1 text-sm text-muted">{signup ? "It takes less than a minute." : "Good to see you again."}</p>
             </div>
 

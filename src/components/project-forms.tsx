@@ -10,8 +10,10 @@ import { BASE_CURRENCY, minorUnitExponent, toMinorUnits } from "@/lib/domain/mon
 import { label, money } from "@/lib/format";
 import { Field } from "./ui";
 import { Loading } from "./guards";
-import { StatusBadge } from "./cards";
+import { SkillLink, StatusBadge } from "./cards";
 import { useResult } from "./toast";
+import { Briefcase } from "lucide-react";
+import { PageBand } from "@/components/page-band";
 
 export function NewProjectForm() {
   const { user, ready } = useSession();
@@ -87,13 +89,12 @@ export function ProjectDetail({ id }: { id: string }) {
   };
 
   return (
-    <div className="mx-auto grid max-w-[1440px] gap-8 px-4 sm:px-6 lg:px-12 py-10 lg:grid-cols-[minmax(0,1fr)_400px]">
-      <div>
-        <h1 className="page-title">{p.title}</h1>
-        <p className="mt-3 flex flex-wrap items-center gap-2 text-sm text-muted"><StatusBadge status={p.status} /> {label(p.budgetType)} · {money(p.minMinor, p.currency)} – {money(p.maxMinor, p.currency)}{p.deadline ? ` · due ${p.deadline}` : ""}</p>
-        <p className="mt-1 text-sm text-muted">Posted by {owner?.name}</p>
+    <div className="mx-auto grid max-w-[1440px] gap-x-8 gap-y-2 px-4 pb-10 pt-4 sm:px-6 md:pt-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:px-12">
+      <div className="lg:col-span-2"><PageBand large icon={Briefcase} eyebrow="Project" title={p.title} subtitle={<>Posted by {owner?.name}</>} /></div>
+      <div className="card self-start p-6 sm:p-8">
+        <p className="flex flex-wrap items-center gap-2 text-sm text-muted"><StatusBadge status={p.status} /> {label(p.budgetType)} · {money(p.minMinor, p.currency)} – {money(p.maxMinor, p.currency)}{p.deadline ? ` · due ${p.deadline}` : ""}</p>
         <p className="mt-6 whitespace-pre-line leading-7 text-muted">{p.description}</p>
-        <ul className="mt-6 flex flex-wrap gap-2">{p.skills.map((k) => <li key={k} className="glossy-pill px-3 py-1 text-xs">{k}</li>)}</ul>
+        <ul className="mt-6 flex flex-wrap gap-2">{p.skills.map((k) => <li key={k}><SkillLink skill={k} /></li>)}</ul>
       </div>
       <div>
         {isOwner ? (

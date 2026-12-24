@@ -8,6 +8,7 @@ import { EmptyState } from "@/components/ui";
 import { Loading } from "@/components/guards";
 import { StatusBadge } from "@/components/cards";
 import { useResult } from "@/components/toast";
+import { PageBand } from "@/components/page-band";
 
 export default function Services() {
   const { db, user } = useSession();
@@ -15,7 +16,7 @@ export default function Services() {
   const rows = db.services.filter((s) => s.sellerId === user?.id);
   return (
     <>
-      <div className="mb-6 flex items-center justify-between"><h1 className="page-title">My services</h1><Link href="/dashboard/services/new" className="btn-primary">New service</Link></div>
+      <PageBand icon={Package} title="My services" subtitle="What you offer, with your prices." actions={<Link href="/dashboard/services/new" className="btn-primary">New service</Link>} />
       {!db.ready ? <Loading /> : rows.length === 0 ? (
         <EmptyState icon={Package} title="No services yet" body="Create a service with Basic, Standard and Premium packages." action={{ href: "/dashboard/services/new", label: "Create a service" }} />
       ) : (

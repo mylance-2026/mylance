@@ -12,6 +12,8 @@ import { Loading } from "./guards";
 import { useResult } from "./toast";
 import { Cover } from "./cards";
 import { CATEGORIES } from "@/lib/site";
+import { PageBand } from "@/components/page-band";
+import { SkillLink } from "@/components/cards";
 
 export function ServiceDetail({ slug }: { slug: string }) {
   const { db, user } = useSession();
@@ -39,21 +41,23 @@ export function ServiceDetail({ slug }: { slug: string }) {
   };
 
   return (
-    <div className="mx-auto grid max-w-[1440px] gap-8 px-4 sm:px-6 lg:px-12 py-10 lg:grid-cols-[minmax(0,1fr)_380px]">
+    <div className="mx-auto grid max-w-[1440px] gap-x-8 gap-y-2 px-4 pb-10 pt-4 sm:px-6 md:pt-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:px-12">
+      <div className="lg:col-span-2">
+        <PageBand large eyebrow={cat} title={s.title} subtitle={
+          <span className="flex flex-wrap items-center gap-3">
+            <span>by <Link className="text-accent hover:underline" href={`/freelancers/${seller.username}`}>{seller.name}</Link></span>
+            {reviews.length > 0 && <span className="inline-flex items-center gap-1"><Star size={14} aria-hidden />{avg.toFixed(1)} ({reviews.length})</span>}
+          </span>
+        } />
+      </div>
       <div>
         {!isPublic(s) && <p className="glossy-pill mb-4 inline-block px-4 py-1.5 text-xs text-warning">Not public: {s.status} / {s.moderation}</p>}
-        <h1 className="page-title">{s.title}</h1>
-        <p className="mt-3 flex flex-wrap items-center gap-3 text-sm text-muted">
-          <span>by <Link className="text-accent hover:underline" href={`/freelancers/${seller.username}`}>{seller.name}</Link></span>
-          {cat && <span>· {cat}</span>}
-          {reviews.length > 0 && <span className="inline-flex items-center gap-1"><Star size={14} className="text-warning" aria-hidden />{avg.toFixed(1)} ({reviews.length})</span>}
-        </p>
-        <a href="#packages" className="btn-primary mt-5 lg:hidden">See packages from {money(Math.min(...s.packages.map((p) => p.priceMinor)), s.packages[0].currency)}</a>
-        <Cover seed={s.slug} category={s.categorySlug} src={s.coverUrl} className="mt-6 h-48 sm:h-72" />
+        <a href="#packages" className="btn-primary mb-5 lg:hidden">See packages from {money(Math.min(...s.packages.map((p) => p.priceMinor)), s.packages[0].currency)}</a>
+        <Cover seed={s.slug} category={s.categorySlug} src={s.coverUrl} className="h-48 sm:h-72" />
         <h2 className="mt-8 text-xl font-semibold">About this service</h2>
         <p className="mt-3 whitespace-pre-line leading-7 text-muted">{s.description}</p>
         {s.requirements && (<><h2 className="mt-8 text-xl font-semibold">What the seller needs from you</h2><p className="mt-3 whitespace-pre-line text-muted">{s.requirements}</p></>)}
-        {s.tags.length > 0 && <ul className="mt-6 flex flex-wrap gap-2">{s.tags.map((t) => <li key={t} className="glossy-pill px-3 py-1 text-xs">{t}</li>)}</ul>}
+        {s.tags.length > 0 && <ul className="mt-6 flex flex-wrap gap-2">{s.tags.map((t) => <li key={t}><SkillLink skill={t} /></li>)}</ul>}
         <h2 className="mt-8 text-xl font-semibold">Reviews</h2>
         {reviews.length === 0 ? <p className="mt-3 text-sm text-muted">No reviews yet. Reviews appear only after completed orders.</p> : (
           <ul className="mt-3 space-y-3">

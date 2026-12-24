@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
-import { Camera, Code2, Languages, Megaphone, PenTool } from "lucide-react";
+import { Camera, Code2, Languages, Megaphone, PenTool, type LucideIcon } from "lucide-react";
+import Link from "next/link";
 import { LogoMark } from "./logo";
 
 const vars = (v: Record<string, string>) => v as CSSProperties;
@@ -11,7 +12,7 @@ const vars = (v: Record<string, string>) => v as CSSProperties;
  */
 const RINGS = [1.24, 1.56, 1.96, 2.46, 3.08, 3.86, 4.8];
 const INNER_RINGS = [0.4, 0.72, 1];
-const TRADES = [Code2, PenTool, Camera, Megaphone, Languages];
+const TRADES: [LucideIcon, string, string][] = [[Code2, "development", "Development & IT"], [PenTool, "design", "Design & Creative"], [Camera, "video", "Video & Animation"], [Megaphone, "marketing", "Digital Marketing"], [Languages, "translation", "Translation"]];
 /** radius, seconds per turn, starting angle, colour */
 const TRAILS: [number, number, number, string][] = [[1.56, 58, 205, "--g1"], [1.96, 74, 20, "--g3"], [2.46, 92, 150, "--g2"], [3.08, 118, 215, "--g1"]];
 
@@ -20,7 +21,18 @@ function arc(r: number, degrees: number) {
   return `M${(100 + 100 * r * Math.cos(a)).toFixed(2)} ${(100 + 100 * r * Math.sin(a)).toFixed(2)}A${100 * r} ${100 * r} 0 0 1 ${100 + 100 * r} 100`;
 }
 
-function Orbits({ id, inner }: { id: string; inner?: boolean }) {
+/** The trades on the nearest ring. As links (front page) each opens its category. */
+function Trades({ links }: { links?: boolean }) {
+  return TRADES.map(([Icon, slug, name], i) => (
+    <span key={slug} className="orbit-turn orbit-arm" style={vars({ "--t": "80s", "--a": `${i * 72 - 60}deg`, "--r": String(RINGS[0]) })}>
+      <span className="orbit-seat">
+        {links ? <Link href={`/categories/${slug}`} aria-label={name} title={name} className="orbit-token"><Icon aria-hidden /></Link> : <span className="orbit-token"><Icon /></span>}
+      </span>
+    </span>
+  ));
+}
+
+export function Orbits({ id, inner }: { id: string; inner?: boolean }) {
   const rings = inner ? [...INNER_RINGS, ...RINGS] : RINGS;
   return (
     <div className="orbits">
@@ -38,11 +50,7 @@ function Orbits({ id, inner }: { id: string; inner?: boolean }) {
           <circle cx={100 + 100 * r} cy="100" r="1.8" style={{ fill: `var(${c})` }} />
         </svg>
       ))}
-      {TRADES.map((Icon, i) => (
-        <span key={i} className="orbit-turn orbit-arm" style={vars({ "--t": "80s", "--a": `${i * 72 - 60}deg`, "--r": String(RINGS[0]) })}>
-          <span className="orbit-seat"><span className="orbit-token"><Icon /></span></span>
-        </span>
-      ))}
+      {id === "scene" && <Trades />}
     </div>
   );
 }
@@ -52,29 +60,30 @@ export function Scene() {
   return <div aria-hidden className="scene"><span className="scene-wash" /><Orbits id="scene" inner /></div>;
 }
 
-/** The home page picture: Mylance's slogan as three points orbiting the logo. */
+/** The home page picture: Mylance's slogan as three buttons orbiting the logo. */
+const SLOGAN = [["Connect", "left-1/2 top-0", "/signup?role=client"], ["Grow", "left-[6.7%] top-3/4", "/signup?role=freelancer"], ["Succeed", "left-[93.3%] top-3/4", "/how-it-works"]];
 export function HeroOrbit() {
-  const nodes = [["Connect", "left-1/2 top-0"], ["Grow", "left-[6.7%] top-3/4"], ["Succeed", "left-[93.3%] top-3/4"]];
   return (
-    <div aria-hidden className="hero-scene relative mx-auto aspect-square w-full max-w-[19rem] select-none sm:max-w-[34rem]">
+    <div className="hero-scene relative mx-auto aspect-square w-full max-w-[19rem] sm:max-w-[34rem]">
       <Orbits id="hero" />
-      <div className="hero-glow absolute inset-[12%] rounded-full" />
-      <div className="absolute inset-0 rounded-full border border-fg/15" />
-      <div className="absolute inset-[14%] rounded-full border border-dashed border-accent/45" />
-      <div className="absolute inset-[30%] rounded-full border border-fg/15" />
+      <div aria-hidden className="hero-glow absolute inset-[12%] rounded-full" />
+      <div aria-hidden className="absolute inset-0 rounded-full border border-fg/15" />
+      <div aria-hidden className="absolute inset-[14%] rounded-full border border-dashed border-accent/45" />
+      <div aria-hidden className="absolute inset-[30%] rounded-full border border-fg/15" />
+      <div aria-hidden className="absolute inset-[28%] grid place-items-center [animation:float-y_6s_ease-in-out_infinite]">
+        <LogoMark className="w-full" priority />
+      </div>
+      <div className="orbits orbits-live"><Trades links /></div>
       <div className="absolute inset-[4%] [animation:orbit_48s_linear_infinite]">
-        {nodes.map(([label, pos]) => (
+        {SLOGAN.map(([label, pos, href]) => (
           <div key={label} className={`absolute ${pos} -translate-x-1/2 -translate-y-1/2`}>
             <div className="[animation:orbit-rev_48s_linear_infinite]">
-              <span className="flex items-center gap-2 whitespace-nowrap rounded-full border border-line bg-surface px-3.5 py-1.5 text-sm font-semibold text-fg shadow-[0_10px_30px_-10px_var(--halo)] sm:px-4 sm:py-2">
-                <span className="h-2 w-2 rounded-full bg-accent" />{label}
-              </span>
+              <Link href={href} className="orbit-pill flex items-center gap-2 whitespace-nowrap rounded-full border border-line bg-surface px-3.5 py-1.5 text-sm font-semibold text-fg shadow-[0_10px_30px_-10px_var(--halo)] sm:px-4 sm:py-2">
+                <span aria-hidden className="h-2 w-2 rounded-full bg-accent" />{label}
+              </Link>
             </div>
           </div>
         ))}
-      </div>
-      <div className="absolute inset-[28%] grid place-items-center [animation:float-y_6s_ease-in-out_infinite]">
-        <LogoMark className="w-full" priority />
       </div>
     </div>
   );

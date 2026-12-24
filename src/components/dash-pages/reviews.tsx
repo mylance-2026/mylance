@@ -5,6 +5,7 @@ import { Star } from "lucide-react";
 import { useSession } from "@/lib/demo/store";
 import { EmptyState } from "@/components/ui";
 import { Loading } from "@/components/guards";
+import { PageBand } from "@/components/page-band";
 
 export default function Reviews() {
   const { db, user } = useSession();
@@ -15,7 +16,7 @@ export default function Reviews() {
   const name = (id: string) => db.users.find((u) => u.id === id)?.name;
   return (
     <>
-      <h1 className="mb-6 page-title">Reviews</h1>
+      <PageBand icon={Star} title="Reviews" subtitle="What people said after working with you." />
       {toLeave.length > 0 && (
         <section className="mb-8"><h2 className="mb-3 font-semibold">Waiting for your review</h2>
           <ul className="space-y-3">{toLeave.map((o) => <li key={o.id}><Link href={`/dashboard/orders/${o.id}`} className="card flex items-center justify-between p-4 text-sm"><span>{o.title}</span><span className="text-accent">Leave a review</span></Link></li>)}</ul>

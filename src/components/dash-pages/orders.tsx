@@ -8,6 +8,7 @@ import { money } from "@/lib/format";
 import { EmptyState } from "@/components/ui";
 import { Loading } from "@/components/guards";
 import { StatusBadge } from "@/components/cards";
+import { PageBand } from "@/components/page-band";
 
 const TABS: [string, (s: string) => boolean][] = [
   ["All", () => true],
@@ -25,8 +26,8 @@ export default function Orders() {
   const name = (id: string) => db.users.find((u) => u.id === id)?.name ?? "Unknown";
   return (
     <>
-      <h1 className="mb-4 page-title">Orders</h1>
-      <div role="tablist" aria-label="Order filters" className="mb-6 flex gap-2 overflow-x-auto">
+      <PageBand icon={ShoppingBag} title="Orders" subtitle="Everything you ordered or are working on." />
+      <div role="tablist" aria-label="Order filters" className="mb-6 flex gap-2 overflow-x-auto max-md:-mx-4 max-md:px-4 max-md:[scrollbar-width:none]">
         {TABS.map(([t], i) => <button key={t} role="tab" aria-selected={i === tab} onClick={() => setTab(i)} className={`glossy-pill whitespace-nowrap px-4 py-1.5 text-sm ${i === tab ? "text-fg" : "text-muted"}`}>{t}</button>)}
       </div>
       {!db.ready ? <Loading /> : rows.length === 0 ? (
