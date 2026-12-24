@@ -78,6 +78,19 @@ export default async function Home() {
         </div>
       </section>
 
+      {/* Before the first services are published: a personal matching offer instead of empty lists */}
+      {!has.services && (
+        <section className={`${WRAP} pt-14 md:pt-24`} aria-labelledby="early">
+          <div className="card grid items-center gap-6 p-6 sm:p-10 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-12 lg:p-14">
+            <SectionTitle id="early" eyebrow="Early access" title="Tell us what you need. We match you personally." body="We are hand-picking our first freelancers. Post your project and we will introduce you to a vetted freelancer who fits your brief and budget, usually within 24 hours." />
+            <div className="flex flex-wrap gap-3 lg:justify-end">
+              <Link href="/projects/new" className="btn-primary">Post your project <ArrowRight size={16} aria-hidden /></Link>
+              <Link href="/signup?role=freelancer" className="btn-secondary">Apply as a freelancer</Link>
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* How it works: title on the left, steps on the right */}
       <section className={`${WRAP} grid gap-6 pt-14 md:gap-12 md:pt-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] xl:gap-20`} aria-labelledby="how">
         <div className="lg:sticky lg:top-28 lg:self-start">

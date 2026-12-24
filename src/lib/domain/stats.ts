@@ -9,7 +9,7 @@ export const NO_STATS_KEY = "mylance:no-stats";
 
 const PAGES = new Set([
   "/", "/explore", "/projects", "/projects/new", "/freelancers", "/categories", "/how-it-works", "/pricing", "/about", "/why-mylance",
-  "/trust-and-safety", "/faq", "/contact", "/terms", "/privacy", "/community-guidelines", "/login", "/signup", "/onboarding",
+  "/trust-and-safety", "/faq", "/contact", "/terms", "/privacy", "/community-guidelines", "/legal-notice", "/login", "/signup", "/onboarding",
   "/forgot-password", "/reset-password", "/verify-email",
 ]);
 
