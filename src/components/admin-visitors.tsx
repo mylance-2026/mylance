@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { LIVE } from "@/lib/backend";
 import { supabase } from "@/lib/supabase/browser";
+import { Eye } from "lucide-react";
+import { PageBand } from "./page-band";
 import { Loading } from "./guards";
 
 interface Count { name: string; count: number }
@@ -28,12 +30,11 @@ export function AdminVisitors() {
 
   return (
     <>
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="page-title">Visitors</h1>
+      <PageBand icon={Eye} eyebrow="Admin" title="Visitors" actions={
         <div role="group" aria-label="Period" className="flex gap-2">
           {RANGES.map((r) => <button key={r} type="button" aria-pressed={r === range} onClick={() => setRange(r)} className={`${r === range ? "btn-primary" : "btn-secondary"} px-4 py-2`}>{r} days</button>)}
         </div>
-      </div>
+      } />
       {!LIVE ? <p className="card p-6 text-sm text-muted">Visitors are counted on the real site only.</p>
         : !result ? <Loading />
         : !result.report ? <p className="card p-6 text-sm text-muted">The numbers could not be loaded. If the site was just updated, the database update for visitor statistics may still be missing.</p>
