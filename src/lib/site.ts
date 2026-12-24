@@ -24,7 +24,16 @@ export const CATEGORIES: Category[] = [
   { slug: "mobile", name: "Mobile Apps", blurb: "iOS, Android and cross-platform development.", icon: Smartphone },
 ];
 
+/** Before signing in: what Mylance is. After: the marketplace. */
+export const VISITOR_NAV = [
+  { href: "/how-it-works", label: "How it works" },
+  { href: "/pricing", label: "Pricing" },
+  { href: "/faq", label: "FAQ" },
+  { href: "/explore", label: "Browse services" },
+];
+
 export const NAV = [
+  { href: "/home", label: "Home" },
   { href: "/explore", label: "Explore" },
   { href: "/projects", label: "Projects" },
   { href: "/freelancers", label: "Freelancers" },

@@ -13,10 +13,13 @@ export function Cover({ seed, category, src, className = "mb-4 h-36" }: { seed: 
   let h = 0;
   for (const ch of seed) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   const x1 = 15 + (h % 50), y1 = 10 + ((h >> 5) % 40), x2 = 50 + ((h >> 9) % 45), y2 = 45 + ((h >> 13) % 50), a = (h >> 3) % 360;
-  const Icon = CATEGORIES.find((c) => c.slug === category)?.icon;
+  // each category starts from a different one of the theme's three colours, so a row of cards varies
+  const n = CATEGORIES.findIndex((c) => c.slug === category);
+  const [p, q, r] = [["g1", "g3", "g2"], ["g3", "g1", "g2"], ["g2", "g1", "g3"]][Math.max(n, 0) % 3];
+  const Icon = CATEGORIES[n]?.icon;
   return (
     <div aria-hidden className={`relative ${className} overflow-hidden rounded-2xl ring-1 ring-fg/10`}
-      style={{ background: `radial-gradient(circle at ${x1}% ${y1}%, color-mix(in srgb, var(--g1) 85%, #fff), transparent 55%), radial-gradient(circle at ${x2}% ${y2}%, var(--g3), transparent 60%), linear-gradient(${a}deg, var(--g2), var(--deep))` }}>
+      style={{ background: `radial-gradient(circle at ${x1}% ${y1}%, color-mix(in srgb, var(--${p}) 82%, #fff), transparent 55%), radial-gradient(circle at ${x2}% ${y2}%, var(--${q}), transparent 60%), linear-gradient(${a}deg, var(--${r}), var(--deep))` }}>
       {Icon && <Icon size={30} className="absolute bottom-3 left-3 text-white drop-shadow" />}
     </div>
   );

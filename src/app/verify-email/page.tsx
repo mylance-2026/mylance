@@ -20,7 +20,7 @@ export default function VerifyEmailPage() {
         ) : (
           <>
             <p>In local preview mode accounts are active immediately, so no verification is needed.</p>
-            <Link href="/dashboard" className="btn-primary inline-flex">Continue to dashboard</Link>
+            <Link href="/home" className="btn-primary inline-flex">Continue to Mylance</Link>
           </>
         )}
       </div>

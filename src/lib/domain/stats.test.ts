@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { botName, deviceOf, isCounted, pageGroup, sourceOf } from "./stats";
-import { FOOTER, NAV, withContent } from "../site";
+import { FOOTER, NAV, VISITOR_NAV, withContent } from "../site";
 
 const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/19.0 Mobile/15E148 Safari/604.1";
 const CHROME = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36";
@@ -29,11 +29,11 @@ describe("visitor statistics", () => {
 });
 
 describe("links to empty lists", () => {
-  const hrefs = (has: Parameters<typeof withContent>[1]) => withContent([...NAV, ...FOOTER.Marketplace], has).map((l) => l.href);
+  const hrefs = (has: Parameters<typeof withContent>[1]) => withContent([...NAV, ...VISITOR_NAV, ...FOOTER.Marketplace], has).map((l) => l.href);
   it("are hidden while empty and return with content", () => {
     const none = hrefs({ services: false, projects: false, freelancers: false });
     for (const h of ["/explore", "/projects", "/freelancers", "/categories"]) expect(none).not.toContain(h);
     expect(none).toContain("/how-it-works");
-    expect(hrefs({ services: true, projects: true, freelancers: true })).toHaveLength(NAV.length + FOOTER.Marketplace.length);
+    expect(hrefs({ services: true, projects: true, freelancers: true })).toHaveLength(NAV.length + VISITOR_NAV.length + FOOTER.Marketplace.length);
   });
 });

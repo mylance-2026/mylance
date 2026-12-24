@@ -6,7 +6,7 @@ import { Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode 
 import { Bell, Menu, MessageCircle, X } from "lucide-react";
 import { Logo } from "./logo";
 import { LookButton } from "./look-panel";
-import { NAV, withContent } from "@/lib/site";
+import { NAV, VISITOR_NAV, withContent } from "@/lib/site";
 import type { HasContent } from "@/lib/server/public-data";
 import { useSession } from "@/lib/demo/store";
 import { logOut } from "@/lib/auth";
@@ -18,7 +18,6 @@ import { useResult } from "./toast";
  * stay on one line. Below xl the links move into the menu.
  */
 export function SiteHeader({ has }: { has: HasContent }) {
-  const nav = withContent(NAV, has);
   const [open, setOpen] = useState(false);
   const { db, user, ready } = useSession();
   const router = useRouter();
@@ -28,6 +27,7 @@ export function SiteHeader({ has }: { has: HasContent }) {
     ? db.convs.filter((c) => c.a === user.id || c.b === user.id)
         .reduce((n, c) => n + c.messages.filter((m) => m.from !== user.id && (!c.reads[user.id] || m.at > c.reads[user.id])).length, 0)
     : 0;
+  const links = withContent(user ? NAV : VISITOR_NAV, has);
   const out = async () => { toast(await logOut(), "Logged out."); setOpen(false); router.push("/"); };
 
   const account = !ready ? <span className="h-10 w-44" aria-hidden /> : user ? (
@@ -53,9 +53,9 @@ export function SiteHeader({ has }: { has: HasContent }) {
   return (
     <header className={`liquid-glass glass-bar sticky top-3 z-40 mx-3 mt-3 !rounded-[calc(2rem*var(--r))] md:mx-auto md:w-[calc(100%-3rem)] md:max-w-[1344px] lg:w-[calc(100%-6rem)]`}>
       <div className="grid h-16 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 pl-7 pr-3 md:pl-8 md:pr-3">
-        <Logo mark={false} />
-        <nav aria-label="Primary" className="hidden min-w-0 justify-center overflow-hidden xl:flex">
-          <Suspense fallback={<DesktopLinks nav={nav} path="" />}><WithPath>{(p) => <DesktopLinks nav={nav} path={p} />}</WithPath></Suspense>
+        <Logo mark={false} href={user ? "/home" : "/"} />
+        <nav aria-label="Primary" className={`hidden min-w-0 justify-center overflow-hidden transition-opacity duration-300 xl:flex ${ready ? "" : "opacity-0"}`}>
+          <Suspense fallback={<DesktopLinks key={links[0].href} nav={links} path="" />}><WithPath>{(p) => <DesktopLinks key={links[0].href} nav={links} path={p} />}</WithPath></Suspense>
         </nav>
         <div className="col-start-3 flex items-center justify-end gap-2.5">
         <LookButton />
@@ -74,7 +74,7 @@ export function SiteHeader({ has }: { has: HasContent }) {
       </div>
       {open && (
         <nav id="mobile-nav" aria-label="Mobile" className="swap mx-3 border-t border-line px-2 pb-4 xl:hidden">
-          <Suspense fallback={<MobileLinks nav={nav} path="" close={() => setOpen(false)} />}><WithPath>{(p) => <MobileLinks nav={nav} path={p} close={() => setOpen(false)} />}</WithPath></Suspense>
+          <Suspense fallback={<MobileLinks nav={links} path="" close={() => setOpen(false)} />}><WithPath>{(p) => <MobileLinks nav={links} path={p} close={() => setOpen(false)} />}</WithPath></Suspense>
           <div className="flex flex-wrap items-center gap-3" onClick={(e) => { if ((e.target as HTMLElement).closest("a")) setOpen(false); }}>{account}</div>
         </nav>
       )}
@@ -89,7 +89,7 @@ function WithPath({ children }: { children: (path: string) => ReactNode }) {
   return <>{children(usePathname() ?? "")}</>;
 }
 
-function DesktopLinks({ nav, path }: { nav: typeof NAV; path: string }) {
+function DesktopLinks({ path, nav }: { path: string; nav: typeof NAV }) {
   const listRef = useRef<HTMLUListElement>(null);
   const linkRefs = useRef<(HTMLAnchorElement | null)[]>([]);
   const [hover, setHover] = useState<number | null>(null);
@@ -149,7 +149,7 @@ function DesktopLinks({ nav, path }: { nav: typeof NAV; path: string }) {
   );
 }
 
-function MobileLinks({ nav, path, close }: { nav: typeof NAV; path: string; close: () => void }) {
+function MobileLinks({ path, nav, close }: { path: string; nav: typeof NAV; close: () => void }) {
   return (
     <ul className="grid gap-1 py-3 sm:grid-cols-2">
       {nav.map((n) => {

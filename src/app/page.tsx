@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
-  Search, Wallet, MessageSquare, FileCheck2, ArrowRight,
+  Search, Wallet, MessageSquare, FileCheck2, ArrowRight, Briefcase, Check, Plus, Users,
 } from "lucide-react";
 import { CATEGORIES } from "@/lib/site";
-import { FeaturedServices } from "@/components/featured-services";
+import { GoHomeWhenSignedIn, HomeReviews } from "@/components/home-feed";
 import { SectionTitle } from "@/components/ui";
-import { LogoMark } from "@/components/logo";
+import { ThemeDots } from "@/components/look-panel";
+import { FAQ } from "@/lib/home-content";
 import { HeroOrbit } from "@/components/scene";
+import { hasContent } from "@/lib/server/public-data";
 
 const STEPS = [
   { icon: Search, title: "Find talent or post a brief", body: "Browse fixed-price services, or publish a project with your budget and deadline." },
@@ -16,69 +18,65 @@ const STEPS = [
   { icon: Wallet, title: "Approve and pay", body: "Review the delivery, request changes if needed, and complete the order when you are satisfied." },
 ];
 
+const WAYS = [
+  { role: "client", icon: Briefcase, strong: true, title: "I need work done", action: "Hire talent", points: ["Compare packages with clear prices and delivery times", "Or post a project and receive proposals", "Chat, files, revisions and approval in one place"] },
+  { role: "freelancer", icon: Users, strong: false, title: "I offer my skills", action: "Become a freelancer", points: ["Publish services with your own prices", "Send proposals on projects that match your skills", "Build a profile with reviews from real orders"] },
+];
+
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 const SLOGAN = ["Connect", "Grow", "Succeed"];
+const QUESTIONS = FAQ.slice(0, 5);
 const WRAP = "mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-12";
 
-export default function Home() {
-  const [lead, ...rest] = CATEGORIES.slice(0, 7);
+export default async function Home() {
+  const has = await hasContent();
   return (
     <>
-      {/* Hero: words on the left, picture on the right */}
-      <section className={`${WRAP} grid items-center gap-12 overflow-x-clip pb-4 pt-8 md:pb-8 md:pt-20 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] xl:gap-20`}>
-        <div className="min-w-0">
-          <h1 className="text-4xl font-bold leading-[1.04] tracking-tight sm:text-5xl md:text-6xl xl:text-7xl">
-            Find the right talent. <span className="flow-text">Get work done.</span>
-          </h1>
-          <p className="mt-6 max-w-xl text-lg text-muted xl:text-xl">
-            Mylance helps businesses discover skilled professionals, hire with confidence, manage projects and pay through a transparent marketplace.
-          </p>
-          <form action="/explore" role="search" className="glass search-pill mt-8 flex max-w-2xl items-center gap-2 rounded-full p-1.5 pl-5">
-            <Search size={18} className="shrink-0 text-muted" aria-hidden />
-            <label htmlFor="hero-q" className="sr-only">Search services and freelancers</label>
-            <input id="hero-q" name="q" type="search" placeholder="Search services or skills" className="min-w-0 flex-1 bg-transparent py-2.5 text-sm text-fg placeholder:text-muted focus:outline-none" />
-            <button type="submit" className="btn-primary shrink-0">Search</button>
-          </form>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link href="/explore" className="btn-primary">Explore Services <ArrowRight size={16} aria-hidden /></Link>
-            <Link href="/projects/new" className="btn-secondary">Start a Project</Link>
+      <GoHomeWhenSignedIn />
+      {/* The welcome panel: the slogan, the two ways in and the visitor's own colours */}
+      <section className={`${WRAP} pt-4 md:pt-6`} aria-labelledby="welcome">
+        <div className="welcome-panel relative isolate overflow-hidden rounded-4xl px-6 pb-8 pt-9 text-white sm:px-10 md:py-12 lg:px-14 xl:px-16">
+          <div aria-hidden className="absolute inset-y-0 left-0 -z-10 w-[200%] bg-[linear-gradient(110deg,var(--deep),var(--primary),var(--primary-hover),var(--deep),var(--primary),var(--primary-hover),var(--deep))] [animation:band-slide_24s_linear_infinite]" />
+          <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_left,rgba(255,255,255,0.25),transparent_60%)]" />
+          <div className="grid items-center gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
+            <div className="min-w-0">
+              <p className="text-xs font-semibold uppercase tracking-[0.25em] text-white/80 sm:text-sm">{SLOGAN.join(" · ")}</p>
+              <h1 id="welcome" className="mt-4 text-[2.6rem] font-bold leading-[1.02] tracking-tight sm:text-6xl xl:text-7xl">Your next project starts here.</h1>
+              <p className="mt-5 max-w-xl text-lg text-white/85 xl:text-xl">Find skilled people for your work, or find work for your skills. Agree on a price, build it together and get it done, all in one place.</p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Link href="/signup?role=client" className="btn h-12 bg-white px-6 text-[#141b25] hover:-translate-y-0.5">Hire talent <ArrowRight size={16} aria-hidden /></Link>
+                <Link href="/signup?role=freelancer" className="btn h-12 border border-white/50 px-6 text-white hover:-translate-y-0.5 hover:bg-white/10">Become a freelancer</Link>
+              </div>
+              <p className="mt-5 text-sm text-white/85">
+                Joining is free. Already have an account? <Link href="/login" className="font-semibold text-white underline underline-offset-4">Log in</Link>
+              </p>
+            </div>
+            <div className="min-w-0 px-5 py-4 sm:px-14 lg:px-2 lg:py-8"><HeroOrbit /></div>
+          </div>
+          <div className="mt-8 flex flex-col gap-3 border-t border-white/20 pt-6 md:flex-row md:items-center md:justify-between md:gap-8">
+            <p className="text-sm text-white/85"><strong className="block text-base text-white">Make yourself at home</strong>Pick the colours you like. The whole site follows.</p>
+            <ThemeDots label="Colour theme" />
           </div>
         </div>
-        <div className="min-w-0 px-6 py-6 sm:px-14 lg:px-0 lg:py-0">
-          <HeroOrbit />
-        </div>
       </section>
 
-      {/* Categories: one large tile and six smaller ones, across the full width */}
-      <section className={`${WRAP} pt-14 md:pt-24`} aria-labelledby="cats">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <SectionTitle id="cats" eyebrow="Categories" title="Popular categories" body="Start from a field and narrow down to the right person." />
-          <Link href="/categories" className="btn-secondary">View all categories <ArrowRight size={14} aria-hidden /></Link>
-        </div>
-        <ul className="mt-6 grid grid-cols-2 gap-3 sm:mt-10 sm:gap-4 lg:grid-cols-4 lg:grid-rows-2 xl:grid-cols-5">
-          <li className="col-span-2 lg:row-span-2">
-            <Link href={`/categories/${lead.slug}`} className="group relative flex h-full min-h-40 flex-col justify-end overflow-hidden rounded-3xl bg-gradient-to-br from-primary to-deep p-6 text-white sm:min-h-72 sm:p-8 transition-transform hover:-translate-y-1">
-              <span aria-hidden className="absolute -right-16 -top-16 h-72 w-72 rounded-full bg-[radial-gradient(closest-side,rgba(255,255,255,0.28),transparent)] transition-transform duration-700 group-hover:scale-125" />
-              <lead.icon size={36} className="relative text-white sm:h-11 sm:w-11" aria-hidden />
-              <span className="relative mt-4 text-2xl font-bold sm:mt-5 sm:text-3xl">{lead.name}</span>
-              <span className="relative mt-2 max-w-sm text-white/85">{lead.blurb}</span>
-              <span className="relative mt-5 inline-flex items-center gap-1 text-sm font-semibold">Browse <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" aria-hidden /></span>
-            </Link>
-          </li>
-          {rest.map((c, i) => (
-            <li key={c.slug} className={i >= 4 ? "hidden xl:block" : undefined}>
-              <Link href={`/categories/${c.slug}`} className="glass group flex h-full flex-col gap-2.5 rounded-3xl p-4 transition-transform sm:gap-3 sm:p-5 hover:-translate-y-1 hover:border-accent/50">
-                <span className="grid h-11 w-11 place-items-center rounded-2xl bg-primary/15 text-accent ring-1 ring-accent/25 transition-colors group-hover:bg-primary/30"><c.icon size={20} aria-hidden /></span>
-                <span className="font-semibold">{c.name}</span>
-                <span className="hidden text-sm text-muted sm:line-clamp-2">{c.blurb}</span>
-              </Link>
-            </li>
+      {/* The two ways in */}
+      <section className={`${WRAP} pt-14 md:pt-24`} aria-labelledby="ways">
+        <SectionTitle id="ways" eyebrow="Start here" title="What brings you to Mylance?" />
+        <div className="mt-6 grid gap-3 sm:mt-10 md:grid-cols-2 md:gap-5">
+          {WAYS.map((w) => (
+            <div key={w.role} className={`relative flex flex-col overflow-hidden rounded-4xl p-6 sm:p-8 lg:p-10 ${w.strong ? "bg-gradient-to-br from-primary to-deep text-white" : "card"}`}>
+              <span className={`grid h-12 w-12 place-items-center rounded-2xl ring-1 ${w.strong ? "bg-white/15 ring-white/25" : "bg-primary/15 text-accent ring-accent/25"}`}><w.icon size={22} aria-hidden /></span>
+              <h3 className="mt-5 text-2xl font-bold lg:text-3xl">{w.title}</h3>
+              <ul className={`mb-7 mt-4 space-y-3 ${w.strong ? "text-white/85" : "text-muted"}`}>
+                {w.points.map((t) => <li key={t} className="flex gap-3"><Check size={18} className={`mt-0.5 shrink-0 ${w.strong ? "text-white" : "text-accent"}`} aria-hidden />{t}</li>)}
+              </ul>
+              <Link href={`/signup?role=${w.role}`} className={`mt-auto self-start ${w.strong ? "btn bg-white text-[#141b25]" : "btn-primary"}`}>{w.action} <ArrowRight size={16} aria-hidden /></Link>
+            </div>
           ))}
-        </ul>
+        </div>
       </section>
-
-      <FeaturedServices className={`${WRAP} pt-14 md:pt-24`} />
 
       {/* How it works: title on the left, steps on the right */}
       <section className={`${WRAP} grid gap-6 pt-14 md:gap-12 md:pt-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] xl:gap-20`} aria-labelledby="how">
@@ -107,24 +105,38 @@ export default function Home() {
         </ol>
       </section>
 
-      {/* Closing band: slogan on the left, actions on the right */}
-      <section className={`${WRAP} pt-14 md:pt-24`} aria-labelledby="cta">
-        <div className="relative overflow-hidden rounded-4xl px-6 py-10 sm:px-8 sm:py-14 md:px-14">
-          <div aria-hidden className="absolute inset-y-0 left-0 w-[200%] bg-[linear-gradient(110deg,var(--deep),var(--primary),var(--primary-hover),var(--deep),var(--primary),var(--primary-hover),var(--deep))] [animation:band-slide_24s_linear_infinite]" />
-          <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(255,255,255,0.25),transparent_60%)]" />
-          <div className="relative flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex items-center gap-6">
-              <LogoMark className="hidden h-20 sm:inline-block" />
-              <div>
-                <p className="text-sm font-semibold uppercase tracking-[0.25em] text-white/80">{SLOGAN.join(" · ")}</p>
-                <h2 id="cta" className="mt-3 text-3xl font-bold tracking-tight text-white md:text-5xl">Your next project starts here.</h2>
-              </div>
-            </div>
-            <div className="flex shrink-0 flex-wrap gap-3">
-              <Link href="/signup?role=client" className="btn bg-white px-6 text-[#141b25] hover:-translate-y-0.5">Hire talent</Link>
-              <Link href="/signup?role=freelancer" className="btn border border-white/50 px-6 text-white hover:-translate-y-0.5 hover:bg-white/10">Become a freelancer</Link>
-            </div>
-          </div>
+      {/* Fields of work, open to everyone once there are services to find */}
+      {has.services && (
+        <section className={`${WRAP} pt-14 md:pt-24`} aria-labelledby="cats">
+          <SectionTitle id="cats" eyebrow="Categories" title="Whatever you need done" />
+          <ul className="mt-6 flex flex-wrap gap-2.5 sm:mt-8 sm:gap-3">
+            {CATEGORIES.map((c) => (
+              <li key={c.slug}>
+                <Link href={`/categories/${c.slug}`} className="card inline-flex items-center gap-2.5 !rounded-full px-4 py-2.5 text-sm font-medium transition-transform hover:-translate-y-0.5 sm:px-5 sm:py-3 sm:text-base">
+                  <c.icon size={18} className="text-accent" aria-hidden />{c.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <HomeReviews className={`${WRAP} pt-14 md:pt-24`} />
+
+      {/* First questions, then the way in once more */}
+      <section className={`${WRAP} grid gap-6 pt-14 md:gap-12 md:pt-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] xl:gap-20`} aria-labelledby="questions">
+        <div>
+          <SectionTitle id="questions" eyebrow="Good to know" title="Before you join" />
+          <Link href="/signup" className="btn-primary mt-6">Create your account <ArrowRight size={16} aria-hidden /></Link>
+        </div>
+        <div className="space-y-3">
+          {QUESTIONS.map((f) => (
+            <details key={f.q} className="card group p-5 sm:px-6">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold [&::-webkit-details-marker]:hidden">{f.q}<Plus size={18} className="shrink-0 text-accent transition-transform duration-300 group-open:rotate-45" aria-hidden /></summary>
+              <p className="mt-3 leading-7 text-muted">{f.a}</p>
+            </details>
+          ))}
+          <Link href="/faq" className="inline-flex items-center gap-1 pt-2 text-sm font-semibold text-accent hover:underline">All questions <ArrowRight size={14} aria-hidden /></Link>
         </div>
       </section>
     </>

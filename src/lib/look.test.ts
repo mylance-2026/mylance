@@ -45,8 +45,8 @@ describe("saved look", () => {
   const cases: (string | null)[] = [
     null, "", "not json", "null", "[]", "5", '"x"',
     '{"theme":"ocean","motion":"off"}', '{"theme":"auto","accent":"pink"}',
-    '{"theme":"\\"><script>alert(1)</script>","scene":"url(https://x)","font":7,"accent":null}',
-    '{"theme":"constructor","scene":"__proto__"}',
+    '{"theme":"\\"><script>alert(1)</script>","surface":"url(https://x)","font":7,"accent":null}',
+    '{"theme":"constructor","surface":"__proto__"}',
   ];
   it("ignores anything that is not on the lists", () => {
     for (const c of [cases[2], cases[9], cases[10]]) expect(parseLook(c)).toEqual(DEFAULT_LOOK);

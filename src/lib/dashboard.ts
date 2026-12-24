@@ -12,7 +12,7 @@ export const DASH: DashSection[] = [
   { slug: "orders", title: "Orders", icon: ShoppingBag, empty: { title: "No orders yet", body: "Orders you place or receive will be listed here with their status and deliveries.", action: { href: "/explore", label: "Find a service" } } },
   { slug: "projects", title: "Projects", icon: FolderKanban, empty: { title: "No projects yet", body: "Projects you publish, and the proposals you receive, appear here.", action: { href: "/projects/new", label: "Start a project" } } },
   { slug: "services", title: "My services", icon: Package, empty: { title: "No services yet", body: "Freelancers: create a service with Basic, Standard and Premium packages." } },
-  { slug: "earnings", title: "Earnings", icon: Wallet, empty: { title: "No earnings yet", body: "Completed orders and payout requests appear here." } },
+  { slug: "earnings", title: "Wallet", icon: Wallet, empty: { title: "Nothing in your wallet yet", body: "Money you earn and spend appears here." } },
   { slug: "reviews", title: "Reviews", icon: Star, empty: { title: "No reviews yet", body: "You can review the other party once an order is completed." } },
   { slug: "favourites", title: "Favourites", icon: Heart, empty: { title: "No favourites yet", body: "Services you save appear here." } },
   { slug: "messages", title: "Messages", icon: MessageSquare, empty: { title: "No conversations", body: "Conversations with clients or freelancers appear here." } },

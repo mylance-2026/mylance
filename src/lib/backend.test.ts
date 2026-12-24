@@ -7,6 +7,6 @@ describe("safeNext", () => {
   });
   it("refuses every way out of the site", () => {
     for (const bad of [null, "", "https://evil.example", "//evil.example", "/\\evil.example", "/\t/evil.example", "/\n/evil.example", "/\\\\evil.example", "javascript:alert(1)"])
-      expect(safeNext(bad), String(bad)).toBe("/dashboard");
+      expect(safeNext(bad), String(bad)).toBe("/home");
   });
 });
