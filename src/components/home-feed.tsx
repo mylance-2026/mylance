@@ -95,7 +95,7 @@ export function HomeFeed() {
   const actions = [
     ...(user.isClient || !sells ? [{ href: "/projects/new", icon: PenLine, title: "Post a project", body: "Say what you need and get proposals" }, { href: "/explore", icon: ShoppingBag, title: "Buy a service", body: "Fixed prices, ready to order" }] : []),
     ...(sells ? [{ href: "/projects", icon: FolderSearch, title: "Find a project", body: "Send a proposal to a client" }, { href: "/dashboard/services/new", icon: PackagePlus, title: "Publish a service", body: "Set your prices and packages" }] : []),
-    { href: "/dashboard", icon: LayoutDashboard, title: "My dashboard", body: "Orders, messages and earnings" },
+    { href: "/dashboard", icon: LayoutDashboard, title: "My dashboard", body: "Orders, messages and wallet" },
   ];
   const projectBlock = (
     <Block key="projects" id="open-projects" title="Open projects" link={{ href: "/projects", label: "All projects" }}>
