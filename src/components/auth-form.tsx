@@ -67,6 +67,7 @@ export function AuthForm({ mode: initial }: { mode: Mode }) {
   const [sentTo, setSentTo] = useState<string | null>(null);
   const dest = useRef<string | null>(null);
 
+  useEffect(() => { router.prefetch("/home"); }, [router]);
   useEffect(() => {
     if (ready && user) router.replace(dest.current ?? safeNext(nextParam()));
   }, [ready, user, router]);
@@ -248,7 +249,7 @@ function CheckEmail({ email }: { email: string }) {
         <GlassPanel className="flex flex-col items-center p-8 text-center">
           <span className="float-chip grid h-16 w-16 place-items-center rounded-2xl bg-gradient-to-br from-primary/40 to-primary/5 text-accent ring-1 ring-accent/40 shadow-[0_0_40px_-8px_var(--halo)]"><MailCheck size={28} aria-hidden /></span>
           <h1 className="mt-6 text-2xl font-semibold tracking-tight">Check your email</h1>
-          <p className="mt-3 text-sm text-muted">We sent a confirmation link to <strong className="text-fg">{email}</strong>. Open it to activate your account; it signs you in and takes you to your profile setup.</p>
+          <p className="mt-3 text-sm text-muted">We sent a confirmation link to <strong className="copyable text-fg">{email}</strong>. Open it to activate your account; it signs you in and takes you to your profile setup.</p>
           <p className="mt-4 text-xs text-muted">Nothing after a few minutes? Check your spam folder, or send it again.</p>
           <button type="button" onClick={resend} disabled={busy} className="btn-secondary mt-6">{busy ? <><span className="spinner" aria-hidden /> Sending…</> : "Send the link again"}</button>
         </GlassPanel>

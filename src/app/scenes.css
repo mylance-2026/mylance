@@ -36,7 +36,10 @@
 
 /* the coloured panel at the top of every page, with the circle at its right end */
 .page-band { position: relative; isolation: isolate; overflow: hidden; color: #fff; border-radius: calc(2rem * var(--r)); }
-.page-band > .orbits { --g1: #fff; --g2: #fff; --g3: #fff; inset: 50% 0 auto auto; width: 15rem; height: 15rem; margin: -7.5rem -1rem 0 0; opacity: 0.7; }
+/* the page header doesn't clip, so search suggestions can hang below it; its backdrop does */
+.page-band.page-top { overflow: visible; }
+.page-band:has(.search-list) { z-index: 30; }
+.page-band > .orbits, .band-clip > .orbits { --g1: #fff; --g2: #fff; --g3: #fff; inset: 50% 0 auto auto; width: 15rem; height: 15rem; margin: -7.5rem -1rem 0 0; opacity: 0.7; }
 .page-band .text-muted, .page-band .text-accent:not(.glossy-pill) { color: rgba(255,255,255,.88); }
 .page-band .btn-primary { background-color: #fff; color: #141b25; box-shadow: none; }
 .page-band .btn-secondary { background-color: rgba(255,255,255,.16); color: #fff; }
@@ -49,7 +52,7 @@
 /* phones: fewer moving pieces */
 @media (max-width: 767px) {
   .orbit-wide, .scene .orbit-arm { display: none; }
-  .page-band > .orbits { opacity: 0.4; }
+  .page-band > .orbits, .band-clip > .orbits { opacity: 0.4; }
   .orbit-token { width: 1.75rem; height: 1.75rem; left: -0.875rem; top: -0.875rem; }
   .scene .orbits { width: 19rem; height: 19rem; inset: -4rem -7rem auto auto; opacity: 0.6; }
 }

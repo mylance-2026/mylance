@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { claimAdminLocal } from "@/lib/data";
 import { DEMO, useSession } from "@/lib/demo/store";
 import { LIVE } from "@/lib/backend";
+import { BandSkeleton } from "./page-band";
 import { useResult } from "./toast";
 
 export function Loading() {
@@ -13,7 +14,7 @@ export function Loading() {
 }
 
 /** Client-side convenience only. The real backend enforces access on the server and in RLS. */
-export function RequireAuth({ admin, children }: { admin?: boolean; children: ReactNode }) {
+export function RequireAuth({ admin, large, children }: { admin?: boolean; large?: boolean; children: ReactNode }) {
   const { user, ready } = useSession();
   const router = useRouter();
   const path = usePathname();
@@ -21,7 +22,7 @@ export function RequireAuth({ admin, children }: { admin?: boolean; children: Re
   useEffect(() => {
     if (ready && !user) router.replace(`/login?next=${encodeURIComponent(path)}`);
   }, [ready, user, router, path]);
-  if (!ready || !user) return <Loading />;
+  if (!ready || !user) return <><BandSkeleton large={large} /><div className="mt-6"><Loading /></div></>;
   if (admin && !user.isAdmin)
     return (
       <div className="card mx-auto max-w-md space-y-4 p-8 text-center">

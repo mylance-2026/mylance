@@ -305,7 +305,6 @@ a.card:hover, .card-hover:hover {
 /* Hero search: a quiet lift when active instead of a ring */
 .search-pill { transition: background-color .3s ease, border-color .3s ease, box-shadow .4s ease; }
 .search-pill:focus-within {
-  border-color: color-mix(in srgb, var(--text-primary) 22%, transparent); background-color: color-mix(in srgb, var(--text-primary) 7%, transparent);
   box-shadow: 0 24px 60px -24px rgba(8,12,28,calc(0.95 * var(--shade))), 0 0 0 1px color-mix(in srgb, var(--text-primary) 6%, transparent), 0 0 40px -18px color-mix(in srgb, var(--accent) 55%, transparent);
 }
 
@@ -467,6 +466,12 @@ html[data-motion="off"] .reveal { opacity: 1; transform: none; }
 .look-opt:hover { background: var(--tint-strong); }
 .look-opt[aria-checked="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 
+/* search suggestions (components/search-box.tsx) */
+.search-box { position: relative; }
+.search-list { position: absolute; z-index: 40; top: calc(100% + .5rem); left: 0; right: 0; min-width: min(17rem, 80vw); padding: .4rem; text-align: left; color: var(--text-primary); background: var(--surface); border: 1px solid var(--edge); border-radius: calc(1.25rem * var(--r)); box-shadow: 0 24px 60px -20px var(--shadow); animation: vt-in .22s cubic-bezier(.22,1,.36,1); }
+.search-list li > * { display: flex; width: 100%; align-items: center; gap: .65rem; padding: .7rem .85rem; font-size: .875rem; border-radius: calc(.9rem * var(--r)); }
+.search-list li[aria-selected="true"] > * { background: var(--tint-strong); }
+
 /* ================= Moving between pages =================
    The old page fades out, the new one glides in, and the coloured panel travels from its old place
    to its new one (components/page-transition.tsx and page-band.tsx). */
@@ -478,8 +483,8 @@ html[data-motion="off"] .reveal { opacity: 1; transform: none; }
 ::view-transition-new(site-header), ::view-transition-new(tab-bar) { animation: none; }
 ::view-transition-old(.page-out) { animation: vt-out .16s ease-in both; }
 ::view-transition-new(.page-in) { animation: vt-in .42s cubic-bezier(.22,1,.36,1) .08s both; }
-::view-transition-group(.band) { animation-duration: .55s; animation-timing-function: cubic-bezier(.22,1,.36,1); overflow: clip; border-radius: calc(2rem * var(--r)); }
-::view-transition-old(.band), ::view-transition-new(.band) { width: 100%; height: 100%; object-fit: cover; object-position: 0 0; }
+::view-transition-group(.band) { animation-duration: .55s; animation-timing-function: cubic-bezier(.22,1,.36,1); overflow: clip; border-radius: calc(2rem * var(--r)); z-index: 2; background: linear-gradient(110deg, var(--deep), var(--primary)); }
+::view-transition-old(.band), ::view-transition-new(.band) { width: auto; height: auto; } /* words keep their size while the panel changes shape */
 ::view-transition-old(.band) { animation-duration: .25s; }
 ::view-transition-new(.band) { animation-duration: .4s; }
 @keyframes vt-out { to { opacity: 0; transform: translateY(-8px); } }
@@ -495,7 +500,7 @@ html[data-motion="off"]::view-transition-group(*), html[data-motion="off"]::view
    copy stays selectable: anything they type, messages, descriptions and other text written by
    people (always "whitespace-pre-*"), tables with references, email addresses and legal pages. */
 body { -webkit-user-select: none; user-select: none; }
-input, textarea, select, [contenteditable], .copyable, .whitespace-pre-line, .whitespace-pre-wrap, td, a[href^="mailto:"] { -webkit-user-select: text; user-select: text; }
+input, textarea, select, [contenteditable], .copyable, dl, .tabular-nums, .whitespace-pre-line, .whitespace-pre-wrap, td, a[href^="mailto:"] { -webkit-user-select: text; user-select: text; }
 a, img { -webkit-user-drag: none; }
 
 /* ================= Made for phones =================

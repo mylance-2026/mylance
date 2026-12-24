@@ -51,7 +51,7 @@ export function EarningView({ db, user, now }: { db: Db; user: User; now: Date }
           <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
             <div>
               <h2 className="text-sm text-muted">{chart === "balance" ? "Balance you can withdraw" : range === "all" ? "Earned in total" : `Earned in the last ${period}`}</h2>
-              <p className="mt-1 text-4xl font-bold tracking-tight sm:text-5xl">{eur(chart === "balance" ? b.available : earnedNow)}</p>
+              <p className="copyable mt-1 text-4xl font-bold tracking-tight sm:text-5xl">{eur(chart === "balance" ? b.available : earnedNow)}</p>
               {chart === "balance" && estimate && b.available > 0 && <p className="mt-1 text-sm text-accent">{estimate} at today&apos;s rate</p>}
               {chart === "earned" && <div className="mt-1"><Trend now={earnedNow} before={earnedBefore} period={period} /></div>}
             </div>

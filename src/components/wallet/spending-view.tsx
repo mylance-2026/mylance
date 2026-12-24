@@ -28,7 +28,7 @@ export function SpendingView({ db, user, now }: { db: Db; user: User; now: Date 
     return (
       <section className="card px-6 py-12 text-center">
         <p className="text-sm text-muted">You have spent</p>
-        <p className="mt-1 text-5xl font-bold tracking-tight">{eur(0)}</p>
+        <p className="copyable mt-1 text-5xl font-bold tracking-tight">{eur(0)}</p>
         <p className="mx-auto mt-4 max-w-md text-sm text-muted">When you pay for an order, it shows here with the price, the service fee and where your money is.</p>
         <Link href="/explore" className="btn-primary mt-6">Find a service</Link>
       </section>
@@ -49,7 +49,7 @@ export function SpendingView({ db, user, now }: { db: Db; user: User; now: Date 
       <RangePicker value={range} onChange={(v) => { setRange(v); setLimit(PAGE); }} />
       <section className="card p-4 sm:p-6">
         <h2 className="text-sm text-muted">{range === "all" ? "You have spent in total" : `You spent in the last ${period}`}</h2>
-        <p className="mt-1 text-4xl font-bold tracking-tight sm:text-5xl">{eur(spent)}</p>
+        <p className="copyable mt-1 text-4xl font-bold tracking-tight sm:text-5xl">{eur(spent)}</p>
         <div className="mb-5 mt-1"><Trend now={spent} before={r.prevFrom ? sum(r.prevFrom, r.from) : null} period={period} neutral /></div>
         <MoneyChart data={buckets(s.moves, r.from, now, r.bars)} unit={r.bars} kind="bars" currency={CUR} label="What you spent over time" inLabel="Spent" />
       </section>

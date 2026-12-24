@@ -81,7 +81,7 @@ export default function Messages() {
       <div className="card grid min-h-[30rem] md:grid-cols-[260px_minmax(0,1fr)]">
         <aside aria-label="Conversations" className={`border-b border-line p-4 md:border-b-0 md:border-r ${current ? "hidden md:block" : ""}`}>
           <label htmlFor="cs" className="sr-only">Search conversations</label>
-          <input id="cs" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search conversations" className="input" />
+          <input id="cs" type="search" autoComplete="off" spellCheck={false} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search conversations" className="input" />
           {list.length === 0 ? <p className="mt-6 text-center text-sm text-muted">No conversations yet. Use “Contact seller” on a service or “Message” on an order.</p> : (
             <ul className="mt-4 space-y-1">
               {list.map((c) => (

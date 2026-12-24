@@ -20,15 +20,22 @@ export function SharedBand({ children }: { children: ReactNode }) {
   return <ViewTransition name="page-band" share="band" default="none">{children}</ViewTransition>;
 }
 
+/** The panel while a page is still loading, so it glides in first and the words follow. */
+export function BandSkeleton({ large }: { large?: boolean }) {
+  return <SharedBand><div aria-hidden className={`page-band ${large ? "h-44 md:h-52" : "mb-6 h-28"}`}><BandBackdrop /></div></SharedBand>;
+}
+
 /** The top of every page inside the site: the front page's coloured panel, in a smaller size. */
 export function PageBand({ title, subtitle, eyebrow, icon: Icon, actions, children, large }: {
   title: ReactNode; subtitle?: ReactNode; eyebrow?: string; icon?: LucideIcon; actions?: ReactNode; children?: ReactNode; large?: boolean;
 }) {
   return (
     <SharedBand>
-      <header className={`page-band ${large ? "px-6 py-8 sm:px-10 md:py-12 lg:px-14" : "mb-6 px-5 py-6 sm:px-7 sm:py-7"}`}>
-        <BandBackdrop />
-        <Orbits id="band" inner />
+      <header className={`page-band page-top ${large ? "px-6 py-8 sm:px-10 md:py-12 lg:px-14" : "mb-6 px-5 py-6 sm:px-7 sm:py-7"}`}>
+        <div aria-hidden className="band-clip absolute inset-0 -z-10 overflow-hidden rounded-[inherit]">
+          <BandBackdrop />
+          <Orbits id="band" inner />
+        </div>
         <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-5">
           <div className="flex min-w-0 max-w-3xl items-center gap-4 sm:gap-5">
             {Icon && <span aria-hidden className={`hidden shrink-0 place-items-center rounded-2xl bg-white/15 ring-1 ring-white/25 sm:grid ${large ? "h-16 w-16" : "h-13 w-13"}`}><Icon size={large ? 28 : 23} strokeWidth={1.8} /></span>}

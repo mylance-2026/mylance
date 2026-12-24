@@ -2,14 +2,15 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { ArrowRight, FolderSearch, LayoutDashboard, PackageCheck, PackagePlus, PenLine, Search, ShoppingBag, Star, Users } from "lucide-react";
 import { useDb, useSession } from "@/lib/demo/store";
 import { CategoryGrid } from "./category-grid";
 import { ProjectCard, StatusBadge } from "./cards";
 import { FeaturedServices } from "./featured-services";
 import { Loading } from "./guards";
-import { PageBand } from "./page-band";
+import { BandSkeleton, PageBand } from "./page-band";
+import { SearchBox, serviceSuggestions } from "./search-box";
 import { EmptyState, SectionTitle } from "./ui";
 
 /** The welcome page is for visitors; people who are signed in go straight to their own page. */
@@ -87,7 +88,9 @@ const DONE = ["completed", "cancelled", "refunded"];
 /** The page people land on after signing in: search, their work in progress, projects and services. */
 export function HomeFeed() {
   const { db, user } = useSession();
-  if (!db.ready || !user) return <Loading />;
+  const router = useRouter();
+  const [q, setQ] = useState("");
+  if (!db.ready || !user) return <><BandSkeleton large /><div className="mt-6"><Loading /></div></>;
   const orders = db.orders.filter((o) => (o.clientId === user.id || o.freelancerId === user.id) && !DONE.includes(o.status))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 3);
   const projects = db.projects.filter((p) => p.status === "published" && p.ownerId !== user.id)
@@ -109,10 +112,10 @@ export function HomeFeed() {
   return (
     <>
       <PageBand large title={<>Hi {user.name.split(" ")[0]}, what&apos;s next?</>} subtitle="Pick up where you left off, or start something new.">
-        <form action="/explore" role="search" className="search-pill mt-6 bg-surface text-fg flex max-w-2xl items-center gap-2 rounded-full p-1.5 pl-5">
+        <form action="/explore" role="search" autoComplete="off" onSubmit={(e) => { e.preventDefault(); router.push(q.trim() ? `/explore?q=${encodeURIComponent(q.trim())}` : "/explore"); }} className="search-pill mt-6 bg-surface text-fg flex max-w-2xl items-center gap-2 rounded-full p-1.5 pl-5">
           <Search size={18} className="shrink-0 text-muted" aria-hidden />
           <label htmlFor="home-q" className="sr-only">Search services and freelancers</label>
-          <input id="home-q" name="q" type="search" placeholder="Search services or skills" className="min-w-0 flex-1 bg-transparent py-2.5 text-sm text-fg placeholder:text-muted focus:outline-none" />
+          <SearchBox id="home-q" name="q" value={q} onChange={setQ} {...serviceSuggestions(db)} ready={db.ready} onPickSkill={(s) => router.push(`/explore?q=${encodeURIComponent(s)}`)} placeholder="Search services or skills" className="w-full bg-transparent py-2.5 text-sm text-fg placeholder:text-muted focus:outline-none" />
           <button type="submit" className="btn-primary shrink-0">Search</button>
         </form>
       </PageBand>

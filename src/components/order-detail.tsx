@@ -52,7 +52,7 @@ export function OrderDetail({ id }: { id: string }) {
 
   return (
     <div className="space-y-6">
-      <PageBand eyebrow="Order" title={o.title} actions={<StatusBadge status={s} />} />
+      <PageBand eyebrow="Order" title={<span className="copyable">{o.title}</span>} actions={<StatusBadge status={s} />} />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="space-y-6">
           <section className="card p-6">

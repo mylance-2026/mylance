@@ -8,6 +8,7 @@ import { isPublic } from "@/lib/data";
 import { minorUnitExponent } from "@/lib/domain/money";
 import { EmptyState } from "@/components/ui";
 import { ServiceCard } from "@/components/cards";
+import { SearchBox, serviceSuggestions } from "@/components/search-box";
 import { Loading } from "@/components/guards";
 import { useQueryParam } from "@/lib/use-query";
 import { Pager, pageCount, paginate, usePage } from "@/components/pager";
@@ -50,9 +51,9 @@ export function ExploreClient({ initialCategory }: { initialCategory?: string })
 
   return (
     <div className="mx-auto grid max-w-[1440px] gap-5 px-4 py-4 sm:px-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-8 lg:px-12 lg:py-10">
-      <form role="search" onSubmit={(e) => e.preventDefault()} className="h-fit space-y-4 lg:card lg:space-y-5 lg:p-5">
+      <form role="search" autoComplete="off" onSubmit={(e) => e.preventDefault()} className="h-fit space-y-4 lg:card relative z-10 lg:space-y-5 lg:p-5">
         <div className="flex items-end gap-2">
-          <div className="flex-1"><label htmlFor="q" className="label">Keyword</label><input id="q" type="search" value={q} onChange={(e) => setQ(e.target.value)} className="input" placeholder="e.g. logo design" /></div>
+          <div className="flex-1"><label htmlFor="q" className="label">Keyword</label><SearchBox id="q" value={q} onChange={setQ} {...serviceSuggestions(db)} ready={db.ready} placeholder="Search services or skills" /></div>
           <button type="button" onClick={() => setShowFilters((v) => !v)} aria-expanded={showFilters} aria-controls="more-filters" className="btn-secondary h-[46px] shrink-0 !px-4 lg:hidden">
             <SlidersHorizontal size={16} aria-hidden /> Filters{[cat, min, max, days].filter(Boolean).length > 0 ? ` (${[cat, min, max, days].filter(Boolean).length})` : ""}
           </button>
@@ -89,7 +90,7 @@ export function ExploreClient({ initialCategory }: { initialCategory?: string })
       </form>
       <section aria-label="Results">
         {!db.ready ? <Loading /> : rows.length === 0 ? (
-          <EmptyState icon={PackageSearch} title="No services found" body={db.services.some(isPublic) ? "Try changing or clearing your filters." : "Services will be listed here when freelancers publish them."} action={{ href: "/dashboard/services/new", label: "Publish a service" }} />
+          <EmptyState icon={PackageSearch} title={(qd ?? urlQ).trim() ? "We don't have that yet" : "No services found"} body={(qd ?? urlQ).trim() ? `Nothing on Mylance matches "${(qd ?? urlQ).trim()}" right now.` : db.services.some(isPublic) ? "Try changing or clearing your filters." : "Services will be listed here when freelancers publish them."} action={{ href: "/dashboard/services/new", label: "Publish a service" }} />
         ) : (
           <>
             <p className="mb-4 text-sm text-muted" aria-live="polite">{rows.length} service{rows.length === 1 ? "" : "s"}</p>

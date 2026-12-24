@@ -37,7 +37,7 @@ export default function Orders() {
           {rows.map((o) => (
             <li key={o.id}>
               <Link href={`/dashboard/orders/${o.id}`} className="card flex flex-wrap items-center justify-between gap-3 p-5">
-                <div><p className="font-semibold">{o.title}</p><p className="text-sm text-muted">{o.clientId === user?.id ? "Freelancer" : "Client"}: {name(o.clientId === user?.id ? o.freelancerId : o.clientId)}</p></div>
+                <div><p className="copyable font-semibold">{o.title}</p><p className="text-sm text-muted">{o.clientId === user?.id ? "Freelancer" : "Client"}: {name(o.clientId === user?.id ? o.freelancerId : o.clientId)}</p></div>
                 <div className="flex items-center gap-4"><span className="text-sm">{money(o.baseMinor, o.currency)}</span><StatusBadge status={o.status} /></div>
               </Link>
             </li>

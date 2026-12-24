@@ -20,7 +20,7 @@ function Table({ title, columns, rows, empty }: { title: string; columns: string
   return (
     <>
       <PageBand icon={ADMIN.find((a) => a.title === title)?.icon} eyebrow="Admin" title={title}
-        actions={<div><label htmlFor="s" className="sr-only">Search {title}</label><input id="s" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Search ${title.toLowerCase()}`} className="input" /></div>} />
+        actions={<div><label htmlFor="s" className="sr-only">Search {title}</label><input id="s" type="search" autoComplete="off" spellCheck={false} value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Search ${title.toLowerCase()}`} className="input" /></div>} />
       <div className="card overflow-x-auto">
         <table className="w-full text-left text-sm">
           <caption className="sr-only">{title}</caption>

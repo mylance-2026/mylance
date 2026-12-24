@@ -51,7 +51,7 @@ export default function Home() {
                 Joining is free. Already have an account? <Link href="/login" className="font-semibold text-white underline underline-offset-4">Log in</Link>
               </p>
             </div>
-            <div className="min-w-0 px-9 pb-3 pt-2 max-lg:order-first sm:px-14 lg:px-2 lg:py-8"><HeroOrbit /></div>
+            <div className="min-w-0 px-9 pb-6 pt-2 max-lg:order-first sm:px-14 lg:px-2 lg:py-8"><HeroOrbit /></div>
           </div>
           <div className="mt-6 flex flex-col gap-3 border-t border-white/20 pt-5 md:mt-8 md:pt-6 md:flex-row md:items-center md:justify-between md:gap-8">
             <p className="text-sm text-white/85"><strong className="block text-base text-white">Make yourself at home</strong>Pick the colours you like. The whole site follows.</p>
