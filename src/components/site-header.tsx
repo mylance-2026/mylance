@@ -6,7 +6,7 @@ import { Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode 
 import { Bell, Menu, MessageCircle, X } from "lucide-react";
 import { Logo } from "./logo";
 import { LookButton } from "./look-panel";
-import { NAV } from "@/lib/site";
+import { NAV, VISITOR_NAV } from "@/lib/site";
 import { useSession } from "@/lib/demo/store";
 import { logOut } from "@/lib/auth";
 import { useResult } from "./toast";
@@ -26,6 +26,7 @@ export function SiteHeader() {
     ? db.convs.filter((c) => c.a === user.id || c.b === user.id)
         .reduce((n, c) => n + c.messages.filter((m) => m.from !== user.id && (!c.reads[user.id] || m.at > c.reads[user.id])).length, 0)
     : 0;
+  const links = user ? NAV : VISITOR_NAV;
   const out = async () => { toast(await logOut(), "Logged out."); setOpen(false); router.push("/"); };
 
   const account = !ready ? <span className="h-10 w-44" aria-hidden /> : user ? (
@@ -51,9 +52,9 @@ export function SiteHeader() {
   return (
     <header className={`liquid-glass glass-bar sticky top-3 z-40 mx-3 mt-3 !rounded-[calc(2rem*var(--r))] md:mx-auto md:w-[calc(100%-3rem)] md:max-w-[1344px] lg:w-[calc(100%-6rem)]`}>
       <div className="grid h-16 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 pl-7 pr-3 md:pl-8 md:pr-3">
-        <Logo mark={false} />
-        <nav aria-label="Primary" className="hidden min-w-0 justify-center overflow-hidden xl:flex">
-          <Suspense fallback={<DesktopLinks path="" />}><WithPath>{(p) => <DesktopLinks path={p} />}</WithPath></Suspense>
+        <Logo mark={false} href={user ? "/home" : "/"} />
+        <nav aria-label="Primary" className={`hidden min-w-0 justify-center overflow-hidden transition-opacity duration-300 xl:flex ${ready ? "" : "opacity-0"}`}>
+          <Suspense fallback={<DesktopLinks key={links[0].href} nav={links} path="" />}><WithPath>{(p) => <DesktopLinks key={links[0].href} nav={links} path={p} />}</WithPath></Suspense>
         </nav>
         <div className="col-start-3 flex items-center justify-end gap-2.5">
         <LookButton />
@@ -72,7 +73,7 @@ export function SiteHeader() {
       </div>
       {open && (
         <nav id="mobile-nav" aria-label="Mobile" className="swap mx-3 border-t border-line px-2 pb-4 xl:hidden">
-          <Suspense fallback={<MobileLinks path="" close={() => setOpen(false)} />}><WithPath>{(p) => <MobileLinks path={p} close={() => setOpen(false)} />}</WithPath></Suspense>
+          <Suspense fallback={<MobileLinks nav={links} path="" close={() => setOpen(false)} />}><WithPath>{(p) => <MobileLinks nav={links} path={p} close={() => setOpen(false)} />}</WithPath></Suspense>
           <div className="flex flex-wrap items-center gap-3" onClick={(e) => { if ((e.target as HTMLElement).closest("a")) setOpen(false); }}>{account}</div>
         </nav>
       )}
@@ -87,13 +88,13 @@ function WithPath({ children }: { children: (path: string) => ReactNode }) {
   return <>{children(usePathname() ?? "")}</>;
 }
 
-function DesktopLinks({ path }: { path: string }) {
+function DesktopLinks({ path, nav }: { path: string; nav: typeof NAV }) {
   const listRef = useRef<HTMLUListElement>(null);
   const linkRefs = useRef<(HTMLAnchorElement | null)[]>([]);
   const [hover, setHover] = useState<number | null>(null);
   const [glide, setGlide] = useState<{ x: number; w: number } | null>(null);
   const [animate, setAnimate] = useState(false);
-  const current = NAV.findIndex((n) => isActive(path, n.href));
+  const current = nav.findIndex((n) => isActive(path, n.href));
   const target = hover ?? (current >= 0 ? current : null);
 
   // Measure the option the highlight should sit on; re-measure when the bar resizes.
@@ -124,7 +125,7 @@ function DesktopLinks({ path }: { path: string }) {
         className={`nav-glide ${target !== null && target === current ? "is-current" : ""} ${animate ? "" : "no-anim"}`}
         style={{ transform: `translateX(${glide?.x ?? 0}px)`, width: glide?.w ?? 0, opacity: glide ? 1 : 0 }}
       />
-      {NAV.map((n, i) => {
+      {nav.map((n, i) => {
         const on = i === current;
         const lit = i === target;
         return (
@@ -147,10 +148,10 @@ function DesktopLinks({ path }: { path: string }) {
   );
 }
 
-function MobileLinks({ path, close }: { path: string; close: () => void }) {
+function MobileLinks({ path, nav, close }: { path: string; nav: typeof NAV; close: () => void }) {
   return (
     <ul className="grid gap-1 py-3 sm:grid-cols-2">
-      {NAV.map((n) => {
+      {nav.map((n) => {
         const on = isActive(path, n.href);
         return (
           <li key={n.href}>

@@ -17,7 +17,7 @@ function Bar({ pathname }: { pathname: string }) {
         .reduce((n, c) => n + c.messages.filter((m) => m.from !== user.id && (!c.reads[user.id] || m.at > c.reads[user.id])).length, 0)
     : 0;
   const tabs: Tab[] = [
-    { href: "/", label: "Home", icon: Home, match: (p) => p === "/" },
+    { href: user ? "/home" : "/", label: "Home", icon: Home, match: (p) => p === "/" || p === "/home" },
     { href: "/explore", label: "Explore", icon: Search, match: (p) => p.startsWith("/explore") || p.startsWith("/categories") || p.startsWith("/services") },
     { href: "/projects", label: "Projects", icon: Briefcase, match: (p) => p.startsWith("/projects") },
     { href: user ? "/dashboard/messages" : "/login?next=/dashboard/messages", label: "Messages", icon: MessageCircle, match: (p) => p.startsWith("/dashboard/messages") },

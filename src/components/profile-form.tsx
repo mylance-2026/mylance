@@ -36,7 +36,7 @@ export function ProfileForm({ onboarding }: { onboarding?: boolean }) {
       ...(onboarding ? { isClient: type !== "freelancer", isFreelancer: type !== "client" } : {}),
     });
     setBusy(false);
-    if (toast(r, onboarding ? "Profile saved." : "Changes saved.") && onboarding) router.push("/dashboard");
+    if (toast(r, onboarding ? "Profile saved." : "Changes saved.") && onboarding) router.push("/home");
   };
 
   return (
@@ -78,7 +78,7 @@ export function ProfileForm({ onboarding }: { onboarding?: boolean }) {
       {!onboarding && <PortfolioEditor />}
       <div className="flex flex-wrap gap-3">
         <button type="submit" disabled={busy} className="btn-primary">{busy ? "Saving…" : onboarding ? "Finish" : "Save changes"}</button>
-        {onboarding && <button type="button" onClick={() => router.push("/dashboard")} className="btn-secondary">Do this later</button>}
+        {onboarding && <button type="button" onClick={() => router.push("/home")} className="btn-secondary">Do this later</button>}
       </div>
       {!onboarding && (
         <section className="card space-y-3 p-6">

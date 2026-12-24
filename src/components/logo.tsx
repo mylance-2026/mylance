@@ -26,9 +26,9 @@ export function Wordmark({ className = "" }: { className?: string }) {
   return <span translate="no" className={`wordmark notranslate ${className}`}>mylance</span>;
 }
 
-export function Logo({ mark = true }: { mark?: boolean }) {
+export function Logo({ mark = true, href = "/" }: { mark?: boolean; href?: string }) {
   return (
-    <Link href="/" translate="no" className="notranslate inline-flex shrink-0 items-center gap-2.5" aria-label="Mylance home">
+    <Link href={href} translate="no" className="notranslate inline-flex shrink-0 items-center gap-2.5" aria-label="Mylance home">
       {mark && <LogoMark className="h-8" priority />}
       <span className={`wordmark leading-none ${mark ? "text-[1.55rem]" : "text-[1.7rem] translate-y-[-1px]"}`}>mylance</span>
     </Link>

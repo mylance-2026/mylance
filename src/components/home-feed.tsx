@@ -1,0 +1,119 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, type ReactNode } from "react";
+import { ArrowRight, FolderSearch, LayoutDashboard, PackagePlus, PenLine, Search, ShoppingBag, Star } from "lucide-react";
+import { useDb, useSession } from "@/lib/demo/store";
+import { CategoryGrid } from "./category-grid";
+import { ProjectCard, StatusBadge } from "./cards";
+import { FeaturedServices } from "./featured-services";
+import { Loading } from "./guards";
+import { EmptyState, SectionTitle } from "./ui";
+
+/** The welcome page is for visitors; people who are signed in go straight to their own page. */
+export function GoHomeWhenSignedIn() {
+  const { user, ready } = useSession();
+  const router = useRouter();
+  useEffect(() => { if (ready && user) router.replace("/home"); }, [ready, user, router]);
+  return null;
+}
+
+/** What clients and freelancers wrote about each other. Shows nothing at all until real reviews exist. */
+export function HomeReviews({ className }: { className?: string }) {
+  const db = useDb();
+  const rows = db.reviews.filter((r) => r.text.trim()).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 3);
+  if (rows.length === 0) return null;
+  const average = db.reviews.reduce((n, r) => n + r.rating, 0) / db.reviews.length;
+  return (
+    <section className={className} aria-labelledby="reviews">
+      <SectionTitle id="reviews" eyebrow="Reviews" title="What people say" body={`${average.toFixed(1)} out of 5, from ${db.reviews.length} ${db.reviews.length === 1 ? "review" : "reviews"} of real orders.`} />
+      <ul className="mt-6 grid gap-3 sm:mt-10 sm:gap-4 md:grid-cols-3">
+        {rows.map((r) => (
+          <li key={r.id} className="card flex flex-col gap-4 p-6">
+            <span className="flex gap-1 text-accent" role="img" aria-label={`${r.rating} out of 5`}>
+              {Array.from({ length: 5 }, (_, i) => <Star key={i} size={16} className={i < r.rating ? "fill-current" : "opacity-30"} aria-hidden />)}
+            </span>
+            <p className="line-clamp-5 leading-7">{r.text}</p>
+            <p className="mt-auto text-sm text-muted">{db.users.find((u) => u.id === r.fromId)?.name ?? "Mylance member"}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function Block({ id, title, link, children }: { id: string; title: string; link: { href: string; label: string }; children: ReactNode }) {
+  return (
+    <section className="mt-12 md:mt-16" aria-labelledby={id}>
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+        <h2 id={id} className="text-2xl font-bold tracking-tight md:text-3xl">{title}</h2>
+        <Link href={link.href} className="inline-flex items-center gap-1 text-sm font-semibold text-accent hover:underline">{link.label} <ArrowRight size={14} aria-hidden /></Link>
+      </div>
+      {children}
+    </section>
+  );
+}
+
+const DONE = ["completed", "cancelled", "refunded"];
+
+/** The page people land on after signing in: search, their work in progress, projects and services. */
+export function HomeFeed() {
+  const { db, user } = useSession();
+  if (!db.ready || !user) return <Loading />;
+  const orders = db.orders.filter((o) => (o.clientId === user.id || o.freelancerId === user.id) && !DONE.includes(o.status))
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 3);
+  const projects = db.projects.filter((p) => p.status === "published" && p.ownerId !== user.id)
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 4);
+  const sells = user.isFreelancer;
+  const actions = [
+    ...(user.isClient || !sells ? [{ href: "/projects/new", icon: PenLine, title: "Post a project", body: "Say what you need and get proposals" }, { href: "/explore", icon: ShoppingBag, title: "Buy a service", body: "Fixed prices, ready to order" }] : []),
+    ...(sells ? [{ href: "/projects", icon: FolderSearch, title: "Find a project", body: "Send a proposal to a client" }, { href: "/dashboard/services/new", icon: PackagePlus, title: "Publish a service", body: "Set your prices and packages" }] : []),
+    { href: "/dashboard", icon: LayoutDashboard, title: "My dashboard", body: "Orders, messages and earnings" },
+  ];
+  const projectBlock = (
+    <Block key="projects" id="open-projects" title="Open projects" link={{ href: "/projects", label: "All projects" }}>
+      {projects.length === 0
+        ? <EmptyState icon={FolderSearch} title="No open projects right now" body="New projects from clients show up here." action={{ href: "/projects/new", label: "Post a project" }} />
+        : <ul className="grid gap-4 md:grid-cols-2">{projects.map((p) => <li key={p.id}><ProjectCard p={p} /></li>)}</ul>}
+    </Block>
+  );
+  const serviceBlock = <Block key="services" id="new-services" title="New services" link={{ href: "/explore", label: "All services" }}><FeaturedServices /></Block>;
+  return (
+    <>
+      <h1 className="text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl">Hi {user.name.split(" ")[0]}, <span className="text-gradient">what&apos;s next?</span></h1>
+      <form action="/explore" role="search" className="glass search-pill mt-6 flex max-w-2xl items-center gap-2 rounded-full p-1.5 pl-5">
+        <Search size={18} className="shrink-0 text-muted" aria-hidden />
+        <label htmlFor="home-q" className="sr-only">Search services and freelancers</label>
+        <input id="home-q" name="q" type="search" placeholder="Search services or skills" className="min-w-0 flex-1 bg-transparent py-2.5 text-sm text-fg placeholder:text-muted focus:outline-none" />
+        <button type="submit" className="btn-primary shrink-0">Search</button>
+      </form>
+      <ul className={`mt-8 grid grid-cols-2 gap-3 sm:gap-4 ${actions.length > 3 ? "lg:grid-cols-5" : "lg:grid-cols-3"}`}>
+        {actions.map((a, i) => (
+          <li key={a.title} className={i === actions.length - 1 && actions.length % 2 ? "col-span-2 lg:col-span-1" : undefined}>
+            <Link href={a.href} className="card flex h-full flex-col p-4 transition-transform hover:-translate-y-1 sm:p-5">
+              <span className="grid h-10 w-10 place-items-center rounded-2xl bg-primary/15 text-accent ring-1 ring-accent/25"><a.icon size={19} aria-hidden /></span>
+              <span className="mt-4 font-semibold">{a.title}</span>
+              <span className="mt-1 text-sm text-muted">{a.body}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      {orders.length > 0 && (
+        <Block id="my-orders" title="In progress" link={{ href: "/dashboard/orders", label: "All my orders" }}>
+          <ul className="grid gap-3 md:grid-cols-3 md:gap-4">
+            {orders.map((o) => (
+              <li key={o.id}>
+                <Link href={`/dashboard/orders/${o.id}`} className="card flex h-full flex-col items-start gap-3 p-5 transition-transform hover:-translate-y-0.5">
+                  <StatusBadge status={o.status} /><span className="font-semibold">{o.title}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Block>
+      )}
+      {sells ? [projectBlock, serviceBlock] : [serviceBlock, projectBlock]}
+      <Block id="home-cats" title="Categories" link={{ href: "/categories", label: "All categories" }}><CategoryGrid /></Block>
+    </>
+  );
+}
