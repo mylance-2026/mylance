@@ -207,3 +207,34 @@ describe("content", () => {
     expect(await q("select relname from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r' and not c.relrowsecurity")).toHaveLength(0);
   });
 });
+
+describe("visitor statistics", () => {
+  const count = (kind: string, visit: boolean, source = "google.com") => q("select count_view('/', $1, 'phone', $2, $3)", [source, kind, visit]);
+  it("adds views up into daily totals that only an admin can read", async () => {
+    await root();
+    await count("person", true); await count("person", false); await count("unsure", true); await count("bot", false, "googlebot");
+    expect(await q("select * from site_stats")).toHaveLength(3);
+    // boss switched on two-step login above, so needs a passed second step
+    await as("boss", "aal2");
+    const [{ r }] = await q<{ r: { days: Record<string, number>[]; pages: unknown[]; sources: unknown[]; bots: unknown[] } }>("select visitor_report(7) r");
+    expect(r.days).toHaveLength(7);
+    expect(r.days[6]).toMatchObject({ visits: 1, views: 2, unsure: 1, bots: 1 });
+    expect(r.pages).toEqual([{ name: "/", count: 2 }]);
+    expect(r.sources).toEqual([{ name: "google.com", count: 1 }]);
+    expect(r.bots).toEqual([{ name: "googlebot", count: 1 }]);
+  });
+  it("is closed to everyone else", async () => {
+    for (const who of [null, "eve"]) {
+      await as(who);
+      await fails(q("select * from site_stats"), /permission denied/);
+      await fails(count("person", true), /permission denied/);
+      await as(who);
+      await fails(q("select visitor_report(7)"), /permission denied|forbidden/);
+    }
+  });
+  it("stops storing new sources after 300 in a day", async () => {
+    await root();
+    for (let i = 0; i < 310; i++) await count("person", true, `s${i}.example`);
+    expect(Number((await q<{ n: string }>("select count(distinct source) n from site_stats"))[0].n)).toBeLessThanOrEqual(301);
+  });
+});

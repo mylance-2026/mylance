@@ -6,7 +6,8 @@ import { Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode 
 import { Bell, Menu, MessageCircle, X } from "lucide-react";
 import { Logo } from "./logo";
 import { LookButton } from "./look-panel";
-import { NAV, VISITOR_NAV } from "@/lib/site";
+import { NAV, VISITOR_NAV, withContent } from "@/lib/site";
+import type { HasContent } from "@/lib/server/public-data";
 import { useSession } from "@/lib/demo/store";
 import { logOut } from "@/lib/auth";
 import { useResult } from "./toast";
@@ -16,7 +17,7 @@ import { useResult } from "./toast";
  * browser translates the labels into a longer language: the middle column shrinks and the links
  * stay on one line. Below xl the links move into the menu.
  */
-export function SiteHeader() {
+export function SiteHeader({ has }: { has: HasContent }) {
   const [open, setOpen] = useState(false);
   const { db, user, ready } = useSession();
   const router = useRouter();
@@ -26,7 +27,7 @@ export function SiteHeader() {
     ? db.convs.filter((c) => c.a === user.id || c.b === user.id)
         .reduce((n, c) => n + c.messages.filter((m) => m.from !== user.id && (!c.reads[user.id] || m.at > c.reads[user.id])).length, 0)
     : 0;
-  const links = user ? NAV : VISITOR_NAV;
+  const links = withContent(user ? NAV : VISITOR_NAV, has);
   const out = async () => { toast(await logOut(), "Logged out."); setOpen(false); router.push("/"); };
 
   const account = !ready ? <span className="h-10 w-44" aria-hidden /> : user ? (

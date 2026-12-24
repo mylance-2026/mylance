@@ -11,7 +11,8 @@ import { BOOT_SCRIPT } from "@/lib/look";
 import { MobileTabBar } from "@/components/mobile-tab-bar";
 import { SmoothPointer } from "@/components/smooth-pointer";
 import { Reveal, ScrollState } from "@/components/reveal";
-import { SITE_URL, jsonLd } from "@/lib/server/public-data";
+import { VisitorStats } from "@/components/visitor-stats";
+import { SITE_URL, hasContent, jsonLd } from "@/lib/server/public-data";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
@@ -45,7 +46,8 @@ const ORGANIZATION = {
   ],
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const has = await hasContent();
   return (
     <html lang="en" suppressHydrationWarning data-theme="mylance" data-mode="light" className={`${geistSans.variable} ${geistMono.variable} ${brand.variable} h-full antialiased`}>
       <head>
@@ -57,15 +59,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Scene />
         <ToastProvider>
           <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-primary focus:text-white focus:px-3 focus:py-2">Skip to content</a>
-          <SiteHeader />
+          <SiteHeader has={has} />
           <PreviewBanner />
           <main id="main" className="flex-1">{children}</main>
-          <SiteFooter />
-          <MobileTabBar />
+          <SiteFooter has={has} />
+          <MobileTabBar has={has} />
           <SmoothPointer />
           <Reveal />
           <ScrollState />
           <TwoStepGate />
+          <VisitorStats />
         </ToastProvider>
       </body>
     </html>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PageHeader, Prose } from "@/components/ui";
+import { StatsOptOut } from "@/components/visitor-stats";
 import { ShieldCheck } from "lucide-react";
 
 export const metadata: Metadata = { title: "Privacy Policy", description: "How Mylance collects, uses and protects your personal data.", alternates: { canonical: "/privacy" } };
@@ -19,6 +20,10 @@ export default function Privacy() {
         </ul>
         <h2>How we use it</h2>
         <p>To run the marketplace, process orders, prevent fraud and abuse, send service notifications and meet legal obligations. We do not sell personal data.</p>
+        <h2>Visitor statistics</h2>
+        <p>We count visits to improve the site, using our own counter. It sets no cookies and stores only daily totals: the page, the site or link you came from, phone or computer, and whether the visit looks like a person or a bot. We do not store your IP address or anything that could identify you, and we share these totals with nobody. They are deleted after 25 months.</p>
+        <p>We respect your browser&apos;s &ldquo;Do Not Track&rdquo; and Global Privacy Control settings, and you can switch the counting off here:</p>
+        <StatsOptOut />
         <h2>Who sees it</h2>
         <p>Public profile content is visible to everyone. Messages and order details are visible only to the people involved and to staff reviewing a dispute or report. Service providers (hosting, payments, email) process data on our behalf.</p>
         <p>Files shared on an order are deleted 7 days after the order ends.</p>

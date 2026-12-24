@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { ArrowRight, FolderSearch, LayoutDashboard, PackageCheck, PackagePlus, PenLine, Search, ShoppingBag, Star, Users } from "lucide-react";
+import { isPublic } from "@/lib/data";
 import { useDb, useSession } from "@/lib/demo/store";
 import { CategoryGrid } from "./category-grid";
 import { ProjectCard, StatusBadge } from "./cards";
@@ -11,7 +12,7 @@ import { FeaturedServices } from "./featured-services";
 import { Loading } from "./guards";
 import { BandSkeleton, PageBand } from "./page-band";
 import { SearchBox, serviceSuggestions } from "./search-box";
-import { EmptyState, SectionTitle } from "./ui";
+import { SectionTitle } from "./ui";
 
 /** The welcome page is for visitors; people who are signed in go straight to their own page. */
 export function GoHomeWhenSignedIn() {
@@ -96,22 +97,24 @@ export function HomeFeed() {
   const projects = db.projects.filter((p) => p.status === "published" && p.ownerId !== user.id)
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 4);
   const sells = user.isFreelancer;
+  // Lists with nothing in them are left out, with the links that lead there, until they have content.
+  const anyService = db.services.some(isPublic);
+  const anyProject = projects.length > 0;
   const actions = [
-    ...(user.isClient || !sells ? [{ href: "/projects/new", icon: PenLine, title: "Post a project", body: "Say what you need and get proposals" }, { href: "/explore", icon: ShoppingBag, title: "Buy a service", body: "Fixed prices, ready to order" }] : []),
-    ...(sells ? [{ href: "/projects", icon: FolderSearch, title: "Find a project", body: "Send a proposal to a client" }, { href: "/dashboard/services/new", icon: PackagePlus, title: "Publish a service", body: "Set your prices and packages" }] : []),
+    ...(user.isClient || !sells ? [{ href: "/projects/new", icon: PenLine, title: "Post a project", body: "Say what you need and get proposals" }, ...(anyService ? [{ href: "/explore", icon: ShoppingBag, title: "Buy a service", body: "Fixed prices, ready to order" }] : [])] : []),
+    ...(sells ? [...(anyProject ? [{ href: "/projects", icon: FolderSearch, title: "Find a project", body: "Send a proposal to a client" }] : []), { href: "/dashboard/services/new", icon: PackagePlus, title: "Publish a service", body: "Set your prices and packages" }] : []),
     { href: "/dashboard", icon: LayoutDashboard, title: "My dashboard", body: "Orders, messages and wallet" },
   ];
-  const projectBlock = (
+  const projectBlock = anyProject && (
     <Block key="projects" id="open-projects" title="Open projects" link={{ href: "/projects", label: "All projects" }}>
-      {projects.length === 0
-        ? <EmptyState icon={FolderSearch} title="No open projects right now" body="New projects from clients show up here." action={{ href: "/projects/new", label: "Post a project" }} />
-        : <ul data-no-reveal className="swipe grid gap-4 md:grid-cols-2">{projects.map((p) => <li key={p.id}><ProjectCard p={p} /></li>)}</ul>}
+      <ul data-no-reveal className="swipe grid gap-4 md:grid-cols-2">{projects.map((p) => <li key={p.id}><ProjectCard p={p} /></li>)}</ul>
     </Block>
   );
-  const serviceBlock = <Block key="services" id="new-services" title="New services" link={{ href: "/explore", label: "All services" }}><FeaturedServices /></Block>;
+  const serviceBlock = anyService && <Block key="services" id="new-services" title="New services" link={{ href: "/explore", label: "All services" }}><FeaturedServices /></Block>;
   return (
     <>
       <PageBand large title={<>Hi {user.name.split(" ")[0]}, what&apos;s next?</>} subtitle="Pick up where you left off, or start something new.">
+        {/* always here, also before the first service: it then answers "We don't have that yet" */}
         <form action="/explore" role="search" autoComplete="off" onSubmit={(e) => { e.preventDefault(); router.push(q.trim() ? `/explore?q=${encodeURIComponent(q.trim())}` : "/explore"); }} className="search-pill mt-6 bg-surface text-fg flex max-w-2xl items-center gap-2 rounded-full p-1.5 pl-5">
           <Search size={18} className="shrink-0 text-muted" aria-hidden />
           <label htmlFor="home-q" className="sr-only">Search services and freelancers</label>
@@ -119,7 +122,7 @@ export function HomeFeed() {
           <button type="submit" className="btn-primary shrink-0">Search</button>
         </form>
       </PageBand>
-      <ul className={`mt-4 grid grid-cols-2 gap-3 sm:gap-4 md:mt-6 ${actions.length > 3 ? "lg:grid-cols-5" : "lg:grid-cols-3"}`}>
+      <ul className={`mt-4 grid grid-cols-2 gap-3 sm:gap-4 md:mt-6 ${["", "", "lg:grid-cols-2", "lg:grid-cols-3", "lg:grid-cols-4", "lg:grid-cols-5"][actions.length]}`}>
         {actions.map((a, i) => (
           <li key={a.title} className={i === actions.length - 1 && actions.length % 2 ? "col-span-2 lg:col-span-1" : undefined}>
             <Link href={a.href} className="card flex h-full flex-col p-4 transition-transform hover:-translate-y-1 sm:p-5">
@@ -144,7 +147,7 @@ export function HomeFeed() {
         </Block>
       )}
       {sells ? [projectBlock, serviceBlock] : [serviceBlock, projectBlock]}
-      <Block id="home-cats" title="Categories" link={{ href: "/categories", label: "All categories" }}><CategoryGrid /></Block>
+      {anyService && <Block id="home-cats" title="Categories" link={{ href: "/categories", label: "All categories" }}><CategoryGrid /></Block>}
     </>
   );
 }

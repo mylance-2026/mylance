@@ -62,7 +62,7 @@ export function Scene() {
 
 /** The home page picture: Mylance's slogan as three buttons orbiting the logo. */
 const SLOGAN = [["Connect", "left-1/2 top-0", "/signup?role=client"], ["Grow", "left-[6.7%] top-3/4", "/signup?role=freelancer"], ["Succeed", "left-[93.3%] top-3/4", "/how-it-works"]];
-export function HeroOrbit() {
+export function HeroOrbit({ links }: { links?: boolean }) {
   return (
     <div className="hero-scene relative mx-auto aspect-square w-full max-w-[19rem] sm:max-w-[34rem]">
       <Orbits id="hero" />
@@ -73,7 +73,7 @@ export function HeroOrbit() {
       <div aria-hidden className="absolute inset-[28%] grid place-items-center [animation:float-y_6s_ease-in-out_infinite]">
         <LogoMark className="w-full" priority />
       </div>
-      <div className="orbits orbits-live"><Trades links /></div>
+      <div className="orbits orbits-live"><Trades links={links} /></div>
       <div className="absolute inset-[4%] [animation:orbit_48s_linear_infinite]">
         {SLOGAN.map(([label, pos, href]) => (
           <div key={label} className={`absolute ${pos} -translate-x-1/2 -translate-y-1/2`}>

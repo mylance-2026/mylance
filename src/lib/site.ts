@@ -41,6 +41,11 @@ export const NAV = [
   { href: "/pricing", label: "Pricing" },
 ];
 
+/** Links that only make sense once their list has something in it. */
+const NEEDS: Record<string, "services" | "projects" | "freelancers"> = { "/explore": "services", "/categories": "services", "/projects": "projects", "/freelancers": "freelancers" };
+export const withContent = <T extends { href: string }>(links: T[], has: Record<"services" | "projects" | "freelancers", boolean>) =>
+  links.filter((l) => !NEEDS[l.href] || has[NEEDS[l.href]]);
+
 export const FOOTER = {
   Marketplace: [
     { href: "/explore", label: "Explore services" },

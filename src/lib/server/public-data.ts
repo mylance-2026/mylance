@@ -1,3 +1,4 @@
+import { cacheLife } from "next/cache";
 import { LIVE, SUPABASE_ANON_KEY, SUPABASE_URL } from "../backend";
 
 /**
@@ -58,6 +59,33 @@ export async function publicProject(id: string): Promise<PublicProject | null> {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   const rows = await rest(`projects?select=id,title,description,category_slug,updated_at,budget_min_minor,budget_max_minor,currency&id=eq.${id}&status=eq.published&visibility=eq.public&limit=1`);
   return rows[0] ? mapProject(rows[0]) : null;
+}
+/**
+ * Which lists have something in them. Links to an empty list are hidden, and come back by themselves
+ * within about five minutes of the first published service, project or freelancer profile.
+ * If the check fails, everything is shown.
+ */
+export interface HasContent { services: boolean; projects: boolean; freelancers: boolean }
+export async function hasContent(): Promise<HasContent> {
+  "use cache";
+  // The layout uses this, so its lifetime applies to every page: refresh in the background every five
+  // minutes, but always answer at once from the cache (a short "expire" would make quiet hours slow).
+  cacheLife({ stale: 300, revalidate: 300, expire: 31_536_000 });
+  if (!LIVE) return { services: true, projects: true, freelancers: true };
+  const any = async (path: string) => {
+    try {
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}&limit=1`, { headers: { apikey: SUPABASE_ANON_KEY } });
+      return !r.ok || ((await r.json()) as unknown[]).length > 0;
+    } catch {
+      return true;
+    }
+  };
+  const [services, projects, freelancers] = await Promise.all([
+    any("services?select=id&status=eq.published&moderation=eq.approved"),
+    any("projects?select=id&status=eq.published&visibility=eq.public"),
+    any("profiles?select=id&is_freelancer=eq.true&suspended=eq.false&headline=neq."),
+  ]);
+  return { services, projects, freelancers };
 }
 export async function sitemapEntries() {
   "use cache";

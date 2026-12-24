@@ -10,6 +10,7 @@ import { ThemeDots } from "@/components/look-panel";
 import { FAQ } from "@/lib/home-content";
 import { BandBackdrop, SharedBand } from "@/components/page-band";
 import { HeroOrbit } from "@/components/scene";
+import { hasContent } from "@/lib/server/public-data";
 
 const STEPS = [
   { icon: Search, title: "Find talent or post a brief", body: "Browse fixed-price services, or publish a project with your budget and deadline." },
@@ -29,7 +30,8 @@ const SLOGAN = ["Connect", "Grow", "Succeed"];
 const QUESTIONS = FAQ.slice(0, 5);
 const WRAP = "mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-12";
 
-export default function Home() {
+export default async function Home() {
+  const has = await hasContent();
   return (
     <>
       <GoHomeWhenSignedIn />
@@ -51,7 +53,7 @@ export default function Home() {
                 Joining is free. Already have an account? <Link href="/login" className="font-semibold text-white underline underline-offset-4">Log in</Link>
               </p>
             </div>
-            <div className="min-w-0 px-9 pb-6 pt-2 max-lg:order-first sm:px-14 lg:px-2 lg:py-8"><HeroOrbit /></div>
+            <div className="min-w-0 px-9 pb-6 pt-2 max-lg:order-first sm:px-14 lg:px-2 lg:py-8"><HeroOrbit links={has.services} /></div>
           </div>
           <div className="mt-6 flex flex-col gap-3 border-t border-white/20 pt-5 md:mt-8 md:pt-6 md:flex-row md:items-center md:justify-between md:gap-8">
             <p className="text-sm text-white/85"><strong className="block text-base text-white">Make yourself at home</strong>Pick the colours you like. The whole site follows.</p>
@@ -105,7 +107,8 @@ export default function Home() {
         </ol>
       </section>
 
-      {/* Fields of work, open to everyone */}
+      {/* Fields of work, open to everyone once there are services to find */}
+      {has.services && (
       <section className={`${WRAP} pt-11 md:pt-24`} aria-labelledby="cats">
         <SectionTitle id="cats" eyebrow="Categories" title="Whatever you need done" />
         <ul data-no-reveal className="chip-rows mt-5 flex flex-wrap gap-2.5 sm:mt-8 sm:gap-3">
@@ -118,6 +121,7 @@ export default function Home() {
           ))}
         </ul>
       </section>
+      )}
 
       <HomeReviews className={`${WRAP} pt-11 md:pt-24`} />
 
