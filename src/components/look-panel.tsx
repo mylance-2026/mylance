@@ -23,7 +23,7 @@ export function LookOptions() {
   const shuffle = () => {
     const pick = <T,>(a: readonly T[]) => a[Math.floor(Math.random() * a.length)];
     // Only the visual choices: never someone's text size or animation setting.
-    setLook({ theme: pick(THEMES.slice(1)).id, accent: pick(OPTIONS.accent.values)[0], scene: pick(OPTIONS.scene.values)[0], corners: pick(OPTIONS.corners.values)[0], surface: pick(OPTIONS.surface.values)[0] });
+    setLook({ theme: pick(THEMES.slice(1)).id, accent: pick(OPTIONS.accent.values)[0], corners: pick(OPTIONS.corners.values)[0], surface: pick(OPTIONS.surface.values)[0] });
   };
   const radio = (on: boolean) => ({ type: "button" as const, role: "radio", "aria-checked": on, tabIndex: on ? 0 : -1 });
 
@@ -79,6 +79,25 @@ export function LookOptions() {
 }
 
 const ACCENT_DOT: Record<string, string> = { blue: "#2563eb", violet: "#7c3aed", pink: "#be185d", red: "#c81e1e", orange: "#c2410c", green: "#15803d", teal: "#0f766e", graphite: "#475569" };
+
+/** A row of colour themes to try with one tap, for the welcome page. */
+export function ThemeDots({ label }: { label: string }) {
+  const look = useLook();
+  return (
+    <div role="radiogroup" aria-label={label} onKeyDown={onArrows} className="flex flex-wrap gap-1.5 sm:gap-2">
+      {THEMES.filter((t) => t.id !== "auto").map((t, i) => {
+        const on = look.theme === t.id;
+        const stop = on || (look.theme === "auto" && i === 0);
+        return (
+          <button key={t.id} type="button" role="radio" aria-checked={on} aria-label={t.name} title={t.name} tabIndex={stop ? 0 : -1} onClick={() => setLook({ theme: t.id, accent: "theme" })}
+            data-theme={t.id} data-mode={t.mode} className={`theme-dot ${on ? "is-on" : ""}`}>
+            <span aria-hidden />
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
 /** The palette button in the top bar and the panel it opens. */
 export function LookButton() {

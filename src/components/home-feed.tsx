@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
-import { ArrowRight, FolderSearch, LayoutDashboard, PackagePlus, PenLine, Search, ShoppingBag, Star } from "lucide-react";
+import { ArrowRight, FolderSearch, LayoutDashboard, PackageCheck, PackagePlus, PenLine, Search, ShoppingBag, Star, Users } from "lucide-react";
 import { useDb, useSession } from "@/lib/demo/store";
 import { CategoryGrid } from "./category-grid";
 import { ProjectCard, StatusBadge } from "./cards";
@@ -19,11 +19,37 @@ export function GoHomeWhenSignedIn() {
   return null;
 }
 
-/** What clients and freelancers wrote about each other. Shows nothing at all until real reviews exist. */
+const REVIEW_RULES = [
+  { icon: PackageCheck, title: "Only after a finished order", body: "Nobody can review work that never happened." },
+  { icon: Users, title: "Both sides have a say", body: "Clients rate freelancers, and freelancers rate clients." },
+  { icon: Star, title: "One to five stars, in their own words", body: "So you know who you are about to work with." },
+];
+
+/** What clients and freelancers wrote about each other. Until real
+ * reviews exist it says how they work, and never shows a made-up score. */
 export function HomeReviews({ className }: { className?: string }) {
   const db = useDb();
   const rows = db.reviews.filter((r) => r.text.trim()).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 3);
-  if (rows.length === 0) return null;
+  if (rows.length === 0)
+    return (
+      <section className={className} aria-labelledby="reviews">
+        <div className="card grid items-center gap-8 p-6 sm:p-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-16 lg:p-14">
+          <div>
+            <span aria-hidden className="flex gap-1.5 text-accent">{Array.from({ length: 5 }, (_, i) => <Star key={i} size={30} strokeWidth={1.6} />)}</span>
+            <h2 id="reviews" className="mt-5 text-3xl font-bold tracking-[-0.03em] md:text-5xl">Real work, real reviews</h2>
+            <p className="mt-3 text-lg text-muted">Mylance is new, so the first ratings are still to come. Yours could be one of them.</p>
+          </div>
+          <ul className="space-y-5">
+            {REVIEW_RULES.map((r) => (
+              <li key={r.title} className="flex gap-4">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-primary/15 text-accent ring-1 ring-accent/25"><r.icon size={20} aria-hidden /></span>
+                <span><strong className="block">{r.title}</strong><span className="text-muted">{r.body}</span></span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    );
   const average = db.reviews.reduce((n, r) => n + r.rating, 0) / db.reviews.length;
   return (
     <section className={className} aria-labelledby="reviews">

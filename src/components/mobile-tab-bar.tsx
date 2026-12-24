@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
-import { Briefcase, Home, MessageCircle, Search, UserRound } from "lucide-react";
+import { Briefcase, Home, MessageCircle, Search, UserPlus, UserRound, Workflow } from "lucide-react";
 import { useSession } from "@/lib/demo/store";
 
 type Tab = { href: string; label: string; icon: typeof Home; match: (p: string) => boolean };
@@ -16,12 +16,19 @@ function Bar({ pathname }: { pathname: string }) {
     ? db.convs.filter((c) => c.a === user.id || c.b === user.id)
         .reduce((n, c) => n + c.messages.filter((m) => m.from !== user.id && (!c.reads[user.id] || m.at > c.reads[user.id])).length, 0)
     : 0;
-  const tabs: Tab[] = [
-    { href: user ? "/home" : "/", label: "Home", icon: Home, match: (p) => p === "/" || p === "/home" },
+  // before signing in: what Mylance is and the way in; after: the marketplace and your own things
+  const tabs: Tab[] = !user ? [
+    { href: "/", label: "Home", icon: Home, match: (p) => p === "/" },
+    { href: "/how-it-works", label: "Guide", icon: Workflow, match: (p) => p === "/how-it-works" },
+    { href: "/explore", label: "Explore", icon: Search, match: (p) => ["/explore", "/categories", "/services", "/projects", "/freelancers"].some((x) => p.startsWith(x)) },
+    { href: "/signup", label: "Sign up", icon: UserPlus, match: (p) => p === "/signup" },
+    { href: "/login", label: "Log in", icon: UserRound, match: (p) => p === "/login" },
+  ] : [
+    { href: "/home", label: "Home", icon: Home, match: (p) => p === "/home" },
     { href: "/explore", label: "Explore", icon: Search, match: (p) => p.startsWith("/explore") || p.startsWith("/categories") || p.startsWith("/services") },
     { href: "/projects", label: "Projects", icon: Briefcase, match: (p) => p.startsWith("/projects") },
-    { href: user ? "/dashboard/messages" : "/login?next=/dashboard/messages", label: "Messages", icon: MessageCircle, match: (p) => p.startsWith("/dashboard/messages") },
-    { href: user ? "/dashboard" : "/login", label: user ? "Account" : "Log in", icon: UserRound, match: (p) => (p.startsWith("/dashboard") && !p.startsWith("/dashboard/messages")) || p === "/login" || p === "/signup" },
+    { href: "/dashboard/messages", label: "Messages", icon: MessageCircle, match: (p) => p.startsWith("/dashboard/messages") },
+    { href: "/dashboard", label: "Account", icon: UserRound, match: (p) => p.startsWith("/dashboard") && !p.startsWith("/dashboard/messages") },
   ];
   const activeIndex = tabs.findIndex((t) => t.match(pathname));
   return (
