@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { Camera, Code2, Languages, Megaphone, PenTool } from "lucide-react";
 import { LogoMark } from "./logo";
 
 const vars = (v: Record<string, string>) => v as CSSProperties;
@@ -25,11 +26,55 @@ const BUBBLES: [string, string, string, string, string, boolean][] = [
 ];
 const WAVE = "M0 60 C150 10 350 10 500 60 S850 110 1000 60 S1350 10 1500 60 S1850 110 2000 60 V200 H0Z";
 
+/**
+ * The home page circle, grown until it fills the page: more rings around the same centre, freelancers'
+ * trades travelling on the nearest one, and points and light trails on the others. The box it is put
+ * in is the circle itself, so a radius of 1 is the circle's own edge.
+ */
+const RINGS = [1.24, 1.56, 1.96, 2.46, 3.08, 3.86, 4.8];
+const INNER_RINGS = [0.4, 0.72, 1];
+const TRADES = [Code2, PenTool, Camera, Megaphone, Languages];
+/** radius, seconds per turn, starting angle, colour */
+const TRAILS: [number, number, number, string][] = [[1.56, 58, 205, "--g1"], [1.96, 74, 20, "--g3"], [2.46, 92, 150, "--g2"], [3.08, 118, 215, "--g1"]];
+
+function arc(r: number, degrees: number) {
+  const a = (-degrees * Math.PI) / 180;
+  return `M${(100 + 100 * r * Math.cos(a)).toFixed(2)} ${(100 + 100 * r * Math.sin(a)).toFixed(2)}A${100 * r} ${100 * r} 0 0 1 ${100 + 100 * r} 100`;
+}
+
+function Orbits({ id, inner }: { id: string; inner?: boolean }) {
+  const rings = inner ? [...INNER_RINGS, ...RINGS] : RINGS;
+  return (
+    <div className="orbits">
+      <svg viewBox="0 0 200 200">
+        {rings.map((r, i) => <circle key={r} cx="100" cy="100" r={100 * r} fill="none" strokeWidth="1.2" strokeDasharray={i % 3 === 1 ? "3 6" : undefined} vectorEffect="non-scaling-stroke" style={{ stroke: `var(--g${(i % 3) + 1})`, opacity: Math.max(0.14, 0.5 - r * 0.09) }} />)}
+      </svg>
+      {TRAILS.map(([r, t, a, c], i) => (
+        <svg key={r} viewBox="0 0 200 200" className={`orbit-turn ${i > 2 ? "orbit-wide" : ""}`} style={vars({ "--t": `${t}s`, "--a": `${a}deg` })}>
+          <defs>
+            <linearGradient id={`${id}-trail-${i}`} gradientUnits="userSpaceOnUse" x1={100 + 100 * r} y1="100" x2={100 + 100 * r * Math.cos(0.6)} y2={100 - 100 * r * Math.sin(0.6)}>
+              <stop offset="0" style={{ stopColor: `var(${c})` }} /><stop offset="1" style={{ stopColor: `var(${c})`, stopOpacity: 0 }} />
+            </linearGradient>
+          </defs>
+          <path d={arc(r, 34)} fill="none" stroke={`url(#${id}-trail-${i})`} strokeWidth="2.5" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+          <circle cx={100 + 100 * r} cy="100" r="1.8" style={{ fill: `var(${c})` }} />
+        </svg>
+      ))}
+      {TRADES.map((Icon, i) => (
+        <span key={i} className="orbit-turn orbit-arm" style={vars({ "--t": "80s", "--a": `${i * 72 - 60}deg`, "--r": String(RINGS[0]) })}>
+          <span className="orbit-seat"><span className="orbit-token"><Icon /></span></span>
+        </span>
+      ))}
+    </div>
+  );
+}
+
 /** The site-wide background. All scenes are here; CSS draws only the one the visitor chose. */
 export function Scene() {
   return (
     <div aria-hidden className="scene">
       <span className="scene-wash" />
+      <div className="scene-layer scene-orbits"><Orbits id="scene" inner /></div>
       <div className="scene-layer scene-ribbons">
         {RIBBONS.map((r) => (
           <div key={r.id} className={`ribbon ribbon-${r.id}`}>
@@ -64,6 +109,7 @@ export function HeroOrbit() {
   const nodes = [["Connect", "left-1/2 top-0"], ["Grow", "left-[6.7%] top-3/4"], ["Succeed", "left-[93.3%] top-3/4"]];
   return (
     <div aria-hidden className="hero-scene relative mx-auto aspect-square w-full max-w-[19rem] select-none sm:max-w-[34rem]">
+      <Orbits id="hero" />
       <div className="hero-glow absolute inset-[12%] rounded-full" />
       <div className="absolute inset-0 rounded-full border border-fg/15" />
       <div className="absolute inset-[14%] rounded-full border border-dashed border-accent/45" />

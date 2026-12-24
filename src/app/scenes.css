@@ -6,7 +6,7 @@
  */
 .scene { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; contain: strict; background: var(--background); }
 .scene-layer { position: absolute; inset: 0; display: none; }
-html:not([data-scene]) .scene-ribbons, html[data-scene="ribbons"] .scene-ribbons,
+html:not([data-scene]) .scene-orbits, html[data-scene="orbits"] .scene-orbits, html[data-scene="ribbons"] .scene-ribbons,
 html[data-scene="glow"] .scene-glow, html[data-scene="bubbles"] .scene-bubbles, html[data-scene="waves"] .scene-waves,
 html[data-scene="stars"] .scene-stars, html[data-scene="grid"] .scene-grid { display: block; }
 
@@ -14,6 +14,21 @@ html[data-scene="stars"] .scene-stars, html[data-scene="grid"] .scene-grid { dis
 .scene-wash { position: absolute; inset: 0; opacity: var(--blob);
   background: radial-gradient(60vmax 50vmax at 100% -10%, color-mix(in srgb, var(--g3) 55%, transparent), transparent 70%), radial-gradient(55vmax 50vmax at -10% 10%, color-mix(in srgb, var(--g1) 50%, transparent), transparent 70%); }
 html[data-scene="plain"] .scene-wash { display: none; }
+
+/* orbits: the home page circle, spread over the page. On the home page the rings grow out of the real
+   circle and scroll with it; elsewhere the circle sits half outside the top right corner. The lines
+   never move, only the small pieces do, each turning around the centre. */
+.orbits { position: absolute; inset: 0; z-index: -1; container-type: inline-size; pointer-events: none; }
+.orbits > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.scene-orbits .orbits { inset: -9rem -11rem auto auto; width: 34rem; height: 34rem; opacity: 0.8; }
+.scene-orbits .orbit-turn:not(.orbit-arm):nth-of-type(n+3) { display: none; } /* fewer trails behind text */
+html[data-scene]:not([data-scene="orbits"]) .hero-scene .orbits, html:has(.hero-scene) .scene-orbits { display: none !important; }
+.orbit-turn { rotate: var(--a); animation: orbit var(--t) linear infinite; will-change: transform; }
+.orbit-arm { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+.orbit-seat { position: absolute; transform: translateX(calc(var(--r) * 50cqw)); }
+.orbit-token { position: absolute; left: -1.125rem; top: -1.125rem; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; color: var(--accent);
+  background: var(--surface); border: 1px solid var(--border); box-shadow: 0 10px 24px -10px var(--halo); rotate: calc(-1 * var(--a)); animation: orbit-rev 80s linear infinite; }
+.orbit-token svg { width: 1rem; height: 1rem; }
 
 /* ribbons: the outer box tilts, the picture inside slides */
 .ribbon { position: absolute; left: -10%; width: 120%; overflow: hidden; }
@@ -61,4 +76,4 @@ html[data-scene="plain"] .scene-wash { display: none; }
 @keyframes glow-breathe { 50% { transform: scale(1.07); } }
 
 /* phones: fewer moving pieces. The headline's colours are repainted on every frame, so there they flow once and rest. */
-@media (max-width: 767px) { .bubble.lg-only { display: none; } .blob { animation: none; } .flow-text { animation: flow-move 5s ease-out 1 !important; } .ribbon { left: -45%; width: 190%; } .ribbon-a { top: 44vh; height: 46vh; } .ribbon-b { height: 34vh; } .scene-ribbons { opacity: 0.7; } }
+@media (max-width: 767px) { .bubble.lg-only { display: none; } .blob { animation: none; } .flow-text { animation: flow-move 5s ease-out 1 !important; } .orbit-wide, .scene-orbits .orbit-arm { display: none; } .orbit-token { width: 1.75rem; height: 1.75rem; left: -0.875rem; top: -0.875rem; } .scene-orbits .orbits { width: 19rem; height: 19rem; inset: -4rem -7rem auto auto; opacity: 0.6; } .ribbon { left: -45%; width: 190%; } .ribbon-a { top: 44vh; height: 46vh; } .ribbon-b { height: 34vh; } .scene-ribbons { opacity: 0.7; } }
