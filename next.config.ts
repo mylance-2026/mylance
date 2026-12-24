@@ -26,7 +26,16 @@ const csp = [
   ...(dev ? [] : ["upgrade-insecure-requests"]),
 ].map((d) => d.trim()).join("; ");
 
+/**
+ * "Opening soon": visitors only see the homepage and the legal pages; admins still use the whole site
+ * (rules in src/lib/opening.ts). To open Mylance to everyone, set this to false.
+ * Vercel previews and local development always show the full site.
+ */
+const OPENING_SOON = true;
+const openingSoon = OPENING_SOON && !process.env.VERCEL && !dev;
+
 const nextConfig: NextConfig = {
+  env: { NEXT_PUBLIC_OPENING_SOON: openingSoon ? "1" : "" },
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,

@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { claimAdminLocal } from "@/lib/data";
 import { DEMO, useSession } from "@/lib/demo/store";
 import { LIVE } from "@/lib/backend";
+import { INSTAGRAM, OPENING_SOON } from "@/lib/opening";
 import { useResult } from "./toast";
 
 export function Loading() {
@@ -43,7 +44,7 @@ export function RequireAuth({ admin, children }: { admin?: boolean; children: Re
 export function PreviewBanner() {
   return (
     <p className="mx-3 mt-3 hidden rounded-full md:block border border-line bg-surface/70 px-5 py-1.5 text-center text-xs text-muted md:mx-auto md:w-[calc(100%-3rem)] md:max-w-[1344px] lg:w-[calc(100%-6rem)]">
-      {LIVE ? "Mylance is open: create your profile, publish services and post projects. Card payments are being switched on." : DEMO ? "Local preview mode: your data stays in this browser. Payments and emails are not real." : "Backend not connected yet: accounts, orders and payments are disabled."}
+      {OPENING_SOON ? `Mylance opens soon. Follow ${INSTAGRAM.handle} on Instagram to know the day.` : LIVE ? "Mylance is open: create your profile, publish services and post projects. Card payments are being switched on." : DEMO ? "Local preview mode: your data stays in this browser. Payments and emails are not real." : "Backend not connected yet: accounts, orders and payments are disabled."}
     </p>
   );
 }

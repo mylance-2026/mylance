@@ -54,7 +54,8 @@ const STRENGTH = [
 
 const ROLES = [["client", "Hire talent"], ["freelancer", "Offer services"], ["both", "Both"]] as const;
 
-export function AuthForm({ mode: initial }: { mode: Mode }) {
+/** loginOnly: no way to sign up or reset a password from here (the owner's page while the site is closed). */
+export function AuthForm({ mode: initial, loginOnly = false }: { mode: Mode; loginOnly?: boolean }) {
   const [mode, setMode] = useState<Mode>(initial);
   const signup = mode === "signup";
   const router = useRouter();
@@ -153,11 +154,11 @@ export function AuthForm({ mode: initial }: { mode: Mode }) {
               <p key={`${mode}-sub`} className="swap mt-1 text-sm text-muted">{signup ? "It takes less than a minute." : "Good to see you again."}</p>
             </div>
 
-            <div className="segmented mt-6" style={{ ["--n" as string]: 2, ["--i" as string]: signup ? 1 : 0 }} role="group" aria-label="Log in or sign up">
+            {!loginOnly && <div className="segmented mt-6" style={{ ["--n" as string]: 2, ["--i" as string]: signup ? 1 : 0 }} role="group" aria-label="Log in or sign up">
               <span className="segmented-thumb" aria-hidden />
               <button type="button" aria-pressed={!signup} onClick={() => switchTo("login")}>Log in</button>
               <button type="button" aria-pressed={signup} onClick={() => switchTo("signup")}>Sign up</button>
-            </div>
+            </div>}
 
             {linkState === "expired" && (
               <p className="swap mt-4 rounded-2xl border border-warning/40 bg-warning/10 px-4 py-3 text-sm">That link has expired or was already used. Log in, or request a new link.</p>
@@ -214,13 +215,13 @@ export function AuthForm({ mode: initial }: { mode: Mode }) {
                 </div>
               </div>
 
-              <div className={`collapse-y ${!signup ? "is-open" : ""}`} aria-hidden={signup}>
+              {!loginOnly && <div className={`collapse-y ${!signup ? "is-open" : ""}`} aria-hidden={signup}>
                 <div>
                   <div className="flex justify-end pt-3">
                     <Link href="/forgot-password" tabIndex={signup ? -1 : 0} className="text-sm text-accent transition-colors hover:text-fg">Forgot your password?</Link>
                   </div>
                 </div>
-              </div>
+              </div>}
 
               <button type="submit" disabled={busy} aria-busy={busy} className="btn-primary group mt-6 h-12 w-full text-[15px]">
                 {busy ? <><span className="spinner" aria-hidden /> Please wait…</> : (

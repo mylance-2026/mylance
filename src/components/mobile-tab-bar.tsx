@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { Briefcase, Home, MessageCircle, Search, UserPlus, UserRound, Workflow } from "lucide-react";
 import { useSession } from "@/lib/demo/store";
 import { withContent } from "@/lib/site";
+import { OPENING_SOON } from "@/lib/opening";
 import type { HasContent } from "@/lib/server/public-data";
 
 type Tab = { href: string; label: string; icon: typeof Home; match: (p: string) => boolean };
@@ -32,6 +33,7 @@ function Bar({ pathname, has }: { pathname: string; has: HasContent }) {
     { href: "/dashboard/messages", label: "Messages", icon: MessageCircle, match: (p) => p.startsWith("/dashboard/messages") },
     { href: "/dashboard", label: "Account", icon: UserRound, match: (p) => p.startsWith("/dashboard") && !p.startsWith("/dashboard/messages") },
   ];
+  if (OPENING_SOON && !user?.isAdmin) return null;
   const tabs = withContent(all, has);
   const activeIndex = tabs.findIndex((t) => t.match(pathname));
   return (

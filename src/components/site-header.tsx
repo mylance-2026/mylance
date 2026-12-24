@@ -10,6 +10,8 @@ import { NAV, VISITOR_NAV, withContent } from "@/lib/site";
 import type { HasContent } from "@/lib/server/public-data";
 import { useSession } from "@/lib/demo/store";
 import { logOut } from "@/lib/auth";
+import { OPENING_SOON } from "@/lib/opening";
+import { InstagramLink } from "./instagram";
 import { useResult } from "./toast";
 
 /**
@@ -29,6 +31,9 @@ export function SiteHeader({ has }: { has: HasContent }) {
     : 0;
   const links = withContent(user ? NAV : VISITOR_NAV, has);
   const out = async () => { toast(await logOut(), "Logged out."); setOpen(false); router.push("/"); };
+
+  // Before the opening there is nowhere to go from the homepage, so the bar only offers Instagram.
+  const closed = OPENING_SOON && !user?.isAdmin;
 
   const account = !ready ? <span className="h-10 w-44" aria-hidden /> : user ? (
     <>
@@ -53,12 +58,13 @@ export function SiteHeader({ has }: { has: HasContent }) {
   return (
     <header className={`liquid-glass glass-bar sticky top-3 z-40 mx-3 mt-3 !rounded-[calc(2rem*var(--r))] md:mx-auto md:w-[calc(100%-3rem)] md:max-w-[1344px] lg:w-[calc(100%-6rem)]`}>
       <div className="grid h-16 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 pl-7 pr-3 md:pl-8 md:pr-3">
-        <Logo mark={false} href={user ? "/home" : "/"} />
-        <nav aria-label="Primary" className={`hidden min-w-0 justify-center overflow-hidden transition-opacity duration-300 xl:flex ${ready ? "" : "opacity-0"}`}>
+        <Logo mark={false} href={user && !closed ? "/home" : "/"} />
+        {!closed && <nav aria-label="Primary" className={`hidden min-w-0 justify-center overflow-hidden transition-opacity duration-300 xl:flex ${ready ? "" : "opacity-0"}`}>
           <Suspense fallback={<DesktopLinks key={links[0].href} nav={links} path="" />}><WithPath>{(p) => <DesktopLinks key={links[0].href} nav={links} path={p} />}</WithPath></Suspense>
-        </nav>
+        </nav>}
         <div className="col-start-3 flex items-center justify-end gap-2.5">
         <LookButton />
+        {closed ? <InstagramLink>Instagram</InstagramLink> : <>
         <div className="hidden items-center gap-2.5 xl:flex">{account}</div>
         <button
           type="button"
@@ -70,9 +76,10 @@ export function SiteHeader({ has }: { has: HasContent }) {
         >
           {open ? <X size={20} /> : <Menu size={20} />}
         </button>
+        </>}
         </div>
       </div>
-      {open && (
+      {open && !closed && (
         <nav id="mobile-nav" aria-label="Mobile" className="swap mx-3 border-t border-line px-2 pb-4 xl:hidden">
           <Suspense fallback={<MobileLinks nav={links} path="" close={() => setOpen(false)} />}><WithPath>{(p) => <MobileLinks nav={links} path={p} close={() => setOpen(false)} />}</WithPath></Suspense>
           <div className="flex flex-wrap items-center gap-3" onClick={(e) => { if ((e.target as HTMLElement).closest("a")) setOpen(false); }}>{account}</div>

@@ -3,6 +3,20 @@ import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server
 import { LIVE, SUPABASE_ANON_KEY, SUPABASE_URL } from "./lib/backend";
 import { botName, COUNTED_HOST, deviceOf, isCounted, pageGroup } from "./lib/domain/stats";
 import { countView } from "./lib/server/stats";
+import { OPENING_SOON, openToAll } from "./lib/opening";
+
+/** Sends a visitor back to the homepage, keeping only the tag that says which ad or flyer they came from. */
+function closed(request: NextRequest): NextResponse {
+  if (request.nextUrl.pathname.startsWith("/api/")) return NextResponse.json({ error: "Mylance is not open yet." }, { status: 503 });
+  const url = request.nextUrl.clone();
+  const source = url.searchParams.get("utm_source");
+  url.pathname = "/";
+  url.search = source ? `?${new URLSearchParams({ utm_source: source })}` : "";
+  const read = request.method === "GET" || request.method === "HEAD";
+  const response = NextResponse.redirect(url, read ? 307 : 303);
+  response.headers.set("Cache-Control", "no-store");
+  return response;
+}
 
 /**
  * Runs before each page request. With Supabase connected it refreshes the visitor's session
@@ -25,7 +39,8 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
     event.waitUntil(countView({ page: pageGroup(request.nextUrl.pathname), source: bot, device: deviceOf(ua), kind: "bot", visit: false }));
   }
   let response = NextResponse.next({ request });
-  if (!LIVE) return response;
+  const adminsOnly = OPENING_SOON && !openToAll(request.nextUrl.pathname);
+  if (!LIVE) return adminsOnly ? closed(request) : response;
   const sb = createServerClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     cookies: {
       getAll: () => request.cookies.getAll(),
@@ -36,8 +51,13 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
       },
     },
   });
-  await sb.auth.getUser();
-  return response;
+  const { data } = await sb.auth.getUser();
+  if (!adminsOnly) return response;
+  // The database decides who is an admin, two-step login included. No clear yes means no.
+  if (data.user && (await sb.rpc("is_admin")).data === true) return response;
+  const back = closed(request);
+  response.cookies.getAll().forEach((c) => back.cookies.set(c));
+  return back;
 }
 
 export const config = {
