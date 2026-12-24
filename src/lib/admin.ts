@@ -1,5 +1,5 @@
 import {
-  LayoutDashboard, Users, Package, FolderKanban, ShoppingBag, CreditCard, Landmark, Gavel, BarChart3, Settings, ScrollText, Eye, type LucideIcon,
+  LayoutDashboard, Users, Package, FolderKanban, ShoppingBag, CreditCard, Landmark, Gavel, BarChart3, Settings, ScrollText, type LucideIcon,
 } from "lucide-react";
 
 export interface AdminSection {
@@ -10,9 +10,9 @@ export interface AdminSection {
   empty: string;
 }
 
+// The visitors page (components/admin-visitors.tsx) is on hold at the owner's request: add { slug: "visitors" } here to bring it back.
 export const ADMIN: AdminSection[] = [
   { slug: "", title: "Overview", icon: LayoutDashboard, columns: [], empty: "" },
-  { slug: "visitors", title: "Visitors", icon: Eye, columns: [], empty: "" },
   { slug: "users", title: "Users", icon: Users, columns: ["Name", "Username", "Roles", "Status", "Joined"], empty: "No users yet." },
   { slug: "services", title: "Services", icon: Package, columns: ["Title", "Seller", "Status", "Moderation", "Created"], empty: "No services to moderate." },
   { slug: "projects", title: "Projects", icon: FolderKanban, columns: ["Title", "Owner", "Status", "Budget", "Created"], empty: "No projects yet." },
