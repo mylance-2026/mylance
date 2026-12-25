@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Logo } from "./logo";
-import { FOOTER, withContent } from "@/lib/site";
+import { FOOTER, OWNER, withContent } from "@/lib/site";
 import { INSTAGRAM, OPENING_SOON } from "@/lib/opening";
 import { InstagramLink } from "./instagram";
 import type { HasContent } from "@/lib/server/public-data";
@@ -14,6 +14,7 @@ export function SiteFooter({ has }: { has: HasContent }) {
           <p className="mt-3 hidden text-sm text-muted md:block">A marketplace for hiring skilled professionals with clear pricing.</p>
           <p className="mt-2 text-sm font-semibold text-accent md:mt-4">Connect, grow, succeed.</p>
           {OPENING_SOON && <InstagramLink className="mt-3 inline-flex items-center gap-2 text-sm text-muted hover:text-fg">{INSTAGRAM.handle}</InstagramLink>}
+          <p className="mt-2 text-sm text-muted">Need help? <a className="copyable inline-block py-1.5 hover:text-fg md:py-0" href={`mailto:${OWNER.email}`}>{OWNER.email}</a></p>
         </div>
         {Object.entries(FOOTER).filter(([title]) => !OPENING_SOON || title === "Legal").map(([title, links]) => (
           <nav key={title} aria-label={title} className={title === "Legal" ? "col-span-2 md:col-span-1" : undefined}>

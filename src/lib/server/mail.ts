@@ -1,4 +1,5 @@
 import nodemailer from "nodemailer";
+import { OWNER } from "@/lib/site";
 
 /**
  * Sends email from noreply@mylance.in through Hostinger's SMTP server.
@@ -32,6 +33,7 @@ export async function sendNotificationEmail(to: string, name: string, text: stri
 </table></td></tr></table></body></html>`;
   await smtp().sendMail({
     from: '"Mylance" <noreply@mylance.in>',
+    replyTo: OWNER.email,
     to,
     subject: text.length > 90 ? text.slice(0, 87) + "…" : text,
     text: `Hi ${name || "there"},\n\n${text}\n\nOpen Mylance: ${url}\n\nTurn these emails off in your settings: ${settingsUrl}`,

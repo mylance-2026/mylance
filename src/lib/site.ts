@@ -53,7 +53,8 @@ export const OWNER = {
   legalName: "Rizwane Anevarhoussene EI",
   country: "France",
   registration: "RCS Cherbourg 132 760 398",
-  email: "rizwane.anevar@mylance.in",
+  /** Client service mailbox, shown wherever people are told to write to us. */
+  email: "support@mylance.in",
 };
 
 export const FOOTER = {
