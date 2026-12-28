@@ -33,7 +33,7 @@ const csp = [
  * Vercel previews and local development always show the full site.
  */
 const OPENING_SOON = true;
-const openingSoon = OPENING_SOON && !process.env.VERCEL && !dev;
+const openingSoon = OPENING_SOON /* PREVIEW BRANCH ONLY: closed on Vercel too */;
 
 const nextConfig: NextConfig = {
   env: { NEXT_PUBLIC_OPENING_SOON: openingSoon ? "1" : "" },

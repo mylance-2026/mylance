@@ -40,6 +40,8 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
   }
   let response = NextResponse.next({ request });
   const adminsOnly = OPENING_SOON && !openToAll(request.nextUrl.pathname);
+  // PREVIEW BRANCH ONLY: the made-up owner may see the made-up admin pages.
+  if (request.cookies.get("side")?.value === "owner" && request.nextUrl.pathname.startsWith("/admin")) return response;
   if (!LIVE) return adminsOnly ? closed(request) : response;
   const sb = createServerClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     cookies: {
