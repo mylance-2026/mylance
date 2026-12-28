@@ -14,6 +14,9 @@ function smtp() {
     port: Number(process.env.SMTP_PORT || 465),
     secure: true,
     auth: { user: process.env.SMTP_USER || "noreply@mylance.in", pass: process.env.SMTP_PASSWORD },
+    // Our emails are plain text and HTML made here: never let one attach a file of the server or fetch an address.
+    disableFileAccess: true,
+    disableUrlAccess: true,
   });
   return transport;
 }
