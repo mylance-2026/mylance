@@ -58,7 +58,7 @@ export function OrderDetail({ id }: { id: string }) {
         <div className="space-y-6">
           <section className="card p-6">
             <h2 className="font-semibold">Requirements</h2>
-            <p className="mt-2 whitespace-pre-line text-sm text-muted">{o.requirements}</p>
+            <p className="mt-2 copyable whitespace-pre-line text-sm text-muted">{o.requirements}</p>
           </section>
 
           <section className="card space-y-4 p-6">
@@ -120,7 +120,7 @@ export function OrderDetail({ id }: { id: string }) {
           {o.deliveries.length > 0 && (
             <section className="card p-6">
               <h2 className="font-semibold">Deliveries</h2>
-              <ul className="mt-3 space-y-3">{o.deliveries.map((d, i) => <li key={d.id} className="rounded-2xl border border-line p-4 text-sm"><p className="text-xs text-muted">Delivery {i + 1} · {new Date(d.at).toLocaleString()}</p><p className="mt-1 whitespace-pre-line">{d.notes}</p></li>)}</ul>
+              <ul className="mt-3 space-y-3">{o.deliveries.map((d, i) => <li key={d.id} className="rounded-2xl border border-line p-4 text-sm"><p className="text-xs text-muted">Delivery {i + 1} · {new Date(d.at).toLocaleString()}</p><p className="mt-1 copyable whitespace-pre-line">{d.notes}</p></li>)}</ul>
             </section>
           )}
 

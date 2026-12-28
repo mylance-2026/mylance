@@ -482,3 +482,10 @@ html[data-motion="off"] .reveal { opacity: 1; transform: none; }
 .look-opt { border: 1px solid var(--edge); border-radius: calc(0.9rem * var(--r)); background: var(--tint); transition: border-color .2s ease, background-color .2s ease; }
 .look-opt:hover { background: var(--tint-strong); }
 .look-opt[aria-checked="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+
+/* ================= What can be selected =================
+   The owner's rule: dragging the mouse never paints text blue. The exceptions are what people need
+   to copy: anything they type, messages, tables with references, amounts and email addresses. */
+body { -webkit-user-select: none; user-select: none; }
+input, textarea, select, [contenteditable], .copyable, .whitespace-pre-wrap, dl, .tabular-nums, td, a[href^="mailto:"] { -webkit-user-select: text; user-select: text; }
+a, img { -webkit-user-drag: none; }
