@@ -25,9 +25,10 @@ interface ProfileRow {
 
 async function loadUser(auth: AuthUser): Promise<User> {
   const sb = supabase();
-  const [{ data: p }, { data: admin }] = await Promise.all([
+  const [{ data: p }, { data: admin }, { data: news }] = await Promise.all([
     sb.from("profiles").select("*").eq("id", auth.id).maybeSingle<ProfileRow>(),
     sb.rpc("is_admin"),
+    sb.from("news_consent").select("agreed").eq("user_id", auth.id).maybeSingle<{ agreed: boolean }>(),
   ]);
   const meta = (auth.user_metadata ?? {}) as { name?: string; role?: string };
   return {
@@ -52,6 +53,7 @@ async function loadUser(auth: AuthUser): Promise<User> {
     portfolio: [],
     avatarUrl: (p as ProfileRow & { avatar_url?: string })?.avatar_url ?? "",
     emailNotifications: (p as ProfileRow & { email_notifications?: boolean })?.email_notifications ?? true,
+    news: news?.agreed === true,
   };
 }
 

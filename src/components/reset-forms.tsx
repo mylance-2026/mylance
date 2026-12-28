@@ -5,6 +5,7 @@ import { useState, type FormEvent } from "react";
 import { MIN_PASSWORD, requestPasswordReset, resetPassword } from "@/lib/auth";
 import { LIVE } from "@/lib/backend";
 import { DEMO, useSession } from "@/lib/demo/store";
+import { EARLY_HOME, OPENING_SOON } from "@/lib/opening";
 import { useQueryParam } from "@/lib/use-query";
 import { Field, NotConnected } from "./ui";
 import { useResult } from "./toast";
@@ -57,7 +58,7 @@ export function ResetForm() {
     setBusy(false);
     if (toast(r, "Password updated.")) setDone(true);
   };
-  if (done) return <div className="liquid-glass pop-in mt-6 p-6 text-sm">Your password was updated. <Link href={LIVE ? "/dashboard" : "/login"} className="text-accent underline">{LIVE ? "Go to your dashboard" : "Log in"}</Link></div>;
+  if (done) return <div className="liquid-glass pop-in mt-6 p-6 text-sm">Your password was updated. <Link href={!LIVE ? "/login" : OPENING_SOON ? EARLY_HOME : "/dashboard"} className="text-accent underline">{!LIVE ? "Log in" : OPENING_SOON ? "Go to your account" : "Go to your dashboard"}</Link></div>;
   // With Supabase, the email link signs the person in before they land here.
   if (LIVE && ready && !user)
     return <div className="liquid-glass pop-in mt-6 p-6 text-sm text-muted">This reset link has expired or was already used. <Link href="/forgot-password" className="text-accent underline">Request a new one</Link>.</div>;

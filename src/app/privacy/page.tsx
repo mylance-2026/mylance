@@ -9,12 +9,13 @@ export const metadata: Metadata = { title: "Privacy Policy", description: "How M
 export default function Privacy() {
   return (
     <>
-      <PageHeader eyebrow="Legal" icon={ShieldCheck} title="Privacy Policy" subtitle="Last updated 24 December 2026." />
+      <PageHeader eyebrow="Legal" icon={ShieldCheck} title="Privacy Policy" subtitle="Last updated 28 December 2026." />
       <Prose>
         <p>The data controller for Mylance is {OWNER.legalName}, a sole trader registered in {OWNER.country} ({OWNER.registration}). We process personal data under the EU General Data Protection Regulation (GDPR). Contact: <a href={`mailto:${OWNER.email}`}>{OWNER.email}</a>.</p>
         <h2>Data we collect</h2>
         <ul>
           <li><strong>Account:</strong> name, email, username, country and your login credentials (stored hashed).</li>
+          <li><strong>News:</strong> whether you agreed to receive Mylance news by email, when, and the sentence you agreed to.</li>
           <li><strong>Profile:</strong> headline, biography, skills, languages and portfolio items you choose to publish.</li>
           <li><strong>Activity:</strong> orders, proposals, messages, reviews and support requests.</li>
           <li><strong>Payments:</strong> handled by our payment provider. We keep order amounts and payment status, not card numbers.</li>
@@ -22,6 +23,8 @@ export default function Privacy() {
         <h2>How we use it</h2>
         <p>To run the marketplace, process orders, prevent fraud and abuse, send service notifications and meet legal obligations. We do not sell personal data.</p>
         <p>Legal bases: performing our contract with you (your account, orders and messages), our legitimate interest in keeping the platform safe and improving it, and legal obligations (accounting and tax records).</p>
+        <h2>News by email</h2>
+        <p>We send news about Mylance only if you ticked the box for it, and your consent is the legal basis. The box is optional and changes nothing about your account. You can stop at any time on your account page, with the link in each news email, or by writing to us. Emails needed to run your account, such as confirming your address or choosing a new password, are sent either way.</p>
         <h2>Cookies and browser storage</h2>
         <p>We only use cookies needed to keep you signed in and the site secure. Your colour theme and display choices are saved in your own browser, not on our servers. We do not use advertising or tracking cookies.</p>
         <h2>Visitor statistics</h2>
@@ -35,7 +38,7 @@ export default function Privacy() {
         <h2>Your controls</h2>
         <ul>
           <li>Edit your profile and portfolio in Settings.</li>
-          <li>Delete your account in Settings (blocked while you have active orders).</li>
+          <li>Switch news emails on or off, or delete your account, on your account page or in Settings (deleting is blocked while you have active orders).</li>
           <li>You can ask to access, correct, export or delete your data, or object to how it is used, by emailing <a href={`mailto:${OWNER.email}`}>{OWNER.email}</a>. We reply within one month.</li>
           <li>You can also complain to the French data protection authority, the CNIL (cnil.fr), or the authority in your own country.</li>
         </ul>

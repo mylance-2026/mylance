@@ -10,7 +10,8 @@ import { ThemeDots } from "@/components/look-panel";
 import { FAQ } from "@/lib/home-content";
 import { HeroOrbit } from "@/components/scene";
 import { InstagramLink } from "@/components/instagram";
-import { INSTAGRAM, OPENING_SOON } from "@/lib/opening";
+import { JoinEarly } from "@/components/early";
+import { OPENING_SOON } from "@/lib/opening";
 import { hasContent } from "@/lib/server/public-data";
 
 const STEPS = [
@@ -53,8 +54,13 @@ export default async function Home() {
               <h1 id="welcome" className="mt-4 text-[2.6rem] font-bold leading-[1.02] tracking-tight sm:text-6xl xl:text-7xl">Your next project starts here.</h1>
               <p className="mt-5 max-w-xl text-lg text-white/85 xl:text-xl">Find skilled people for your work, or find work for your skills. Agree on a price, build it together and get it done, all in one place.</p>
               {OPENING_SOON ? <>
-              <div className="mt-8"><InstagramLink className="btn h-12 bg-white px-6 text-[#141b25] hover:-translate-y-0.5" /></div>
-              <p className="mt-5 text-sm text-white/85">We are getting everything ready. Follow {INSTAGRAM.handle} to know the day we open.</p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <JoinEarly className="btn h-12 bg-white px-6 text-[#141b25] hover:-translate-y-0.5" />
+                <InstagramLink className="btn h-12 border border-white/50 px-6 text-white hover:-translate-y-0.5 hover:bg-white/10" />
+              </div>
+              <p className="mt-5 text-sm text-white/85">
+                We are getting everything ready. Joining is free. Already have an account? <Link href="/login" className="font-semibold text-white underline underline-offset-4">Log in</Link>
+              </p>
               </> : <>
               <div className="mt-8 flex flex-wrap gap-3">
                 <Link href="/signup?role=client" className="btn h-12 bg-white px-6 text-[#141b25] hover:-translate-y-0.5">Hire talent <ArrowRight size={16} aria-hidden /></Link>
@@ -85,7 +91,7 @@ export default async function Home() {
               <ul className={`mb-7 mt-4 space-y-3 ${w.strong ? "text-white/85" : "text-muted"}`}>
                 {w.points.map((t) => <li key={t} className="flex gap-3"><Check size={18} className={`mt-0.5 shrink-0 ${w.strong ? "text-white" : "text-accent"}`} aria-hidden />{t}</li>)}
               </ul>
-              {OPENING_SOON ? <p className={`mt-auto font-semibold ${w.strong ? "text-white" : "text-accent"}`}>Opening soon</p> : <Link href={`/signup?role=${w.role}`} className={`mt-auto self-start ${w.strong ? "btn bg-white text-[#141b25]" : "btn-primary"}`}>{w.action} <ArrowRight size={16} aria-hidden /></Link>}
+              {OPENING_SOON ? <JoinEarly role={w.role} className={`mt-auto self-start ${w.strong ? "btn bg-white text-[#141b25]" : "btn-primary"}`} /> : <Link href={`/signup?role=${w.role}`} className={`mt-auto self-start ${w.strong ? "btn bg-white text-[#141b25]" : "btn-primary"}`}>{w.action} <ArrowRight size={16} aria-hidden /></Link>}
             </div>
           ))}
         </div>
@@ -155,7 +161,7 @@ export default async function Home() {
       <section className={`${WRAP} grid gap-6 pt-14 md:gap-12 md:pt-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] xl:gap-20`} aria-labelledby="questions">
         <div>
           <SectionTitle id="questions" eyebrow="Good to know" title="Before you join" />
-          {OPENING_SOON ? <InstagramLink className="btn-primary mt-6" /> : <Link href="/signup" className="btn-primary mt-6">Create your account <ArrowRight size={16} aria-hidden /></Link>}
+          {OPENING_SOON ? <JoinEarly className="btn-primary mt-6" /> : <Link href="/signup" className="btn-primary mt-6">Create your account <ArrowRight size={16} aria-hidden /></Link>}
         </div>
         <div className="space-y-3">
           {QUESTIONS.map((f) => (

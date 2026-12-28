@@ -38,7 +38,7 @@ const notify = (d: Db, userId: string, text: string, href: string) => d.notifs.u
 const ev = (o: OrderRec, text: string) => o.events.push({ at: now(), text });
 
 // ---------- auth ----------
-export function signUp(i: { name: string; email: string; password: string; role: "client" | "freelancer" | "both" }) {
+export function signUp(i: { name: string; email: string; password: string; role: "client" | "freelancer" | "both"; news?: boolean }) {
   return run((d) => {
     const email = i.email.trim().toLowerCase();
     if (!/^\S+@\S+\.\S+$/.test(email)) throw new Error("Enter a valid email.");
@@ -51,7 +51,7 @@ export function signUp(i: { name: string; email: string; password: string; role:
     const u: User = {
       id: uid(), email, pw: weakHash(i.password), name: i.name.trim(), username,
       isClient: i.role !== "freelancer", isFreelancer: i.role !== "client", isAdmin: false, suspended: false,
-      country: "", headline: "", bio: "", skills: [], languages: [], level: "intermediate", timezone: "", available: true, createdAt: now(),
+      country: "", headline: "", bio: "", skills: [], languages: [], level: "intermediate", timezone: "", available: true, createdAt: now(), news: i.news === true,
     };
     d.users.push(u);
     d.sessionUserId = u.id;
@@ -82,6 +82,7 @@ export function updateProfile(p: Partial<Pick<User, "name" | "username" | "count
     Object.assign(u, p);
   });
 }
+export const setNews = (on: boolean) => run((d, me) => { must(me, "Log in first.").news = on; });
 export function deleteAccount() {
   return run((d, me) => {
     const id = must(me, "Log in first.").id;

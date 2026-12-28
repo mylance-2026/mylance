@@ -7,9 +7,12 @@ describe("opening soon", () => {
     const open = ["/", "/owner", "/owner/", ...FOOTER.Legal.map((l) => l.href), "/api/stripe/webhook", "/api/notify", "/api/order-files/cleanup", "/api/stats", "/opengraph-image-abc123"];
     expect(open.filter((p) => !openToAll(p))).toEqual([]);
   });
+  it("lets people create an account and reach its page", () => {
+    expect(["/signup", "/login", "/forgot-password", "/reset-password", "/auth/callback", "/welcome", "/api/password-check", "/api/account"].filter((p) => !openToAll(p))).toEqual([]);
+  });
   it("closes everything else", () => {
-    const closed = ["/login", "/signup", "/home", "/explore", "/projects/new", "/dashboard", "/admin", "/auth/callback", "/forgot-password", "/reset-password",
-      "/api/checkout", "/api/account", "/api/admin/resolve-dispute", "/owner/x", "/terms/../login", "/LOGIN", "/login.rsc", "//login", "/anything"];
+    const closed = ["/onboarding", "/home", "/explore", "/projects/new", "/dashboard", "/dashboard/settings", "/admin", "/admin/news", "/auth/other", "/verify-email",
+      "/api/checkout", "/api/admin/resolve-dispute", "/owner/x", "/terms/../home", "/HOME", "/home.rsc", "//home", "/welcome/x", "/anything"];
     expect(closed.filter(openToAll)).toEqual([]);
   });
 });

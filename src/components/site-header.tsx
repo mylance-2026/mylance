@@ -10,8 +10,7 @@ import { NAV, VISITOR_NAV, withContent } from "@/lib/site";
 import type { HasContent } from "@/lib/server/public-data";
 import { useSession } from "@/lib/demo/store";
 import { logOut } from "@/lib/auth";
-import { OPENING_SOON } from "@/lib/opening";
-import { InstagramLink } from "./instagram";
+import { EARLY_HOME, OPENING_SOON } from "@/lib/opening";
 import { useResult } from "./toast";
 
 /**
@@ -32,7 +31,7 @@ export function SiteHeader({ has }: { has: HasContent }) {
   const links = withContent(user ? NAV : VISITOR_NAV, has);
   const out = async () => { toast(await logOut(), "Logged out."); setOpen(false); router.push("/"); };
 
-  // Before the opening there is nowhere to go from the homepage, so the bar only offers Instagram.
+  // Before the opening the bar only leads to the visitor's own account.
   const closed = OPENING_SOON && !user?.isAdmin;
 
   const account = !ready ? <span className="h-10 w-44" aria-hidden /> : user ? (
@@ -64,7 +63,10 @@ export function SiteHeader({ has }: { has: HasContent }) {
         </nav>}
         <div className="col-start-3 flex items-center justify-end gap-2.5">
         <LookButton />
-        {closed ? <InstagramLink>Instagram</InstagramLink> : <>
+        {closed ? (!ready ? <span className="h-10 w-24" aria-hidden /> : user ? <Link href={EARLY_HOME} className="btn-primary">My account</Link> : <>
+          <Link href="/login" className="btn-secondary hidden sm:inline-flex">Log in</Link>
+          <Link href="/signup" className="btn-primary">Sign up</Link>
+        </>) : <>
         <div className="hidden items-center gap-2.5 xl:flex">{account}</div>
         <button
           type="button"

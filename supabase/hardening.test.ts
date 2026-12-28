@@ -12,7 +12,7 @@ const dir = new URL("./migrations/", import.meta.url);
 const SHIM = `
 create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
 create schema auth; create schema storage; create schema cron; create schema net;
-create table auth.users (id uuid primary key default gen_random_uuid(), email text, raw_user_meta_data jsonb not null default '{}');
+create table auth.users (id uuid primary key default gen_random_uuid(), email text, raw_user_meta_data jsonb not null default '{}', email_confirmed_at timestamptz);
 create table auth.mfa_factors (id uuid primary key default gen_random_uuid(), user_id uuid not null, status text not null);
 create function auth.jwt() returns jsonb language sql stable as $$ select nullif(current_setting('request.jwt.claims', true), '')::jsonb $$;
 create function auth.uid() returns uuid language sql stable as $$ select (auth.jwt() ->> 'sub')::uuid $$;
@@ -64,6 +64,8 @@ beforeAll(async () => {
     // Extensions are part of Supabase and do not exist here.
     await db.exec(readFileSync(new URL(f, dir), "utf8").replace(/^create extension .*$/gm, ""));
   }
+  // The rest of this file attacks the open marketplace; "before the opening" below covers the closed one.
+  await db.exec(`update platform_settings set value = '{"on":false}' where key = 'opening_soon'`);
   for (const n of ["fay", "carl", "eve", "boss"]) await addUser(n);
   await q("insert into admin_users (user_id) values ($1)", [U.boss]);
 }, 60_000);
@@ -236,5 +238,72 @@ describe("visitor statistics", () => {
     await root();
     for (let i = 0; i < 310; i++) await count("person", true, `s${i}.example`);
     expect(Number((await q<{ n: string }>("select count(distinct source) n from site_stats"))[0].n)).toBeLessThanOrEqual(301);
+  });
+});
+
+describe("before the opening", () => {
+  const opening = async (on: boolean) => { await root(); await q("update platform_settings set value=$1 where key='opening_soon'", [JSON.stringify({ on })]); };
+  it("starts closed", async () => {
+    expect(readFileSync(new URL("0012_early_signup.sql", dir), "utf8")).toContain(`('opening_soon', '{"on":true}')`);
+  });
+  it("gives early accounts nothing but themselves, even through the API directly", async () => {
+    const s = await service("fay");
+    await addUser("early");
+    await opening(true);
+    try {
+      await as("early");
+      expect(await q("select id from profiles")).toEqual([{ id: U.early }]);
+      await fails(service("early"), /row-level security/);
+      await as("early");
+      await fails(q("select place_service_order($1,'basic','Please build me something')", [s]), /not_allowed/);
+      await fails(q("select start_conversation($1,'Hi')", [U.fay]), /not_allowed|not_found/);
+      await fails(q("insert into projects (owner_id, category_slug, title, description, budget_min_minor, budget_max_minor, currency, status) values ($1,'design','A new project','A long enough description.',100,200,'EUR','published')", [U.early]), /row-level security/);
+      await fails(q("insert into storage.objects (bucket_id, name) values ('public-images', $1)", [`${U.early}/a.png`]), /row-level security/);
+      await as("early");
+      expect((await q("update platform_settings set value='{\"on\":false}' where key='opening_soon' returning key").catch(() => []))).toHaveLength(0);
+      await as(null);
+      expect(await q("select id from profiles")).toHaveLength(0);
+      await as("boss", "aal2");
+      expect((await q("select id from profiles")).length).toBeGreaterThan(1);
+      expect((await q<{ a: boolean }>("select is_active() a"))[0].a).toBe(true);
+    } finally { await opening(false); }
+    await as("early");
+    expect((await q<{ a: boolean }>("select is_active() a"))[0].a).toBe(true);
+  });
+});
+
+describe("news by email", () => {
+  const join = async (key: string, news: unknown, confirmed = true) => {
+    await root();
+    const [r] = await q<{ id: string }>("insert into auth.users (email, raw_user_meta_data, email_confirmed_at) values ($1,$2,$3) returning id",
+      [`${key}@t.dev`, JSON.stringify({ name: key, role: "client", ...(news === undefined ? {} : { news }) }), confirmed ? new Date().toISOString() : null]);
+    U[key] = r.id;
+  };
+  const list = async () => { await as("boss", "aal2"); return (await q<{ email: string }>("select email from news_list()")).map((r) => r.email).sort(); };
+  it("lists only people who said yes and confirmed their address", async () => {
+    await join("yes", true); await join("no", false); await join("silent", undefined); await join("odd", "maybe"); await join("unconfirmed", true, false);
+    expect(await list()).toEqual(["yes@t.dev"]);
+  });
+  it("lets people change their mind", async () => {
+    await as("yes"); await q("select set_news(false)");
+    await as("no"); await q("select set_news(true)");
+    expect(await list()).toEqual(["no@t.dev"]);
+  });
+  it("keeps each choice private and out of other people's hands", async () => {
+    await as("yes");
+    expect(await q("select user_id, agreed from news_consent")).toEqual([{ user_id: U.yes, agreed: false }]);
+    await fails(q("insert into news_consent (user_id, agreed, given_at, wording) values ($1,true,'account','x')", [U.silent]), /permission denied/);
+    await fails(q("select * from news_list()"), /forbidden/);
+    await as(null);
+    await fails(q("select * from news_consent"), /permission denied/);
+    await fails(q("select * from news_list()"), /permission denied/);
+    await fails(q("select set_news(true)"), /permission denied/);
+  });
+  it("shows people the sentence that is stored as their consent", async () => {
+    await root();
+    const [{ w }] = await q<{ w: string }>("select news_wording() w");
+    const form = readFileSync(new URL("../src/components/auth-form.tsx", import.meta.url), "utf8").replace(/<[^>]+>/g, "");
+    expect(form).toContain(w);
+    expect(readFileSync(new URL("../src/components/early.tsx", import.meta.url), "utf8")).toContain("Send me Mylance news by email");
   });
 });

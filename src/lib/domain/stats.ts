@@ -14,7 +14,7 @@ const PAGES = new Set([
 ]);
 
 /** Account areas are private, so they are never counted. */
-export const isCounted = (path: string) => !/^\/(dashboard|home|admin|api|auth)(\/|$)/.test(path);
+export const isCounted = (path: string) => !/^\/(dashboard|home|welcome|admin|api|auth)(\/|$)/.test(path);
 
 /** Detail pages are grouped, and unknown addresses become "Other", so the list stays short. */
 export function pageGroup(path: string): string {

@@ -6,6 +6,7 @@ import type { Res } from "./demo/actions";
 import type { User } from "./demo/store";
 import { supabase } from "./supabase/browser";
 import { refreshLiveUser } from "./live/session";
+import { EARLY_HOME, OPENING_SOON } from "./opening";
 
 /**
  * Account actions for the whole site. With Supabase connected they use Supabase Auth;
@@ -24,6 +25,7 @@ function friendly(message: string): string {
   if (m.includes("email not confirmed")) return "Please confirm your email first: open the link we sent you.";
   if (m.includes("already registered") || m.includes("already been registered")) return "An account with this email already exists.";
   if (m.includes("password should be") || m.includes("weak")) return `Choose a stronger password (at least ${MIN_PASSWORD} characters).`;
+  if (m.includes("not authorized")) return "We could not send the confirmation email. Please try again later.";
   if (m.includes("rate limit") || m.includes("too many")) return "Too many attempts. Please wait a minute and try again.";
   if (m.includes("same password") || m.includes("different from the old")) return "Choose a password different from your current one.";
   return message || "Something went wrong. Please try again.";
@@ -47,9 +49,11 @@ async function weakPassword(password: string): Promise<string | null> {
   return null;
 }
 
+/** Where a new account lands: its own page before the opening, the profile setup after. */
+export const FIRST_PAGE = OPENING_SOON ? EARLY_HOME : "/onboarding";
 const callback = (next: string) => `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
 
-export async function signUp(i: { name: string; email: string; password: string; role: Role; next?: string }): Promise<Res<SignUpResult>> {
+export async function signUp(i: { name: string; email: string; password: string; role: Role; news?: boolean; next?: string }): Promise<Res<SignUpResult>> {
   const name = i.name.trim();
   const email = i.email.trim().toLowerCase();
   if (!name) return fail("Enter your name.");
@@ -57,13 +61,13 @@ export async function signUp(i: { name: string; email: string; password: string;
   const weak = await weakPassword(i.password);
   if (weak) return fail(weak);
   if (!LIVE) {
-    const r = demo.signUp({ name, email, password: i.password, role: i.role });
+    const r = demo.signUp({ name, email, password: i.password, role: i.role, news: i.news });
     return r.ok ? ok({ needsEmailConfirmation: false }) : r;
   }
   const { data, error } = await supabase().auth.signUp({
     email,
     password: i.password,
-    options: { data: { name, role: i.role }, emailRedirectTo: callback(safeNext(i.next, "/onboarding")) },
+    options: { data: { name, role: i.role, news: i.news === true }, emailRedirectTo: callback(safeNext(i.next, FIRST_PAGE)) },
   });
   if (error) return fail(friendly(error.message));
   // With "Confirm email" on in Supabase, no session exists until the link is opened.
@@ -112,7 +116,7 @@ export async function resetPassword(token: string, password: string): Promise<Re
 
 export async function resendConfirmation(email: string): Promise<Res<undefined>> {
   if (!LIVE) return ok(undefined);
-  const { error } = await supabase().auth.resend({ type: "signup", email: email.trim().toLowerCase(), options: { emailRedirectTo: callback("/onboarding") } });
+  const { error } = await supabase().auth.resend({ type: "signup", email: email.trim().toLowerCase(), options: { emailRedirectTo: callback(FIRST_PAGE) } });
   return error ? fail(friendly(error.message)) : ok(undefined);
 }
 
@@ -143,6 +147,15 @@ export async function updateProfile(p: ProfileInput): Promise<Res<undefined>> {
   if (p.emailNotifications !== undefined) row.email_notifications = p.emailNotifications;
   const { error } = await supabase().from("profiles").update(row).eq("id", data.user.id);
   if (error) return fail(error.code === "23505" ? "That username is taken." : friendly(error.message));
+  await refreshLiveUser();
+  return ok(undefined);
+}
+
+/** Yes or no to Mylance news by email. */
+export async function setNews(on: boolean): Promise<Res<undefined>> {
+  if (!LIVE) { const r = demo.setNews(on); return r.ok ? ok(undefined) : r; }
+  const { error } = await supabase().rpc("set_news", { p_on: on });
+  if (error) return fail("This could not be saved. Please try again.");
   await refreshLiveUser();
   return ok(undefined);
 }

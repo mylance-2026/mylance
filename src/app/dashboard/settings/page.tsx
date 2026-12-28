@@ -1,5 +1,6 @@
 import { ProfileForm } from "@/components/profile-form";
 import { TwoStepSettings } from "@/components/two-step";
+import { NewsChoice } from "@/components/early";
 import { ChevronDown } from "lucide-react";
 import { LookOptions } from "@/components/look-panel";
 
@@ -12,6 +13,7 @@ export default function Settings() {
         <div className="mt-5"><LookOptions /></div>
       </details>
       <ProfileForm />
+      <section className="card mt-6 p-6"><NewsChoice /></section>
       <TwoStepSettings />
     </>
   );

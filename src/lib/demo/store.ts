@@ -23,6 +23,8 @@ export interface User {
   portfolio?: PortfolioItem[];
   avatarUrl?: string;
   emailNotifications?: boolean;
+  /** Agreed to receive Mylance news by email. */
+  news?: boolean;
 }
 export interface PortfolioItem { id: string; title: string; url: string; description: string; imageUrl?: string }
 export interface FavRec { userId: string; serviceId: string }

@@ -4,9 +4,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent, type PointerEvent, type ReactNode } from "react";
 import { ArrowRight, Eye, EyeOff, Globe2, Lock, Mail, MailCheck, ShieldCheck, Sparkles, User } from "lucide-react";
-import { logIn, MIN_PASSWORD, resendConfirmation, signUp, type Role } from "@/lib/auth";
+import { FIRST_PAGE, logIn, MIN_PASSWORD, resendConfirmation, signUp, type Role } from "@/lib/auth";
 import { safeNext } from "@/lib/backend";
 import { useSession } from "@/lib/demo/store";
+import { EARLY_HOME, OPENING_SOON } from "@/lib/opening";
 import { useQueryParam } from "@/lib/use-query";
 import { LogoMark } from "./logo";
 import { useResult } from "./toast";
@@ -73,7 +74,9 @@ export function AuthForm({ mode: initial, loginOnly = false }: { mode: Mode; log
   const dest = useRef<string | null>(null);
 
   useEffect(() => {
-    if (ready && user) router.replace(dest.current ?? safeNext(nextParam()));
+    if (!ready || !user) return;
+    // Before the opening, every account but the owner's has one page.
+    router.replace(OPENING_SOON && !user.isAdmin ? EARLY_HOME : dest.current ?? safeNext(nextParam()));
   }, [ready, user, router]);
 
   /** Switch between log in and sign up in place, keeping the address bar in step. */
@@ -94,8 +97,8 @@ export function AuthForm({ mode: initial, loginOnly = false }: { mode: Mode; log
     try {
       let okay: boolean;
       if (signup) {
-        dest.current = safeNext(nextParam(), "/onboarding");
-        const r = await signUp({ name: String(f.get("name")), email, password, role, next: dest.current });
+        dest.current = OPENING_SOON ? FIRST_PAGE : safeNext(nextParam(), FIRST_PAGE);
+        const r = await signUp({ name: String(f.get("name")), email, password, role, news: f.get("news") === "on", next: dest.current });
         if (r.ok && r.data.needsEmailConfirmation) {
           setSentTo(email.trim().toLowerCase());
           okay = true;
@@ -123,7 +126,7 @@ export function AuthForm({ mode: initial, loginOnly = false }: { mode: Mode; log
           {signup ? <>Start something<br /><span className="text-gradient">worth doing.</span></> : <>Welcome<br /><span className="text-gradient">back.</span></>}
         </h1>
         <p className="rise mt-5 max-w-md text-lg text-muted" style={{ ["--d" as string]: 2 }}>
-          {signup ? "Hire skilled freelancers from India, or offer your own services to clients around the world." : "Pick up your orders, messages and projects where you left them."}
+          {signup ? (OPENING_SOON ? "Mylance opens soon. Create your account today and be ready on the first day." : "Hire skilled freelancers from India, or offer your own services to clients around the world.") : OPENING_SOON ? "Mylance opens soon. Your account is waiting for you." : "Pick up your orders, messages and projects where you left them."}
         </p>
         <ul className="mt-10 space-y-3">
           {[
@@ -162,6 +165,10 @@ export function AuthForm({ mode: initial, loginOnly = false }: { mode: Mode; log
 
             {linkState === "expired" && (
               <p className="swap mt-4 rounded-2xl border border-warning/40 bg-warning/10 px-4 py-3 text-sm">That link has expired or was already used. Log in, or request a new link.</p>
+            )}
+
+            {linkState === "confirmed" && !signup && (
+              <p className="swap mt-4 rounded-2xl border border-success/40 bg-success/10 px-4 py-3 text-sm">Your email is confirmed. Log in with the password you chose.</p>
             )}
 
             <form onSubmit={submit} className="mt-5">
@@ -223,6 +230,16 @@ export function AuthForm({ mode: initial, loginOnly = false }: { mode: Mode; log
                 </div>
               </div>}
 
+              <div className={`collapse-y ${signup ? "is-open" : ""}`} aria-hidden={!signup}>
+                <div>
+                  {/* Never ticked in advance: people have to choose news themselves. */}
+                  <label className="flex cursor-pointer items-start gap-3 px-1 pt-4 text-sm">
+                    <input type="checkbox" name="news" disabled={!signup} className="mt-0.5 h-5 w-5 shrink-0" />
+                    <span>Send me Mylance news by email. <span className="text-muted">Optional, and I can stop at any time.</span></span>
+                  </label>
+                </div>
+              </div>
+
               <button type="submit" disabled={busy} aria-busy={busy} className="btn-primary group mt-6 h-12 w-full text-[15px]">
                 {busy ? <><span className="spinner" aria-hidden /> Please wait…</> : (
                   <>{signup ? "Create account" : "Log in"}<ArrowRight size={17} className="transition-transform duration-300 group-hover:translate-x-1" aria-hidden /></>
@@ -260,7 +277,7 @@ function CheckEmail({ email }: { email: string }) {
         <GlassPanel className="flex flex-col items-center p-8 text-center">
           <span className="float-chip grid h-16 w-16 place-items-center rounded-2xl bg-gradient-to-br from-primary/40 to-primary/5 text-accent ring-1 ring-accent/40 shadow-[0_0_40px_-8px_var(--halo)]"><MailCheck size={28} aria-hidden /></span>
           <h1 className="mt-6 text-2xl font-semibold tracking-tight">Check your email</h1>
-          <p className="mt-3 text-sm text-muted">We sent a confirmation link to <strong className="text-fg">{email}</strong>. Open it to activate your account; it signs you in and takes you to your profile setup.</p>
+          <p className="mt-3 text-sm text-muted">We sent a confirmation link to <strong className="text-fg">{email}</strong>. Open it to activate your account; it signs you in{OPENING_SOON ? " and saves your place" : " and takes you to your profile setup"}.</p>
           <p className="mt-4 text-xs text-muted">Nothing after a few minutes? Check your spam folder, or send it again.</p>
           <button type="button" onClick={resend} disabled={busy} className="btn-secondary mt-6">{busy ? <><span className="spinner" aria-hidden /> Sending…</> : "Send the link again"}</button>
         </GlassPanel>
