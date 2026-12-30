@@ -6,7 +6,7 @@ import { ratingOf, spread, workReviews } from "@/lib/domain/ratings";
 
 export function Stars({ value, size = 16 }: { value: number; size?: number }) {
   return (
-    <span className="inline-flex gap-0.5 text-warning" role="img" aria-label={`${Number.isInteger(value) ? value : value.toFixed(1)} out of 5 stars`}>
+    <span className="inline-flex gap-0.5 text-amber-500" role="img" aria-label={`${Number.isInteger(value) ? value : value.toFixed(1)} out of 5 stars`}>
       {[1, 2, 3, 4, 5].map((n) => <Star key={n} size={size} className={value >= n - 0.25 ? "fill-current" : "opacity-30"} aria-hidden />)}
     </span>
   );
@@ -18,7 +18,7 @@ export function FreelancerRating({ id, className = "" }: { id: string; className
   if (!count) return <span className={`text-sm text-muted ${className}`}>New, no ratings yet</span>;
   return (
     <span className={`inline-flex items-center gap-1 text-sm ${className}`}>
-      <Star size={15} className="fill-current text-warning" aria-hidden />
+      <Star size={15} className="fill-current text-amber-500" aria-hidden />
       <strong><span className="sr-only">Rated </span>{average.toFixed(1)}<span className="sr-only"> out of 5</span></strong>
       <span className="text-muted">({count} review{count === 1 ? "" : "s"})</span>
     </span>
@@ -42,7 +42,7 @@ export function ReviewList({ reviews, empty }: { reviews: ReviewRec[]; empty: st
           {spread(reviews).map((x) => (
             <li key={x.stars} className="flex items-center gap-3 text-xs text-muted">
               <span className="w-12 shrink-0">{x.stars} star{x.stars === 1 ? "" : "s"}</span>
-              <span aria-hidden className="h-2 flex-1 overflow-hidden rounded-full bg-fg/10"><span className="block h-full rounded-full bg-warning" style={{ width: `${(x.count / count) * 100}%` }} /></span>
+              <span aria-hidden className="h-2 flex-1 overflow-hidden rounded-full bg-fg/10"><span className="block h-full rounded-full bg-amber-500" style={{ width: `${(x.count / count) * 100}%` }} /></span>
               <span className="w-5 text-right tabular-nums">{x.count}</span>
             </li>
           ))}
@@ -75,7 +75,7 @@ export function StarPicker({ value, onChange }: { value: number; onChange: (n: n
         <div className="flex">
           {[1, 2, 3, 4, 5].map((n) => (
             <button key={n} type="button" className="p-1.5" aria-label={`${n} star${n > 1 ? "s" : ""}`} aria-pressed={value === n} onClick={() => onChange(n)}>
-              <Star size={30} className={value >= n ? "fill-warning text-warning" : "text-muted"} aria-hidden />
+              <Star size={30} className={value >= n ? "fill-amber-500 text-amber-500" : "text-muted"} aria-hidden />
             </button>
           ))}
         </div>
