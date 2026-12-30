@@ -4,7 +4,7 @@ import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { ToastProvider } from "@/components/toast";
-import { PreviewBanner } from "@/components/guards";
+import { SideSwitch } from "@/components/side-switch";
 import { TwoStepGate } from "@/components/two-step";
 import { Scene } from "@/components/scene";
 import { BOOT_SCRIPT } from "@/lib/look";
@@ -60,7 +60,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <ToastProvider>
           <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-primary focus:text-white focus:px-3 focus:py-2">Skip to content</a>
           <SiteHeader has={has} />
-          <PreviewBanner />
+          <SideSwitch />
           <main id="main" className="flex-1">{children}</main>
           <SiteFooter has={has} />
           <MobileTabBar has={has} />

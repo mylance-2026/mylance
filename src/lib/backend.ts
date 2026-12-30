@@ -4,8 +4,9 @@
  * - otherwise the browser-only preview layer in src/lib/demo, if NEXT_PUBLIC_DEMO_MODE=1.
  * Features move to Supabase one at a time; until a feature has moved, it says so in LIVE mode.
  */
-export const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
-export const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
+// PREVIEW BRANCH ONLY: never connects to the real database, whatever the environment says.
+export const SUPABASE_URL: string = "";
+export const SUPABASE_ANON_KEY: string = "";
 export const LIVE = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 
 /** Only relative paths on this site, so a link can never send someone elsewhere after login. */
