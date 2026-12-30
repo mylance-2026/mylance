@@ -8,6 +8,8 @@ import { money } from "@/lib/format";
 import { EmptyState } from "@/components/ui";
 import { Loading } from "@/components/guards";
 import { StatusBadge } from "@/components/cards";
+import { ProgressBar } from "@/components/order-progress";
+import { canPostUpdate, progressOf } from "@/lib/domain/order-progress";
 
 const TABS: [string, (s: string) => boolean][] = [
   ["All", () => true],
@@ -38,6 +40,7 @@ export default function Orders() {
               <Link href={`/dashboard/orders/${o.id}`} className="card flex flex-wrap items-center justify-between gap-3 p-5">
                 <div><p className="font-semibold">{o.title}</p><p className="text-sm text-muted">{o.clientId === user?.id ? "Freelancer" : "Client"}: {name(o.clientId === user?.id ? o.freelancerId : o.clientId)}</p></div>
                 <div className="flex items-center gap-4"><span className="text-sm">{money(o.baseMinor, o.currency)}</span><StatusBadge status={o.status} /></div>
+                {canPostUpdate(o.status) && <div className="flex w-full items-center gap-3"><ProgressBar value={progressOf(o)} className="flex-1" /><span className="text-xs tabular-nums text-muted">{progressOf(o)}%</span></div>}
               </Link>
             </li>
           ))}

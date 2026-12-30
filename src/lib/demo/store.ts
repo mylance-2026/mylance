@@ -56,9 +56,12 @@ export interface OrderRec {
   deliveries: { id: string; notes: string; at: string }[];
   events: { at: string; text: string }[]; createdAt: string;
   files?: OrderFile[];
+  /** Progress posted by the freelancer, oldest first. */
+  updates?: OrderUpdate[];
   /** When the order was completed, cancelled or refunded. */
   closedAt?: string | null;
 }
+export interface OrderUpdate { id: string; percent: number; done: string; next: string; at: string }
 export interface OrderFile { id: string; name: string; sizeBytes: number; path: string; uploaderId: string; at: string }
 export interface PaymentRec { id: string; orderId: string; ref: string; status: "succeeded" | "refunded"; amountMinor: number; currency: string; at: string }
 export interface ConvRec { id: string; a: string; b: string; context: string; messages: { id: string; from: string; text: string; at: string }[]; reads: Record<string, string> }

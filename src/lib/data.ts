@@ -37,6 +37,8 @@ const MESSAGES: Record<string, string> = {
   system_only: "Only a confirmed payment can do this.",
   no_revisions_left: "No revisions left on this order.",
   delivery_notes_required: "Add delivery notes.",
+  not_in_progress: "Updates can only be posted while you are working on the order.",
+  update_too_short: "Say what you have done (at least 5 characters).",
   not_cancellable: "Cancellation can only be requested on active paid orders.",
   bad_amount: "Enter an amount.",
   insufficient_balance: "That is more than your available balance.",
@@ -179,6 +181,10 @@ export async function checkout<T>(body: Record<string, unknown>): Promise<Res<T>
 export const refreshOrders = () => reloadLive();
 const move = (id: string, to: string, note = "") => rpc("order_transition", { p_order: id, p_to: to, p_note: note });
 export async function startOrder(id: string) { return LIVE ? move(id, "in_progress") : local(demo.startOrder(id)); }
+export async function postOrderUpdate(id: string, percent: number, done: string, next: string) {
+  if (!LIVE) return local(demo.postOrderUpdate(id, percent, done, next));
+  return rpc("post_order_update", { p_order: id, p_percent: percent, p_done: done, p_next: next });
+}
 export async function deliverOrder(id: string, notes: string) {
   if (!LIVE) return local(demo.deliverOrder(id, notes));
   if (notes.trim().length < 3) return fail("Add delivery notes.");

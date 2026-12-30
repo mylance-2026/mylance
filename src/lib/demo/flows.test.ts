@@ -1,4 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { daysLeft, deadlineText, progressOf } from "../domain/order-progress";
 
 // The local preview store needs a browser-like environment.
 const mem = new Map<string, string>();
@@ -293,5 +294,32 @@ describe("project alerts", () => {
     expect(buy(true)).toEqual([600, 10600]);
     expect(buy(false)).toEqual([800, 10800]);
     as("Admin"); expect(A.updateSettings(800, 500, false, 900).ok).toBe(false);
+  });
+});
+
+describe("progress updates", () => {
+  it("go from the freelancer to the client while the work is in progress", () => {
+    user("Fiona"); A.saveService(svc, true);
+    user("Carl");
+    const r = A.placeServiceOrder(S.read().services[0].id, "basic", "Please build my landing page");
+    const id = r.ok ? r.data : "";
+    A.payOrderLocal(id);
+    as("Fiona");
+    expect(A.postOrderUpdate(id, 25, "Wireframes ready", "").ok).toBe(false);
+    A.startOrder(id);
+    expect(A.postOrderUpdate(id, 25, "Wireframes ready", "Colours").ok).toBe(true);
+    expect(A.postOrderUpdate(id, 100, "Everything ready", "").ok).toBe(false);
+    as("Carl");
+    expect(A.postOrderUpdate(id, 50, "Not my job to say", "").ok).toBe(false);
+    const o = S.read().orders[0];
+    expect(progressOf(o)).toBe(25);
+    expect(S.read().notifs.filter((n) => n.userId === o.clientId && n.text.endsWith("25% done"))).toHaveLength(1);
+    as("Fiona"); A.deliverOrder(id, "Finished");
+    expect(progressOf(S.read().orders[0])).toBe(100);
+  });
+  it("count the days to the deadline", () => {
+    const at = new Date(2026, 11, 30, 23, 0);
+    expect([daysLeft("2027-01-02", at), daysLeft("2026-12-30", at), daysLeft("2026-12-28", at), daysLeft("", at)]).toEqual([3, 0, -2, null]);
+    expect([deadlineText(1), deadlineText(0), deadlineText(-2)]).toEqual(["1 day left", "Due today", "2 days late"]);
   });
 });

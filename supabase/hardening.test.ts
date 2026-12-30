@@ -346,3 +346,59 @@ describe("client fee discount and minimum", () => {
     await fails(q("select admin_update_settings(0, 0, false, 0, 0)"), /./);
   });
 });
+
+describe("progress updates", () => {
+  let id: string;
+  const post = (percent = 50, done = "Homepage is designed", next = "") => q("select post_order_update($1,$2,$3,$4)", [id, percent, done, next]);
+  const remind = async () => { await root(); return (await q<{ n: number }>("select remind_order_updates() n"))[0].n; };
+  beforeAll(async () => {
+    for (const n of ["pfree", "pclient", "pother"]) await addUser(n);
+    const s = await service("pfree");
+    await as("pclient");
+    id = (await q<{ id: string }>("select place_service_order($1,'basic','please build this for me') as id", [s]))[0].id;
+  });
+  it("start only once the freelancer is working", async () => {
+    await as("pfree"); await fails(post(), /not_in_progress/);
+    await root(); await q("select system_order_transition($1,'payment_confirmed')", [id]);
+    await as("pfree"); await fails(post(), /not_in_progress/);
+    await q("select order_transition($1,'in_progress')", [id]);
+    await post(50, "Homepage is designed", "The contact page");
+    expect(await q("select percent, done, next from order_updates where order_id=$1", [id])).toEqual([{ percent: 50, done: "Homepage is designed", next: "The contact page" }]);
+  });
+  it("tell the client, and stay private to the order", async () => {
+    await as("pclient");
+    expect(await q("select done from order_updates")).toHaveLength(1);
+    expect(await q("select 1 from notifications where text like 'Progress on %50\% done' and href=$1", ["/dashboard/orders/" + id])).toHaveLength(1);
+    await as("pother"); expect(await q("select 1 from order_updates")).toHaveLength(0); await fails(post(), /not_found/);
+    await as(null); await fails(q("select 1 from order_updates"), /permission denied/); await fails(post(), /permission denied/);
+  });
+  it("cannot be written by the client, forged, edited or left empty", async () => {
+    await as("pclient"); await fails(post(), /forbidden/);
+    await as("pfree");
+    await fails(post(50, "  ok  "), /update_too_short/);
+    await fails(post(100), /check constraint/);
+    await fails(q("insert into order_updates (order_id,percent,done) values ($1,50,'By the back door')", [id]), /permission denied/);
+    await fails(q("update order_updates set percent=90"), /permission denied/);
+    await fails(q("delete from order_updates"), /permission denied/);
+    await fails(q("select remind_order_updates()"), /permission denied/);
+  });
+  it("remind a silent freelancer once every two days", async () => {
+    expect(await remind()).toBe(0);
+    await q("update order_events set created_at = now() - interval '3 days' where order_id=$1", [id]);
+    expect(await remind()).toBe(0); // the update is recent
+    await q("update order_updates set created_at = now() - interval '3 days' where order_id=$1", [id]);
+    expect(await remind()).toBe(1);
+    expect(await remind()).toBe(0);
+    expect(await q("select 1 from notifications where user_id=$1 and text like 'Your client is waiting%'", [U.pfree])).toHaveLength(1);
+  });
+  it("are limited per day and stop at the delivery, without changing how the freelancer is paid", async () => {
+    await as("pfree");
+    for (let i = 0; i < 10; i++) await post();
+    await fails(post(), /rate_limited/);
+    await fails(q("select order_transition($1,'completed')", [id]), /illegal_transition/);
+    await q("select order_transition($1,'delivered','All done')", [id]);
+    await fails(post(), /not_in_progress/);
+    expect(await remind()).toBe(0);
+    await as("pclient"); await q("select order_transition($1,'completed')", [id]);
+  });
+});

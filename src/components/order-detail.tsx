@@ -15,6 +15,7 @@ import { Loading } from "./guards";
 import { StatusBadge } from "./cards";
 import { StarPicker, Stars } from "./rating";
 import { OrderFiles } from "./order-files";
+import { OrderProgress } from "./order-progress";
 import { feeRate } from "@/lib/domain/fees";
 import { PaymentBox } from "./payment-box";
 import { useResult } from "./toast";
@@ -75,6 +76,8 @@ export function OrderDetail({ id }: { id: string }) {
             </section>
           )}
 
+          <OrderProgress order={o} isFreelancer={isFreelancer} freelancerName={db.users.find((u) => u.id === o.freelancerId)?.name ?? "the freelancer"} />
+
           <section className="card p-6">
             <h2 className="font-semibold">Requirements</h2>
             <p className="mt-2 copyable whitespace-pre-line text-sm text-muted">{o.requirements}</p>
@@ -100,7 +103,7 @@ export function OrderDetail({ id }: { id: string }) {
                 }}>{sending ? "Sending…" : "Submit delivery"}</button>
               </div>
             )}
-            {(s === "in_progress" || s === "revision_requested") && !isFreelancer && <p className="text-sm text-muted">The freelancer is working on this order.</p>}
+            {(s === "in_progress" || s === "revision_requested") && !isFreelancer && <p className="text-sm text-muted">The freelancer is working on this order. You can follow each step under Progress.</p>}
             {s === "delivered" && isClient && (
               <div className="flex flex-wrap gap-3">
                 <button className="btn-primary" onClick={() => act(approveOrder(o.id), "Order completed.")}>Approve delivery</button>

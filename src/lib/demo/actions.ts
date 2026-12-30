@@ -7,6 +7,7 @@ import { assertTransition, type Actor } from "../domain/order-state";
 import { alertCategories } from "../domain/project-alerts";
 import { CATEGORIES } from "../site";
 import type { OrderStatus } from "../types";
+import { canPostUpdate, DAILY_UPDATES } from "../domain/order-progress";
 import { DEMO, mutate, now, read, uid, type Db, type OrderRec, type ProjectRec, type User, type ServiceRec } from "./store";
 
 export type Res<T = undefined> = { ok: true; data: T } | { ok: false; error: string };
@@ -237,6 +238,18 @@ export function payOrderLocal(id: string, discounted = false) {
   });
 }
 export const startOrder = (id: string) => run((d, me) => { transition(d, me!, id, "in_progress", "Work started"); });
+export function postOrderUpdate(id: string, percent: number, done: string, next: string) {
+  return run((d, me) => {
+    const o = must(d.orders.find((x) => x.id === id), "Order not found.");
+    if (o.freelancerId !== me!.id) throw new Error("Only the freelancer can post updates.");
+    if (!canPostUpdate(o.status)) throw new Error("Updates can only be posted while you are working on the order.");
+    if (!Number.isInteger(percent) || percent < 0 || percent > 95) throw new Error("Choose how far along you are.");
+    if (done.trim().length < 5) throw new Error("Say what you have done (at least 5 characters).");
+    if ((o.updates ?? []).filter((u) => Date.now() - new Date(u.at).getTime() < 86_400_000).length >= DAILY_UPDATES) throw new Error("You're doing that too often. Please wait a little and try again.");
+    o.updates = [...(o.updates ?? []), { id: uid(), percent, done: done.trim(), next: next.trim(), at: now() }];
+    notify(d, o.clientId, `Progress on "${o.title}": ${percent}% done`, `/dashboard/orders/${o.id}`);
+  });
+}
 export function deliverOrder(id: string, notes: string) {
   return run((d, me) => {
     if (notes.trim().length < 3) throw new Error("Add delivery notes.");
