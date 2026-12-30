@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calculateFees, bpsOf, clientDiscount, feeRate, isEuropeanCard } from "./fees";
+import { calculateFees, bpsOf, clientDiscount, feeRate, isEuropeanCard, minClientFee } from "./fees";
 import { toMinorUnits, formatMinor } from "./money";
 import { canTransition, assertTransition } from "./order-state";
 import { canSubmitProposal, canAcceptProposal } from "./proposal";
@@ -90,5 +90,10 @@ describe("client discount and minimum fee", () => {
   it("counts a card as European by its country, never by guessing", () => {
     expect(["FR", "de", "IS", "RE"].every(isEuropeanCard)).toBe(true);
     expect(["GB", "CH", "US", "IN", "", null, undefined].some(isEuropeanCard)).toBe(false);
+  });
+  it("adds the card costs to the minimum under 20 euros only", () => {
+    const s = { clientMinFeeMinor: 300, clientSmallBelowMinor: 2_000, clientSmallExtraMinor: 100 };
+    expect([500, 1_999, 2_000, 10_000].map((b) => Number(minClientFee(b, s)))).toEqual([400, 400, 300, 300]);
+    expect(minClientFee(500, {})).toBe(0n);
   });
 });

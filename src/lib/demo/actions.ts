@@ -1,6 +1,6 @@
 "use client";
 
-import { calculateFees, clientDiscount } from "../domain/fees";
+import { calculateFees, clientDiscount, minClientFee } from "../domain/fees";
 import { BASE_CURRENCY } from "../domain/money";
 import { canAcceptProposal, canSubmitProposal, isActiveProposal } from "../domain/proposal";
 import { assertTransition, type Actor } from "../domain/order-state";
@@ -182,12 +182,12 @@ export const isPublic = (s: ServiceRec) => s.status === "published" && s.moderat
 
 // ---------- orders ----------
 function createOrder(d: Db, p: { clientId: string; freelancerId: string; title: string; baseMinor: number; currency: string; requirements: string; days: number; revisions: number; serviceId?: string; tier?: string; proposalId?: string; projectId?: string }) {
-  const f = calculateFees(BigInt(p.baseMinor), p.currency, { clientFeeBps: d.settings.clientFeeBps, freelancerFeeBps: d.settings.freelancerFeeBps }, BigInt(d.settings.clientMinFeeMinor ?? 0));
+  const f = calculateFees(BigInt(p.baseMinor), p.currency, { clientFeeBps: d.settings.clientFeeBps, freelancerFeeBps: d.settings.freelancerFeeBps }, minClientFee(p.baseMinor, d.settings));
   const o: OrderRec = {
     id: uid(), clientId: p.clientId, freelancerId: p.freelancerId, title: p.title, serviceId: p.serviceId, tier: p.tier,
     proposalId: p.proposalId, projectId: p.projectId, status: "pending_payment", currency: p.currency, baseMinor: p.baseMinor,
     clientFeeBps: f.clientFeeBps, freelancerFeeBps: f.freelancerFeeBps, clientFeeMinor: Number(f.clientFee), freelancerFeeMinor: Number(f.freelancerFee),
-    clientDiscountBps: d.settings.clientDiscountBps ?? 0, clientDiscountMinor: Number(clientDiscount(BigInt(p.baseMinor), f.clientFeeBps, d.settings.clientDiscountBps ?? 0, BigInt(d.settings.clientMinFeeMinor ?? 0))),
+    clientDiscountBps: d.settings.clientDiscountBps ?? 0, clientDiscountMinor: Number(clientDiscount(BigInt(p.baseMinor), f.clientFeeBps, d.settings.clientDiscountBps ?? 0, minClientFee(p.baseMinor, d.settings))),
     requirements: p.requirements, deadline: new Date(Date.now() + p.days * 86400000).toISOString().slice(0, 10),
     revisionsAllowed: p.revisions, revisionsUsed: 0, deliveries: [], events: [], createdAt: now(),
   };
@@ -452,15 +452,16 @@ export function setSuspended(userId: string, suspended: boolean) {
     log(d, me!.id, suspended ? "user.suspend" : "user.restore", userId);
   });
 }
-export function updateSettings(clientFeeBps: number, freelancerFeeBps: number, requireModeration: boolean, clientDiscountBps?: number, clientMinFeeMinor?: number) {
+export function updateSettings(clientFeeBps: number, freelancerFeeBps: number, requireModeration: boolean, clientDiscountBps?: number, clientMinFeeMinor?: number, small?: { belowMinor: number; extraMinor: number }) {
   return run((d, me) => {
     if (!me!.isAdmin) throw new Error("Admins only.");
     for (const v of [clientFeeBps, freelancerFeeBps]) if (!Number.isInteger(v) || v < 0 || v > 10000) throw new Error("Fee must be between 0% and 100%.");
     const discount = clientDiscountBps ?? d.settings.clientDiscountBps ?? 0;
     if (!Number.isInteger(discount) || discount < 0 || discount > clientFeeBps) throw new Error("The discount cannot be more than the client fee.");
     const min = clientMinFeeMinor ?? d.settings.clientMinFeeMinor ?? 0;
-    if (!Number.isInteger(min) || min < 0 || min > 100000) throw new Error("Enter a valid minimum fee.");
-    d.settings = { clientFeeBps, clientDiscountBps: discount, clientMinFeeMinor: min, freelancerFeeBps, requireModeration };
+    const below = small?.belowMinor ?? d.settings.clientSmallBelowMinor ?? 0, extra = small?.extraMinor ?? d.settings.clientSmallExtraMinor ?? 0;
+    if ([min, below, extra].some((v) => !Number.isInteger(v) || v < 0 || v > 100000)) throw new Error("Enter a valid minimum fee.");
+    d.settings = { clientFeeBps, clientDiscountBps: discount, clientMinFeeMinor: min, clientSmallBelowMinor: below, clientSmallExtraMinor: extra, freelancerFeeBps, requireModeration };
     log(d, me!.id, "settings.update", `fees ${clientFeeBps}/${freelancerFeeBps} bps, moderation ${requireModeration}`);
   });
 }

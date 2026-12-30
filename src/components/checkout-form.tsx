@@ -5,7 +5,7 @@ import { notFound, useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { isPublic, placeServiceOrder } from "@/lib/data";
 import { useSession } from "@/lib/demo/store";
-import { calculateFees, clientDiscount, feeRate } from "@/lib/domain/fees";
+import { calculateFees, clientDiscount, feeRate, minClientFee } from "@/lib/domain/fees";
 import { money } from "@/lib/format";
 import { useQueryParam } from "@/lib/use-query";
 import { FeeChoice } from "./fee-choice";
@@ -24,7 +24,7 @@ export function CheckoutForm({ slug }: { slug: string }) {
   const s = db.services.find((x) => x.slug === slug);
   if (!s || !isPublic(s)) notFound();
   const p = s.packages.find((x) => x.tier === tier) ?? s.packages[0];
-  const min = BigInt(db.settings.clientMinFeeMinor ?? 0);
+  const min = minClientFee(p.priceMinor, db.settings);
   const f = calculateFees(BigInt(p.priceMinor), p.currency, { clientFeeBps: db.settings.clientFeeBps, freelancerFeeBps: db.settings.freelancerFeeBps }, min);
   const discountBps = db.settings.clientDiscountBps ?? 0;
   const saved = clientDiscount(f.baseAmount, f.clientFeeBps, discountBps, min);
