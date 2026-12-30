@@ -53,7 +53,7 @@ export function previewSeed(): Omit<Db, "ready"> {
   order("o-menu", "Menu design", "noah", FREELANCER, 140, "completed", 95, inDays(-94));
   orders[0].updates = [
     { id: "u1", percent: 10, done: "I looked through your photos and chose the colours: warm sand with the blue of your logo.", next: "First sketch of the front page.", at: ago(0.95) },
-    { id: "u2", percent: 25, done: "The sketch of the front page is ready. The drawing is in Files.", next: "Building the page for phone and computer.", at: ago(0.6) },
+    { id: "u2", percent: 25, done: "The sketch of the front page is ready, with room for your four photos.", next: "Building the page for phone and computer.", at: ago(0.6) },
     { id: "u3", percent: 50, done: "The front page works on phone and computer, with your own photos.", next: "The contact page and the opening hours.", at: ago(0.15) },
   ];
   return {
