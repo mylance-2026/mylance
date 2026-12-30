@@ -134,7 +134,7 @@ async function fetchAll(): Promise<Db> {
       reads: Object.fromEntries(reads.filter((r) => r.conversation_id === c.id).map((r) => [r.user_id, r.read_at])),
     })),
     notifs: notifs.map((n): NotifRec => ({ id: n.id, userId: n.user_id, text: n.text, href: n.href, read: n.read, at: n.created_at })),
-    reviews: reviews.map((r): ReviewRec => ({ id: r.id, orderId: r.order_id, fromId: r.from_id, toId: r.to_id, rating: r.rating, text: r.text, at: r.created_at })),
+    reviews: reviews.map((r): ReviewRec => ({ id: r.id, orderId: r.order_id, fromId: r.from_id, toId: r.to_id, rating: r.rating, text: r.text, at: r.created_at, forFreelancer: r.for_freelancer === true, serviceId: r.service_id ?? undefined })),
     favs: favs.map((f): FavRec => ({ userId: f.user_id, serviceId: f.service_id })),
     resets: [],
     payouts: payouts.map((p): PayoutRec => ({

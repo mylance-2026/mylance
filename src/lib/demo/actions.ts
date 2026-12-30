@@ -240,7 +240,10 @@ export function deliverOrder(id: string, notes: string) {
     o.deliveries.push({ id: uid(), notes: notes.trim(), at: now() });
   });
 }
-export const approveOrder = (id: string) => run((d, me) => { transition(d, me!, id, "completed", "Delivery approved. Order completed"); });
+export const approveOrder = (id: string) => run((d, me) => { 
+  const o = transition(d, me!, id, "completed", "Delivery approved. Order completed");
+  notify(d, o.clientId, `How was "${o.title}"? Rate your freelancer to help the next client.`, `/dashboard/orders/${o.id}`);
+});
 export function requestRevision(id: string, note: string) {
   return run((d, me) => {
     const o = must(d.orders.find((x) => x.id === id), "Order not found.");
@@ -378,7 +381,7 @@ export function submitReview(orderId: string, rating: number, text: string) {
     if (d.reviews.some((r) => r.orderId === orderId && r.fromId === me!.id)) throw new Error("You already reviewed this order.");
     if (!Number.isInteger(rating) || rating < 1 || rating > 5) throw new Error("Choose a rating from 1 to 5.");
     const to = o.clientId === me!.id ? o.freelancerId : o.clientId;
-    d.reviews.push({ id: uid(), orderId, fromId: me!.id, toId: to, rating, text: text.trim().slice(0, 2000), at: now() });
+    d.reviews.push({ id: uid(), orderId, fromId: me!.id, toId: to, rating, text: text.trim().slice(0, 2000), at: now(), forFreelancer: to === o.freelancerId, serviceId: o.serviceId });
     notify(d, to, `You received a ${rating}-star review.`, "/dashboard/reviews");
   });
 }

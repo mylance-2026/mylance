@@ -4,6 +4,7 @@ import { Clock, Wallet } from "lucide-react";
 import type { ProjectRec, ServiceRec, User } from "@/lib/demo/store";
 import { label, money } from "@/lib/format";
 import { FavButton } from "./fav-button";
+import { FreelancerRating } from "./rating";
 import { CATEGORIES } from "@/lib/site";
 
 /** An abstract cover in the theme's colours, different for each service, with its category's icon. */
@@ -33,6 +34,7 @@ export function ServiceCard({ s, seller }: { s: ServiceRec; seller?: User }) {
         <Cover seed={s.slug} category={s.categorySlug} src={s.coverUrl} />
         <h3 className="font-semibold">{s.title}</h3>
         {seller && <p className="mt-1 text-sm text-muted">by {seller.name}</p>}
+        {seller && <FreelancerRating id={seller.id} className="mt-2" />}
         <p className="mt-auto pt-4 text-sm"><span className="text-muted">Starting at</span> <strong>{money(from, s.packages[0].currency)}</strong> <LocalPrice eurMinor={from} /></p>
       </Link>
       <FavButton serviceId={s.id} />
@@ -46,7 +48,7 @@ export function FreelancerCard({ f }: { f: User }) {
       {f.avatarUrl
         ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={f.avatarUrl} alt="" loading="lazy" className="h-12 w-12 shrink-0 rounded-2xl object-cover ring-1 ring-fg/10" />
         : <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-(--g1) via-(--g2) to-(--g3) font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.5)]">{f.name[0]?.toUpperCase()}</span>}
-      <div><h3 className="font-semibold">{f.name}</h3><p className="text-sm text-muted">{f.headline || "No headline yet"}</p></div>
+      <div><h3 className="font-semibold">{f.name}</h3><p className="text-sm text-muted">{f.headline || "No headline yet"}</p><FreelancerRating id={f.id} className="mt-2" /></div>
       <ul className="flex flex-wrap gap-2">{f.skills.slice(0, 6).map((k) => <li key={k} className="glossy-pill px-3 py-1 text-xs">{k}</li>)}</ul>
     </Link>
   );

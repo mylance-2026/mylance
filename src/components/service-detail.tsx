@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { LocalPrice } from "./local-price";
 import { useRouter } from "next/navigation";
-import { Check, Clock, Flag, MessageSquare, RefreshCw, Star } from "lucide-react";
+import { Check, Clock, Flag, MessageSquare, RefreshCw } from "lucide-react";
 import { notFound } from "next/navigation";
 import { reportService, startConversation, isPublic } from "@/lib/data";
 import { useSession } from "@/lib/demo/store";
 import { money } from "@/lib/format";
 import { Loading } from "./guards";
+import { FreelancerRating, ReviewList } from "./rating";
+import { workReviews } from "@/lib/domain/ratings";
 import { useResult } from "./toast";
 import { Cover } from "./cards";
 import { CATEGORIES } from "@/lib/site";
@@ -24,9 +26,8 @@ export function ServiceDetail({ slug }: { slug: string }) {
   if (!s || !seller || !canSee) notFound();
 
   const own = user?.id === s.sellerId;
-  const orderIds = new Set(db.orders.filter((o) => o.serviceId === s.id).map((o) => o.id));
-  const reviews = db.reviews.filter((r) => orderIds.has(r.orderId) && r.toId === s.sellerId);
-  const avg = reviews.length ? reviews.reduce((a, r) => a + r.rating, 0) / reviews.length : 0;
+  const all = workReviews(db.reviews, s.sellerId);
+  const reviews = all.filter((r) => r.serviceId === s.id);
   const cat = CATEGORIES.find((c) => c.slug === s.categorySlug)?.name;
 
   const contact = async () => {
@@ -46,7 +47,7 @@ export function ServiceDetail({ slug }: { slug: string }) {
         <p className="mt-3 flex flex-wrap items-center gap-3 text-sm text-muted">
           <span>by <Link className="text-accent hover:underline" href={`/freelancers/${seller.username}`}>{seller.name}</Link></span>
           {cat && <span>· {cat}</span>}
-          {reviews.length > 0 && <span className="inline-flex items-center gap-1"><Star size={14} className="text-warning" aria-hidden />{avg.toFixed(1)} ({reviews.length})</span>}
+          <FreelancerRating id={seller.id} />
         </p>
         <a href="#packages" className="btn-primary mt-5 lg:hidden">See packages from {money(Math.min(...s.packages.map((p) => p.priceMinor)), s.packages[0].currency)}</a>
         <Cover seed={s.slug} category={s.categorySlug} src={s.coverUrl} className="mt-6 h-48 sm:h-72" />
@@ -55,16 +56,8 @@ export function ServiceDetail({ slug }: { slug: string }) {
         {s.requirements && (<><h2 className="mt-8 text-xl font-semibold">What the seller needs from you</h2><p className="mt-3 whitespace-pre-line text-muted">{s.requirements}</p></>)}
         {s.tags.length > 0 && <ul className="mt-6 flex flex-wrap gap-2">{s.tags.map((t) => <li key={t} className="glossy-pill px-3 py-1 text-xs">{t}</li>)}</ul>}
         <h2 className="mt-8 text-xl font-semibold">Reviews</h2>
-        {reviews.length === 0 ? <p className="mt-3 text-sm text-muted">No reviews yet. Reviews appear only after completed orders.</p> : (
-          <ul className="mt-3 space-y-3">
-            {reviews.map((r) => (
-              <li key={r.id} className="card p-4">
-                <p className="flex items-center gap-1 text-sm font-medium"><Star size={14} className="text-warning" aria-hidden />{r.rating}/5 <span className="text-muted">· {db.users.find((u) => u.id === r.fromId)?.name}</span></p>
-                {r.text && <p className="mt-2 text-sm text-muted">{r.text}</p>}
-              </li>
-            ))}
-          </ul>
-        )}
+        <div className="mt-3"><ReviewList reviews={reviews} empty="No reviews of this service yet. They appear only after finished orders." /></div>
+        {all.length > reviews.length && <p className="mt-3 text-sm"><Link className="text-accent hover:underline" href={`/freelancers/${seller.username}`}>See all {all.length} review{all.length === 1 ? "" : "s"} of {seller.name}&apos;s work</Link></p>}
         <div className="mt-8 flex flex-wrap gap-3">
           {!own && <button className="btn-secondary" onClick={user ? contact : () => router.push(`/login?next=/services/${s.slug}`)}><MessageSquare size={16} aria-hidden /> Contact seller</button>}
           {!own && user && <button className="btn-secondary" onClick={report}><Flag size={16} aria-hidden /> Report</button>}

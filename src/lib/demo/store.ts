@@ -59,7 +59,10 @@ export interface OrderFile { id: string; name: string; sizeBytes: number; path: 
 export interface PaymentRec { id: string; orderId: string; ref: string; status: "succeeded" | "refunded"; amountMinor: number; currency: string; at: string }
 export interface ConvRec { id: string; a: string; b: string; context: string; messages: { id: string; from: string; text: string; at: string }[]; reads: Record<string, string> }
 export interface NotifRec { id: string; userId: string; text: string; href: string; read: boolean; at: string }
-export interface ReviewRec { id: string; orderId: string; fromId: string; toId: string; rating: number; text: string; at: string }
+export interface ReviewRec { id: string; orderId: string; fromId: string; toId: string; rating: number; text: string; at: string;
+  /** True when it rates someone's work as a freelancer, false when it rates a client. */
+  forFreelancer: boolean; serviceId?: string;
+}
 export interface PayoutRec {
   id: string; userId: string; amountMinor: number; currency: string; status: "pending" | "paid" | "rejected"; at: string;
   /** Filled in when the payout is sent: transfer fee (paid by the freelancer), what arrived, the rate and the service used. */

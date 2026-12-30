@@ -96,6 +96,8 @@ describe("service order lifecycle", () => {
     expect(A.submitReview(id, 5, "Great").ok).toBe(true);
     expect(A.submitReview(id, 4, "dup").ok).toBe(false);
     expect(A.submitReview(id, 9, "bad").ok).toBe(false);
+    expect(S.read().reviews[0]).toMatchObject({ forFreelancer: true, serviceId: s.id });
+    expect(S.read().notifs.some((n) => n.userId === o().clientId && n.text.startsWith("How was"))).toBe(true);
 
     as("Fiona");
     const bal = A.balanceOf(S.read(), S.read().sessionUserId!);

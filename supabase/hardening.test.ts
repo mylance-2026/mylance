@@ -238,3 +238,33 @@ describe("visitor statistics", () => {
     expect(Number((await q<{ n: string }>("select count(distinct source) n from site_stats"))[0].n)).toBeLessThanOrEqual(301);
   });
 });
+
+describe("freelancer ratings", () => {
+  it("show visitors whose work was rated and for which service, without opening the order", async () => {
+    const s = await service("fay");
+    await as("carl");
+    const [{ id }] = await q<{ id: string }>("select place_service_order($1,'basic','Please build my landing page') id", [s]);
+    await root(); await q("select system_order_transition($1,'payment_confirmed')", [id]);
+    await as("fay"); await q("select order_transition($1,'in_progress')", [id]); await q("select order_transition($1,'delivered','done')", [id]);
+    await as("carl"); await q("select order_transition($1,'completed')", [id]);
+    expect(await q("select id from notifications where text like 'How was %'")).toHaveLength(1);
+    const add = "insert into reviews (order_id, from_id, to_id, rating, text) values ($1,$2,$3,$4,'Clear and quick')";
+    // nobody can claim the public facts themselves
+    await fails(q("insert into reviews (order_id, from_id, to_id, rating, for_freelancer) values ($1,$2,$3,5,true)", [id, U.carl, U.fay]), /permission denied/);
+    await q(add, [id, U.carl, U.fay, 4]);
+    await as("fay");
+    await q(add, [id, U.fay, U.carl, 5]);
+    expect(await q("select id from notifications where text = 'You received a 4-star review.'")).toHaveLength(1);
+    for (const who of [null, "eve"]) {
+      await as(who);
+      expect(await q("select to_id, rating, for_freelancer, service_id from reviews order by rating")).toEqual([
+        { to_id: U.fay, rating: 4, for_freelancer: true, service_id: s },
+        { to_id: U.carl, rating: 5, for_freelancer: false, service_id: s },
+      ]);
+      if (who) expect(await q("select id from orders where id=$1", [id])).toHaveLength(0);
+    }
+    await as("carl");
+    await fails(q("update reviews set rating=1"), /permission denied/);
+    await fails(q("delete from reviews"), /permission denied/);
+  });
+});
