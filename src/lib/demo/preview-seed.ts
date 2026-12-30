@@ -56,6 +56,7 @@ export function previewSeed(): Omit<Db, "ready"> {
     projects: [
       { id: "p-ceramics", ownerId: CLIENT, title: "Online shop for ceramics", description: "I need a small online shop with about ten products.\n\nIt should be easy for me to add new ones myself.", categorySlug: "development", skills: ["Web design", "Shopify"], budgetType: "fixed", minMinor: 40000, maxMinor: 90000, currency: "EUR", deadline: inDays(35), status: "published", createdAt: ago(2) },
       { id: "p-aftermovie", ownerId: "noah", title: "After-movie for a music evening", description: "Two hours of footage to turn into a one-minute video.", categorySlug: "video", skills: ["Video editing"], budgetType: "fixed", minMinor: 15000, maxMinor: 30000, currency: "EUR", deadline: inDays(20), status: "published", createdAt: ago(1) },
+      { id: "p-soap", ownerId: "noah", title: "Packaging for a soap brand", description: "We sell four soaps and need a simple, warm box design for each of them.", categorySlug: "design", skills: ["Branding", "Packaging"], budgetType: "fixed", minMinor: 20000, maxMinor: 45000, currency: "EUR", deadline: inDays(25), status: "published", createdAt: ago(0.1) },
     ],
     proposals: [
       { id: "pr-leo", projectId: "p-ceramics", freelancerId: FREELANCER, cover: "Hi Emma, I have built shops like this before. I can show you a first version within a week.", priceMinor: 65000, currency: "EUR", days: 14, status: "submitted", createdAt: ago(1) },
@@ -74,6 +75,7 @@ export function previewSeed(): Omit<Db, "ready"> {
       { id: "n0", userId: CLIENT, text: "How was \"Booking page\"? Rate your freelancer to help the next client.", href: "/dashboard/orders/o-booking", read: false, at: ago(1) },
       { id: "n1", userId: CLIENT, text: "Leo delivered: Logo and brand kit", href: "/dashboard/orders/o-logo", read: false, at: ago(2) },
       { id: "n2", userId: CLIENT, text: "New proposal for: Online shop for ceramics", href: "/dashboard/projects/p-ceramics", read: false, at: ago(0.6) },
+      { id: "n4", userId: FREELANCER, text: "New project in Design & Creative: \"Packaging for a soap brand\"", href: "/projects/p-soap", read: false, at: ago(0.1) },
       { id: "n3", userId: FREELANCER, text: "Emma sent you a message", href: "/dashboard/messages", read: false, at: ago(0.3) },
     ],
     reviews: [
