@@ -51,6 +51,11 @@ export function previewSeed(): Omit<Db, "ready"> {
   order("o-poster", "Poster design", "noah", FREELANCER, 160, "completed", 21, inDays(-20));
   order("o-booking", "Booking page", CLIENT, FREELANCER, 380, "completed", 48, inDays(-46));
   order("o-menu", "Menu design", "noah", FREELANCER, 140, "completed", 95, inDays(-94));
+  orders[0].updates = [
+    { id: "u1", percent: 10, done: "I looked through your photos and chose the colours: warm sand with the blue of your logo.", next: "First sketch of the front page.", at: ago(0.95) },
+    { id: "u2", percent: 25, done: "The sketch of the front page is ready. The drawing is in Files.", next: "Building the page for phone and computer.", at: ago(0.6) },
+    { id: "u3", percent: 50, done: "The front page works on phone and computer, with your own photos.", next: "The contact page and the opening hours.", at: ago(0.15) },
+  ];
   return {
     sessionUserId: null, users, services, orders, payments,
     projects: [
@@ -73,6 +78,7 @@ export function previewSeed(): Omit<Db, "ready"> {
     ],
     notifs: [
       { id: "n0", userId: CLIENT, text: "How was \"Booking page\"? Rate your freelancer to help the next client.", href: "/dashboard/orders/o-booking", read: false, at: ago(1) },
+      { id: "n5", userId: CLIENT, text: "Progress on \"Website for your small business\": 50% done", href: "/dashboard/orders/o-shop", read: false, at: ago(0.15) },
       { id: "n1", userId: CLIENT, text: "Leo delivered: Logo and brand kit", href: "/dashboard/orders/o-logo", read: false, at: ago(2) },
       { id: "n2", userId: CLIENT, text: "New proposal for: Online shop for ceramics", href: "/dashboard/projects/p-ceramics", read: false, at: ago(0.6) },
       { id: "n4", userId: FREELANCER, text: "New project in Design & Creative: \"Packaging for a soap brand\"", href: "/projects/p-soap", read: false, at: ago(0.1) },
@@ -87,6 +93,6 @@ export function previewSeed(): Omit<Db, "ready"> {
     ],
     favs: [{ userId: CLIENT, serviceId: "s-translate" }], resets: [],
     payouts: [{ id: "po1", userId: FREELANCER, amountMinor: 30000, currency: "EUR", status: "paid", at: ago(30), feeMinor: 270, payoutCurrency: "EUR", payoutAmountMinor: 29730, fxRate: 1, provider: "Wise", paidAt: ago(29) }],
-    disputes: [], reports: [], audit: [], contacts: [], settings: { clientFeeBps: 500, freelancerFeeBps: 500, requireModeration: false },
+    disputes: [], reports: [], audit: [], contacts: [], settings: { clientFeeBps: 800, clientDiscountBps: 300, freelancerFeeBps: 500, requireModeration: false },
   };
 }
