@@ -8,6 +8,7 @@ import { useSession } from "@/lib/demo/store";
 import { calculateFees, clientDiscount, feeRate } from "@/lib/domain/fees";
 import { money } from "@/lib/format";
 import { useQueryParam } from "@/lib/use-query";
+import { FeeChoice } from "./fee-choice";
 import { Field } from "./ui";
 import { Loading } from "./guards";
 import { useResult } from "./toast";
@@ -70,10 +71,12 @@ export function CheckoutForm({ slug }: { slug: string }) {
           <div className="flex justify-between"><dt className="text-muted">Package</dt><dd className="capitalize">{p.tier}</dd></div>
           <div className="flex justify-between"><dt className="text-muted">Delivery</dt><dd>{p.deliveryDays} days</dd></div>
           <div className="flex justify-between"><dt className="text-muted">Price</dt><dd>{m(f.baseAmount)}</dd></div>
-          <div className="flex justify-between"><dt className="text-muted">Service fee ({rate(f.clientFee, f.clientFeeBps)})</dt><dd>{m(f.clientFee)}</dd></div>
-          <div className="flex justify-between border-t border-line pt-2 text-base font-bold"><dt>Total</dt><dd>{m(f.clientTotal)}</dd></div>
+          {saved === 0n && <>
+            <div className="flex justify-between"><dt className="text-muted">Service fee ({rate(f.clientFee, f.clientFeeBps)})</dt><dd>{m(f.clientFee)}</dd></div>
+            <div className="flex justify-between border-t border-line pt-2 text-base font-bold"><dt>Total</dt><dd>{m(f.clientTotal)}</dd></div>
+          </>}
         </dl>
-        {saved > 0n && <p className="mt-4 rounded-2xl border border-line p-3 text-sm">Pay with a <strong>European card or a bank transfer</strong> and the fee is only {m(f.clientFee - saved)} ({rate(f.clientFee - saved, f.clientFeeBps - discountBps)}): you save {m(saved)} and pay <strong>{m(f.clientTotal - saved)}</strong>.</p>}
+        {saved > 0n && <FeeChoice low={{ total: m(f.clientTotal - saved), fee: m(f.clientFee - saved), rate: rate(f.clientFee - saved, f.clientFeeBps - discountBps) }} full={{ total: m(f.clientTotal), fee: m(f.clientFee), rate: rate(f.clientFee, f.clientFeeBps) }} />}
       </aside>
     </div>
   );

@@ -7,6 +7,7 @@ import { checkout, payOrderLocal, refreshOrders } from "@/lib/data";
 import type { OrderRec } from "@/lib/demo/store";
 import { feeRate } from "@/lib/domain/fees";
 import { money } from "@/lib/format";
+import { FeeChoice } from "./fee-choice";
 import { useResult } from "./toast";
 
 /** The few parts of Stripe.js used here. The script must come from js.stripe.com, so there is no package for it. */
@@ -123,10 +124,9 @@ export function PaymentBox({ order: o }: { order: OrderRec }) {
 
   return (
     <div className="space-y-4">
-      <div className="text-sm">
-        <p>Service fee: <strong>{money(o.clientFeeMinor, cur)} ({fee})</strong>. Total: <strong>{money(full, cur)}</strong>.</p>
-        {saved > 0 && <p className="mt-1">Pay with a <strong>European card or a bank transfer</strong> and the fee is only {money(o.clientFeeMinor - saved, cur)} ({low}): you save {money(saved, cur)} and pay <strong>{money(full - saved, cur)}</strong>.</p>}
-      </div>
+      {saved > 0
+        ? <FeeChoice low={{ total: money(full - saved, cur), fee: money(o.clientFeeMinor - saved, cur), rate: low }} full={{ total: money(full, cur), fee: money(o.clientFeeMinor, cur), rate: fee }} />
+        : <p className="text-sm">Service fee: <strong>{money(o.clientFeeMinor, cur)} ({fee})</strong>. Total: <strong>{money(full, cur)}</strong>.</p>}
       <fieldset className="grid gap-2 sm:grid-cols-2">
         <legend className="sr-only">How do you want to pay?</legend>
         {([["card", "Card", saved ? `${money(full - saved, cur)} with a European card` : money(full, cur), CreditCard], ["bank", "Bank transfer in euros", money(full - saved, cur), Landmark]] as const).map(([id, title, sub, Icon]) => (

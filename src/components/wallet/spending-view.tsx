@@ -41,7 +41,7 @@ export function SpendingView({ db, user, now }: { db: Db; user: User; now: Date 
           <ul className="divide-y divide-line">{s.toPay.map(({ order: o, who, total }) => (
             <li key={o.id} className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
               <span className="min-w-0"><span className="block truncate text-sm font-medium">{o.title}</span><span className="text-xs text-muted">{who}</span></span>
-              <span className="flex items-center gap-4"><strong className="tabular-nums">{eur(total)}</strong><Link href={`/dashboard/orders/${o.id}`} className="btn-primary">Review and pay</Link></span>
+              <span className="flex items-center gap-4"><strong className="tabular-nums">{o.clientDiscountMinor ? `${eur(total - o.clientDiscountMinor)} or ${eur(total)}` : eur(total)}</strong><Link href={`/dashboard/orders/${o.id}`} className="btn-primary">Review and pay</Link></span>
             </li>
           ))}</ul>
         </Panel>

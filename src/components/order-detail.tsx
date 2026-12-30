@@ -38,6 +38,7 @@ export function OrderDetail({ id }: { id: string }) {
   const myReview = db.reviews.find((r) => r.orderId === o.id && r.fromId === user.id);
   const reviews = db.reviews.filter((r) => r.orderId === o.id);
   const total = o.baseMinor + o.clientFeeMinor;
+  const undecided = o.status === "pending_payment" && (o.clientDiscountMinor ?? 0) > 0;
   const lastDelivery = o.deliveries[o.deliveries.length - 1];
   const autoDays = db.settings.autoCompleteDays ?? 3;
   const autoOn = lastDelivery && LIVE ? new Date(new Date(lastDelivery.at).getTime() + autoDays * 86_400_000) : null;
@@ -148,8 +149,9 @@ export function OrderDetail({ id }: { id: string }) {
             <div className="flex justify-between"><dt className="text-muted">Deadline</dt><dd>{o.deadline}</dd></div>
             <div className="flex justify-between"><dt className="text-muted">Revisions</dt><dd>{o.revisionsUsed}/{o.revisionsAllowed}</dd></div>
             <div className="flex justify-between"><dt className="text-muted">Price</dt><dd>{money(o.baseMinor, cur)}</dd></div>
-            {!isFreelancer && <div className="flex justify-between"><dt className="text-muted">Client fee ({feeRate(o.baseMinor, o.clientFeeMinor, o.clientFeeBps - (o.discountApplied ? o.clientDiscountBps ?? 0 : 0))})</dt><dd>{money(o.clientFeeMinor, cur)}</dd></div>}
-            {!isFreelancer && <div className="flex justify-between border-t border-line pt-2 font-bold"><dt>Client total</dt><dd>{money(total, cur)}</dd></div>}
+            {/* Until the client has chosen how to pay, the payment box shows the two possible totals. */}
+            {!isFreelancer && !undecided && <div className="flex justify-between"><dt className="text-muted">Client fee ({feeRate(o.baseMinor, o.clientFeeMinor, o.clientFeeBps - (o.discountApplied ? o.clientDiscountBps ?? 0 : 0))})</dt><dd>{money(o.clientFeeMinor, cur)}</dd></div>}
+            {!isFreelancer && !undecided && <div className="flex justify-between border-t border-line pt-2 font-bold"><dt>Client total</dt><dd>{money(total, cur)}</dd></div>}
             {!isClient && <div className="flex justify-between"><dt className="text-muted">Your fee ({o.freelancerFeeBps / 100}%)</dt><dd>−{money(o.freelancerFeeMinor, cur)}</dd></div>}
             {!isClient && <div className="flex justify-between border-t border-line pt-2 font-bold"><dt>You receive</dt><dd>{money(o.baseMinor - o.freelancerFeeMinor, cur)}</dd></div>}
           </dl>
