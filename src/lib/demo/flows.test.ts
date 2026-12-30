@@ -260,3 +260,20 @@ describe("admin and settings", () => {
     expect([o.clientFeeMinor, o.freelancerFeeMinor]).toEqual([500, 300]);
   });
 });
+
+describe("project alerts", () => {
+  const alerts = (id: string) => S.read().notifs.filter((n) => n.userId === id && n.text.startsWith("New project in"));
+  it("tell matching freelancers once, with a link to the project", () => {
+    const dina = user("Dina", "freelancer"); A.updateProfile({ workCategories: ["design"] });
+    const wes = user("Wes", "freelancer"); A.updateProfile({ workCategories: ["writing"] });
+    const seth = user("Seth", "freelancer"); A.saveService({ ...svc, categorySlug: "design" }, true);
+    const olive = user("Olive");
+    const id = (A.saveProject({ ...proj, categorySlug: "design" }, false) as { data: string }).data;
+    expect(alerts(dina)).toHaveLength(0);
+    A.publishProject(id); A.publishProject(id);
+    expect(alerts(dina)).toMatchObject([{ href: `/projects/${id}`, text: 'New project in Design & Creative: "Marketing website"' }]);
+    expect(alerts(seth)).toHaveLength(1);
+    expect(alerts(wes)).toHaveLength(0);
+    expect(alerts(olive)).toHaveLength(0);
+  });
+});

@@ -85,7 +85,7 @@ async function fetchAll(): Promise<Db> {
     name: p.display_name, username: p.username, isClient: p.is_client, isFreelancer: p.is_freelancer,
     isAdmin: emails.get(p.id)?.is_admin ?? (p.id === me ? admin : false), suspended: p.suspended,
     country: p.country, headline: p.headline, bio: p.bio, skills: p.skills ?? [], languages: p.languages ?? [],
-    level: p.level, timezone: p.timezone, available: p.available, createdAt: p.created_at, portfolio: portfolioBy.get(p.id) ?? [], avatarUrl: p.avatar_url ?? "", emailNotifications: p.email_notifications ?? true,
+    level: p.level, timezone: p.timezone, available: p.available, createdAt: p.created_at, portfolio: portfolioBy.get(p.id) ?? [], avatarUrl: p.avatar_url ?? "", emailNotifications: p.email_notifications ?? true, workCategories: p.work_categories ?? null,
   }));
 
   const proposalProject = new Map(proposals.map((p) => [p.id as string, p.project_id as string]));

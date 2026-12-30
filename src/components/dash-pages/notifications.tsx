@@ -17,7 +17,7 @@ export default function Notifications() {
         <h1 className="page-title">Notifications</h1>
         {rows.some((n) => !n.read) && <button className="btn-secondary" onClick={() => markAllNotifsRead()}>Mark all read</button>}
       </div>
-      {rows.length === 0 ? <EmptyState icon={Bell} title="You're all caught up" body="Updates about proposals, orders and messages will appear here." /> : (
+      {rows.length === 0 ? <EmptyState icon={Bell} title="You're all caught up" body="New projects in your kind of work, and updates about proposals, orders and messages, will appear here." /> : (
         <ul className="space-y-3">
           {rows.map((n) => (
             <li key={n.id}>

@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { notFound, useRouter } from "next/navigation";
+import { FolderSearch } from "lucide-react";
 import type { FormEvent } from "react";
 import { CATEGORIES } from "@/lib/site";
 import { saveProject, submitProposal, setProposalStatus } from "@/lib/data";
 import { useSession } from "@/lib/demo/store";
 import { BASE_CURRENCY, minorUnitExponent, toMinorUnits } from "@/lib/domain/money";
 import { label, money } from "@/lib/format";
-import { Field } from "./ui";
+import { EmptyState, Field } from "./ui";
 import { Loading } from "./guards";
 import { StatusBadge } from "./cards";
 import { useResult } from "./toast";
@@ -72,6 +73,13 @@ export function ProjectDetail({ id }: { id: string }) {
   if (!db.ready) return <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-12 py-10"><Loading /></div>;
   const p = db.projects.find((x) => x.id === id);
   const visible = p && ((p.status !== "draft") || p.ownerId === user?.id || user?.isAdmin);
+  // Someone following a notification may arrive after the client chose a freelancer or cancelled.
+  if (!visible && db.notifs.some((n) => n.userId === user?.id && n.href === `/projects/${id}`))
+    return (
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-12 py-10">
+        <EmptyState icon={FolderSearch} title="This project is no longer open" body="The client has chosen someone or closed it. Other projects are waiting." action={{ href: "/projects", label: "Browse projects" }} />
+      </div>
+    );
   if (!p || !visible) notFound();
   const owner = db.users.find((u) => u.id === p.ownerId);
   const mine = user ? db.proposals.find((x) => x.projectId === p.id && x.freelancerId === user.id && !["withdrawn", "rejected"].includes(x.status)) : undefined;
