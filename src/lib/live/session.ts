@@ -52,6 +52,7 @@ async function loadUser(auth: AuthUser): Promise<User> {
     portfolio: [],
     avatarUrl: (p as ProfileRow & { avatar_url?: string })?.avatar_url ?? "",
     emailNotifications: (p as ProfileRow & { email_notifications?: boolean })?.email_notifications ?? true,
+    workCategories: (p as ProfileRow & { work_categories?: string[] | null })?.work_categories ?? null,
   };
 }
 

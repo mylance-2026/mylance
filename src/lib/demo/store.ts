@@ -24,6 +24,8 @@ export interface User {
   portfolio?: PortfolioItem[];
   avatarUrl?: string;
   emailNotifications?: boolean;
+  /** Kinds of work the freelancer wants project alerts for; null until they choose. */
+  workCategories?: string[] | null;
 }
 export interface PortfolioItem { id: string; title: string; url: string; description: string; imageUrl?: string }
 export interface FavRec { userId: string; serviceId: string }

@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { deleteAccount, updateProfile } from "@/lib/auth";
 import { useSession } from "@/lib/demo/store";
+import { alertCategories } from "@/lib/domain/project-alerts";
+import { CATEGORIES } from "@/lib/site";
 import { Field } from "./ui";
 import { Loading } from "./guards";
 import { PortfolioEditor } from "./portfolio-editor";
@@ -16,16 +18,21 @@ const list = (s: FormDataEntryValue | null) => String(s ?? "").split(",").map((x
 
 /** Shared by onboarding (compact) and settings. */
 export function ProfileForm({ onboarding }: { onboarding?: boolean }) {
-  const { user, ready } = useSession();
+  const { db, user, ready } = useSession();
   const router = useRouter();
   const toast = useResult();
   const [busy, setBusy] = useState(false);
-  if (!ready || !user) return <Loading />;
+  if (!ready || !user || !db.ready) return <Loading />;
+  const currentAlerts = alertCategories(user, db.services);
 
   const save = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     const type = String(f.get("type") ?? "");
+    const picked = f.getAll("work").map(String);
+    // Left as shown: keep following the person's services instead of fixing today's list.
+    const sameAlerts = picked.length === currentAlerts.length && picked.every((c) => currentAlerts.includes(c));
+    const asksWork = f.has("asksWork") && type !== "client";
     setBusy(true);
     const r = await updateProfile({
       name: String(f.get("name")), username: String(f.get("username")), country: String(f.get("country")).toUpperCase().slice(0, 2),
@@ -33,6 +40,7 @@ export function ProfileForm({ onboarding }: { onboarding?: boolean }) {
       level: String(f.get("level")), skills: list(f.get("skills")), languages: list(f.get("languages")),
       available: f.get("available") === "on" || onboarding === true,
       ...(LIVE && !onboarding ? { emailNotifications: f.get("emails") === "on" } : {}),
+      ...(asksWork && !sameAlerts ? { workCategories: picked } : {}),
       ...(onboarding ? { isClient: type !== "freelancer", isFreelancer: type !== "client" } : {}),
     });
     setBusy(false);
@@ -40,7 +48,7 @@ export function ProfileForm({ onboarding }: { onboarding?: boolean }) {
   };
 
   return (
-    <form onSubmit={save} className="space-y-6">
+    <form onSubmit={save} className="group/profile space-y-6">
       <section className="card space-y-4 p-6">
         {onboarding && (
           <fieldset>
@@ -62,6 +70,20 @@ export function ProfileForm({ onboarding }: { onboarding?: boolean }) {
         </div>
         <Field id="headline" label="Professional headline"><input id="headline" name="headline" defaultValue={user.headline} maxLength={120} className="input" /></Field>
         <Field id="skills" label="Skills" hint="Comma separated."><input id="skills" name="skills" defaultValue={user.skills.join(", ")} className="input" /></Field>
+        {(onboarding || user.isFreelancer) && (
+          <fieldset className={onboarding ? "group-has-[[name=type][value=client]:checked]/profile:hidden" : undefined}>
+            <legend className="label">Kinds of work I do</legend>
+            <input type="hidden" name="asksWork" value="1" />
+            <p className="mb-3 text-xs text-muted">When a client posts a project in one of these, you get a notification that opens it.</p>
+            <div className="flex flex-wrap gap-2">
+              {CATEGORIES.map((c) => (
+                <label key={c.slug} className="card flex min-h-11 cursor-pointer items-center gap-2 px-3 py-2 text-sm has-[:checked]:border-primary">
+                  <input type="checkbox" name="work" value={c.slug} defaultChecked={currentAlerts.includes(c.slug)} /> {c.name}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        )}
         {!onboarding && (
           <>
             <Field id="bio" label="Biography"><textarea id="bio" name="bio" rows={4} maxLength={2000} defaultValue={user.bio} className="input" /></Field>
@@ -69,7 +91,7 @@ export function ProfileForm({ onboarding }: { onboarding?: boolean }) {
               <Field id="languages" label="Languages" hint="Comma separated."><input id="languages" name="languages" defaultValue={user.languages.join(", ")} className="input" /></Field>
               <Field id="timezone" label="Time zone"><input id="timezone" name="timezone" defaultValue={user.timezone} placeholder="e.g. Asia/Kolkata" className="input" /></Field>
             </div>
-            <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="available" defaultChecked={user.available} /> Available for work</label>
+            <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="available" defaultChecked={user.available} /> Available for work{user.isFreelancer ? " (when off, you get no project alerts)" : ""}</label>
             {LIVE && <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="emails" defaultChecked={user.emailNotifications !== false} /> Email me about orders, messages, proposals and payouts</label>}
           </>
         )}

@@ -116,7 +116,7 @@ export async function resendConfirmation(email: string): Promise<Res<undefined>>
   return error ? fail(friendly(error.message)) : ok(undefined);
 }
 
-export type ProfileInput = Partial<Pick<User, "name" | "username" | "country" | "headline" | "bio" | "skills" | "languages" | "level" | "timezone" | "available" | "isClient" | "isFreelancer" | "avatarUrl" | "emailNotifications">>;
+export type ProfileInput = Partial<Pick<User, "name" | "username" | "country" | "headline" | "bio" | "skills" | "languages" | "level" | "timezone" | "available" | "isClient" | "isFreelancer" | "avatarUrl" | "emailNotifications" | "workCategories">>;
 
 export async function updateProfile(p: ProfileInput): Promise<Res<undefined>> {
   if (!LIVE) { const { avatarUrl: _a, emailNotifications: _e, ...rest } = p; void _a; void _e; const r = demo.updateProfile(rest); return r.ok ? ok(undefined) : r; }
@@ -141,6 +141,7 @@ export async function updateProfile(p: ProfileInput): Promise<Res<undefined>> {
   if (p.isFreelancer !== undefined) row.is_freelancer = p.isFreelancer;
   if (p.avatarUrl !== undefined) row.avatar_url = p.avatarUrl;
   if (p.emailNotifications !== undefined) row.email_notifications = p.emailNotifications;
+  if (p.workCategories !== undefined) row.work_categories = p.workCategories;
   const { error } = await supabase().from("profiles").update(row).eq("id", data.user.id);
   if (error) return fail(error.code === "23505" ? "That username is taken." : friendly(error.message));
   await refreshLiveUser();

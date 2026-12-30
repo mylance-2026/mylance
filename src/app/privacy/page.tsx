@@ -15,7 +15,7 @@ export default function Privacy() {
         <h2>Data we collect</h2>
         <ul>
           <li><strong>Account:</strong> name, email, username, country and your login credentials (stored hashed).</li>
-          <li><strong>Profile:</strong> headline, biography, skills, languages and portfolio items you choose to publish.</li>
+          <li><strong>Profile:</strong> headline, biography, skills, kinds of work, languages and portfolio items you choose to publish.</li>
           <li><strong>Activity:</strong> orders, proposals, messages, reviews and support requests.</li>
           <li><strong>Payments:</strong> handled by our payment provider. We keep order amounts and payment status, not card numbers.</li>
         </ul>
