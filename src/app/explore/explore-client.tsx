@@ -5,6 +5,7 @@ import { PackageSearch, SlidersHorizontal } from "lucide-react";
 import { CATEGORIES } from "@/lib/site";
 import { useDb } from "@/lib/demo/store";
 import { isPublic } from "@/lib/data";
+import { scores } from "@/lib/domain/ratings";
 import { minorUnitExponent } from "@/lib/domain/money";
 import { EmptyState } from "@/components/ui";
 import { ServiceCard } from "@/components/cards";
@@ -45,6 +46,8 @@ export function ExploreClient({ initialCategory }: { initialCategory?: string })
       return true;
     });
     const price = (s: (typeof list)[number]) => Math.min(...s.packages.map((p) => p.priceMinor));
+    const score = scores(db.reviews);
+    if (sort === "rating") return list.sort((a, b) => score(b.sellerId) - score(a.sellerId) || b.createdAt.localeCompare(a.createdAt) || a.id.localeCompare(b.id));
     return list.sort((a, b) => sort === "price_asc" ? price(a) - price(b) || a.id.localeCompare(b.id) : sort === "price_desc" ? price(b) - price(a) || a.id.localeCompare(b.id) : b.createdAt.localeCompare(a.createdAt) || a.id.localeCompare(b.id));
   }, [db, qd, urlQ, cat, min, max, days, sort]);
 
@@ -81,7 +84,7 @@ export function ExploreClient({ initialCategory }: { initialCategory?: string })
         <div>
           <label htmlFor="sort" className="label">Sort by</label>
           <select id="sort" value={sort} onChange={(e) => setSort(e.target.value)} className="input">
-            <option value="newest">Newest</option><option value="price_asc">Price: low to high</option><option value="price_desc">Price: high to low</option>
+            <option value="newest">Newest</option><option value="rating">Top rated</option><option value="price_asc">Price: low to high</option><option value="price_desc">Price: high to low</option>
           </select>
         </div>
         <button type="button" className="btn-secondary w-full" onClick={() => { setQ(""); setQd(""); setCat(""); setMin(""); setMax(""); setDays(""); setSort("newest"); }}>Clear filters</button>

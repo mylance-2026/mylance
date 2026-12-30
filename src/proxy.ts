@@ -60,6 +60,10 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
   return back;
 }
 
+/**
+ * Skipped only for the build's own files, the pictures at the top of the site and the ones used in emails.
+ * Not for every address that ends in ".png": /freelancers/x.png is a page, and must follow the rules above.
+ */
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|icon.png|apple-icon.png|favicon.ico|logo.png|robots.txt|sitemap.xml|.*\\.(?:png|jpg|jpeg|svg|webp|ico)$).*)"],
+  matcher: ["/((?!_next/static|_next/image|robots.txt$|sitemap.xml$|[^/]+\\.(?:png|jpg|jpeg|svg|webp|ico)$|email/[^/]+\\.(?:png|jpg|jpeg)$).*)"],
 };

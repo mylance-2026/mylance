@@ -1,11 +1,13 @@
 "use client";
 
 import { notFound, useRouter } from "next/navigation";
-import { Globe, Languages, MapPin, Star } from "lucide-react";
+import { Globe, Languages, MapPin } from "lucide-react";
 import { isPublic, startConversation } from "@/lib/data";
 import { useSession } from "@/lib/demo/store";
 import { ServiceCard } from "./cards";
 import { Loading } from "./guards";
+import { FreelancerRating, ReviewList } from "./rating";
+import { workReviews } from "@/lib/domain/ratings";
 import { useResult } from "./toast";
 
 export function FreelancerProfile({ username }: { username: string }) {
@@ -16,8 +18,7 @@ export function FreelancerProfile({ username }: { username: string }) {
   const f = db.users.find((u) => u.username === username);
   if (!f || f.suspended) notFound();
   const services = db.services.filter((s) => s.sellerId === f.id && isPublic(s));
-  const reviews = db.reviews.filter((r) => r.toId === f.id && db.orders.find((o) => o.id === r.orderId)?.freelancerId === f.id);
-  const avg = reviews.length ? reviews.reduce((a, r) => a + r.rating, 0) / reviews.length : 0;
+  const reviews = workReviews(db.reviews, f.id);
   const completed = db.orders.filter((o) => o.freelancerId === f.id && o.status === "completed").length;
 
   const contact = async () => {
@@ -39,7 +40,7 @@ export function FreelancerProfile({ username }: { username: string }) {
             {f.country && <span className="inline-flex items-center gap-1"><MapPin size={14} aria-hidden />{f.country}</span>}
             {f.languages.length > 0 && <span className="inline-flex items-center gap-1"><Languages size={14} aria-hidden />{f.languages.join(", ")}</span>}
             <span className="inline-flex items-center gap-1"><Globe size={14} aria-hidden />{f.level}</span>
-            {reviews.length > 0 && <span className="inline-flex items-center gap-1"><Star size={14} className="text-warning" aria-hidden />{avg.toFixed(1)} ({reviews.length})</span>}
+            <FreelancerRating id={f.id} />
             {completed > 0 && <span>{completed} completed order{completed === 1 ? "" : "s"}</span>}
           </p>
         </div>
@@ -76,10 +77,8 @@ export function FreelancerProfile({ username }: { username: string }) {
         )}
       </section>
       <section>
-        <h2 className="mb-2 text-xl font-semibold">Reviews</h2>
-        {reviews.length === 0 ? <p className="text-sm text-muted">No verified reviews yet.</p> : (
-          <ul className="space-y-3">{reviews.map((r) => <li key={r.id} className="card p-4"><p className="flex items-center gap-1 text-sm font-medium"><Star size={14} className="text-warning" aria-hidden />{r.rating}/5 <span className="text-muted">· {db.users.find((u) => u.id === r.fromId)?.name}</span></p>{r.text && <p className="mt-2 text-sm text-muted">{r.text}</p>}</li>)}</ul>
-        )}
+        <h2 className="mb-4 text-xl font-semibold">Reviews</h2>
+        <ReviewList reviews={reviews} empty="No ratings yet. Clients can rate a freelancer once an order is finished." />
       </section>
     </div>
   );

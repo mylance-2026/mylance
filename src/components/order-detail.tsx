@@ -5,7 +5,6 @@ import { LIVE } from "@/lib/backend";
 import Link from "next/link";
 import { notFound, useRouter } from "next/navigation";
 import { useState } from "react";
-import { Star } from "lucide-react";
 import {
   approveOrder, cancelOrder, deliverOrder, openDispute, payOrderLocal, requestCancellation, requestRevision, startConversation, startOrder, submitReview,
 } from "@/lib/data";
@@ -14,6 +13,7 @@ import { label, money } from "@/lib/format";
 import { Field } from "./ui";
 import { Loading } from "./guards";
 import { StatusBadge } from "./cards";
+import { StarPicker, Stars } from "./rating";
 import { OrderFiles } from "./order-files";
 import { useResult } from "./toast";
 
@@ -23,7 +23,7 @@ export function OrderDetail({ id }: { id: string }) {
   const toast = useResult();
   const [notes, setNotes] = useState("");
   const [sending, setSending] = useState(false);
-  const [rating, setRating] = useState(5);
+  const [rating, setRating] = useState(0);
   const [text, setText] = useState("");
   if (!db.ready) return <Loading />;
   const o = db.orders.find((x) => x.id === id);
@@ -56,6 +56,24 @@ export function OrderDetail({ id }: { id: string }) {
       </div>
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="space-y-6">
+          {s === "completed" && (isClient || isFreelancer) && (
+            <section className="card space-y-4 p-6">
+              <h2 className="font-semibold">{isClient ? `Rate ${other?.name ?? "the freelancer"}` : `Rate your client${other ? `, ${other.name}` : ""}`}</h2>
+              {myReview ? (
+                <div className="space-y-2 text-sm"><Stars value={myReview.rating} />{myReview.text && <p className="whitespace-pre-line text-muted">{myReview.text}</p>}<p className="text-muted">Thank you. Your review is public{isClient && other && <> on <Link className="text-accent hover:underline" href={`/freelancers/${other.username}`}>{other.name}&apos;s profile</Link></>}.</p></div>
+              ) : (
+                <>
+                  {isClient && <p className="text-sm text-muted">Your stars, words and name appear on their profile, so the next client knows what to expect. A review cannot be changed after you send it.</p>}
+                  {isFreelancer && <p className="text-sm text-muted">Your review is public and cannot be changed after you send it.</p>}
+                  <StarPicker value={rating} onChange={setRating} />
+                  <Field id="rv" label="In your own words (optional)"><textarea id="rv" rows={3} maxLength={2000} value={text} onChange={(e) => setText(e.target.value)} className="input" /></Field>
+                  <button className="btn-primary" disabled={!rating || sending} onClick={async () => { setSending(true); await act(submitReview(o.id, rating, text), "Thank you, your review is published."); setSending(false); }}>{sending ? "Sending…" : rating ? "Send review" : "Choose your stars first"}</button>
+                </>
+              )}
+              {reviews.filter((r) => r.fromId !== user.id).map((r) => <div key={r.id} className="space-y-1 border-t border-line pt-4 text-sm"><p className="flex flex-wrap items-center gap-2">{other?.name} rated you <Stars value={r.rating} size={14} /></p>{r.text && <p className="whitespace-pre-line text-muted">{r.text}</p>}</div>)}
+            </section>
+          )}
+
           <section className="card p-6">
             <h2 className="font-semibold">Requirements</h2>
             <p className="mt-2 copyable whitespace-pre-line text-sm text-muted">{o.requirements}</p>
@@ -121,22 +139,6 @@ export function OrderDetail({ id }: { id: string }) {
             <section className="card p-6">
               <h2 className="font-semibold">Deliveries</h2>
               <ul className="mt-3 space-y-3">{o.deliveries.map((d, i) => <li key={d.id} className="rounded-2xl border border-line p-4 text-sm"><p className="text-xs text-muted">Delivery {i + 1} · {new Date(d.at).toLocaleString()}</p><p className="mt-1 copyable whitespace-pre-line">{d.notes}</p></li>)}</ul>
-            </section>
-          )}
-
-          {s === "completed" && (isClient || isFreelancer) && (
-            <section className="card space-y-3 p-6">
-              <h2 className="font-semibold">Review</h2>
-              {myReview ? <p className="text-sm text-muted">You rated this order {myReview.rating}/5.</p> : (
-                <>
-                  <fieldset><legend className="label">Rating</legend>
-                    <div className="flex gap-1">{[1, 2, 3, 4, 5].map((n) => <button key={n} type="button" aria-label={`${n} star${n > 1 ? "s" : ""}`} aria-pressed={rating >= n} onClick={() => setRating(n)}><Star size={26} className={rating >= n ? "fill-warning text-warning" : "text-muted"} /></button>)}</div>
-                  </fieldset>
-                  <Field id="rv" label="Feedback"><textarea id="rv" rows={3} value={text} onChange={(e) => setText(e.target.value)} className="input" /></Field>
-                  <button className="btn-primary" onClick={() => act(submitReview(o.id, rating, text), "Review submitted.")}>Submit review</button>
-                </>
-              )}
-              {reviews.filter((r) => r.fromId !== user.id).map((r) => <p key={r.id} className="text-sm text-muted">{db.users.find((u) => u.id === r.fromId)?.name} rated you {r.rating}/5{r.text ? `: ${r.text}` : ""}</p>)}
             </section>
           )}
 

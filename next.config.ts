@@ -29,7 +29,7 @@ const csp = [
 /**
  * "Opening soon": visitors see the homepage and the legal pages and can create an account; admins use the
  * whole site (rules in src/lib/opening.ts). To open Mylance to everyone, set this to false AND switch off
- * "opening_soon" in the database (see supabase/migrations/0012_early_signup.sql), or accounts stay blocked.
+ * "opening_soon" in the database (see supabase/migrations/0015_early_signup.sql), or accounts stay blocked.
  * Vercel previews and local development always show the full site.
  */
 const OPENING_SOON = true;

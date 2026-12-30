@@ -96,6 +96,8 @@ describe("service order lifecycle", () => {
     expect(A.submitReview(id, 5, "Great").ok).toBe(true);
     expect(A.submitReview(id, 4, "dup").ok).toBe(false);
     expect(A.submitReview(id, 9, "bad").ok).toBe(false);
+    expect(S.read().reviews[0]).toMatchObject({ forFreelancer: true, serviceId: s.id });
+    expect(S.read().notifs.some((n) => n.userId === o().clientId && n.text.startsWith("How was"))).toBe(true);
 
     as("Fiona");
     const bal = A.balanceOf(S.read(), S.read().sessionUserId!);
@@ -256,5 +258,22 @@ describe("admin and settings", () => {
     as("Admin"); A.updateSettings(100, 100, false);
     const o = S.read().orders.find((x) => x.id === id)!;
     expect([o.clientFeeMinor, o.freelancerFeeMinor]).toEqual([500, 300]);
+  });
+});
+
+describe("project alerts", () => {
+  const alerts = (id: string) => S.read().notifs.filter((n) => n.userId === id && n.text.startsWith("New project in"));
+  it("tell matching freelancers once, with a link to the project", () => {
+    const dina = user("Dina", "freelancer"); A.updateProfile({ workCategories: ["design"] });
+    const wes = user("Wes", "freelancer"); A.updateProfile({ workCategories: ["writing"] });
+    const seth = user("Seth", "freelancer"); A.saveService({ ...svc, categorySlug: "design" }, true);
+    const olive = user("Olive");
+    const id = (A.saveProject({ ...proj, categorySlug: "design" }, false) as { data: string }).data;
+    expect(alerts(dina)).toHaveLength(0);
+    A.publishProject(id); A.publishProject(id);
+    expect(alerts(dina)).toMatchObject([{ href: `/projects/${id}`, text: 'New project in Design & Creative: "Marketing website"' }]);
+    expect(alerts(seth)).toHaveLength(1);
+    expect(alerts(wes)).toHaveLength(0);
+    expect(alerts(olive)).toHaveLength(0);
   });
 });

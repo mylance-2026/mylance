@@ -244,7 +244,7 @@ describe("visitor statistics", () => {
 describe("before the opening", () => {
   const opening = async (on: boolean) => { await root(); await q("update platform_settings set value=$1 where key='opening_soon'", [JSON.stringify({ on })]); };
   it("starts closed", async () => {
-    expect(readFileSync(new URL("0012_early_signup.sql", dir), "utf8")).toContain(`('opening_soon', '{"on":true}')`);
+    expect(readFileSync(new URL("0015_early_signup.sql", dir), "utf8")).toContain(`('opening_soon', '{"on":true}')`);
   });
   it("gives early accounts nothing but themselves, even through the API directly", async () => {
     const s = await service("fay");
@@ -305,5 +305,88 @@ describe("news by email", () => {
     const form = readFileSync(new URL("../src/components/auth-form.tsx", import.meta.url), "utf8").replace(/<[^>]+>/g, "");
     expect(form).toContain(w);
     expect(readFileSync(new URL("../src/components/early.tsx", import.meta.url), "utf8")).toContain("Send me Mylance news by email");
+  });
+});
+
+describe("freelancer ratings", () => {
+  it("show visitors whose work was rated and for which service, without opening the order", async () => {
+    const s = await service("fay");
+    await as("carl");
+    const [{ id }] = await q<{ id: string }>("select place_service_order($1,'basic','Please build my landing page') id", [s]);
+    await root(); await q("select system_order_transition($1,'payment_confirmed')", [id]);
+    await as("fay"); await q("select order_transition($1,'in_progress')", [id]); await q("select order_transition($1,'delivered','done')", [id]);
+    await as("carl"); await q("select order_transition($1,'completed')", [id]);
+    expect(await q("select id from notifications where text like 'How was %'")).toHaveLength(1);
+    const add = "insert into reviews (order_id, from_id, to_id, rating, text) values ($1,$2,$3,$4,'Clear and quick')";
+    // nobody can claim the public facts themselves
+    await fails(q("insert into reviews (order_id, from_id, to_id, rating, for_freelancer) values ($1,$2,$3,5,true)", [id, U.carl, U.fay]), /permission denied/);
+    await q(add, [id, U.carl, U.fay, 4]);
+    await as("fay");
+    await q(add, [id, U.fay, U.carl, 5]);
+    expect(await q("select id from notifications where text = 'You received a 4-star review.'")).toHaveLength(1);
+    for (const who of [null, "eve"]) {
+      await as(who);
+      expect(await q("select to_id, rating, for_freelancer, service_id from reviews order by rating")).toEqual([
+        { to_id: U.fay, rating: 4, for_freelancer: true, service_id: s },
+        { to_id: U.carl, rating: 5, for_freelancer: false, service_id: s },
+      ]);
+      if (who) expect(await q("select id from orders where id=$1", [id])).toHaveLength(0);
+    }
+    await as("carl");
+    await fails(q("update reviews set rating=1"), /permission denied/);
+    await fails(q("delete from reviews"), /permission denied/);
+  });
+});
+
+describe("project alerts", () => {
+  const post = async (owner: string, category: string, status = "published", visibility = "public") => {
+    await as(owner);
+    const [p] = await q<{ id: string }>("insert into projects (owner_id, category_slug, title, description, budget_type, currency, status, visibility) values ($1,$2,'Brand for a bakery','A long enough description.','fixed','EUR',$3,$4) returning id", [U[owner], category, status, visibility]);
+    return p.id;
+  };
+  const told = async (project: string) => {
+    await root();
+    return (await q<{ user_id: string }>("select user_id from notifications where href=$1", ["/projects/" + project])).map((r) => Object.keys(U).find((k) => U[k] === r.user_id)).sort();
+  };
+  beforeAll(async () => {
+    for (const n of ["dina", "dora", "seth", "wes", "ann", "cleo", "zed"]) await addUser(n);
+    for (const n of ["dina", "ann", "cleo", "zed"]) { await as(n); await q("update profiles set work_categories='{design,video}' where id=$1", [U[n]]); }
+    await as("ann"); await q("update profiles set available=false where id=$1", [U.ann]);
+    await as("cleo"); await q("update profiles set is_freelancer=false where id=$1", [U.cleo]);
+    await as("wes"); await q("update profiles set work_categories='{writing}' where id=$1", [U.wes]);
+    await service("seth");                                          // development, categories never chosen
+    await service("dora"); await as("dora"); await q("update profiles set work_categories='{}' where id=$1", [U.dora]);
+    await root(); await q("update profiles set suspended=true where id=$1", [U.zed]);
+  });
+  it("reach available freelancers in that category, never the owner, and stay out of the email queue", async () => {
+    const id = await post("carl", "design");
+    expect(await told(id)).toEqual(["dina"]);
+    await as("dina");
+    expect(await q("select text, email_skipped, read from notifications where href=$1", ["/projects/" + id])).toEqual([{ text: 'New project in Design & Creative: "Brand for a bakery"', email_skipped: true, read: false }]);
+    expect(await q("select id from projects where id=$1", [id])).toHaveLength(1);
+    expect(await told(await post("dina", "design"))).toEqual([]);
+  });
+  it("use the person's services until they choose, and respect choosing nothing", async () => {
+    const names = await told(await post("carl", "development"));
+    expect(names).toContain("seth");
+    expect(names).not.toContain("dora");
+  });
+  it("wait for a draft or private project to be published, then go out once", async () => {
+    const id = await post("carl", "design", "draft");
+    expect(await told(id)).toEqual([]);
+    await as("carl"); await q("update projects set status='published' where id=$1", [id]);
+    expect(await told(id)).toEqual(["dina"]);
+    await as("carl");
+    await q("update projects set status='draft' where id=$1", [id]);
+    await q("update projects set status='published', title='Brand for a bakery, again' where id=$1", [id]);
+    expect(await told(id)).toEqual(["dina"]);
+    expect(await told(await post("carl", "design", "published", "private"))).toEqual([]);
+  });
+  it("cannot be forged or repeated through the API", async () => {
+    const id = await post("carl", "design");
+    await as("carl");
+    await fails(q("update projects set announced_at=null where id=$1", [id]), /permission denied/);
+    await fails(q("update profiles set work_categories='{nonsense}' where id=$1", [U.carl]), /check constraint/);
+    await fails(q("update profiles set work_categories=array[null]::text[] where id=$1", [U.carl]), /check constraint/);
   });
 });

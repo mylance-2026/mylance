@@ -4,8 +4,10 @@ import { calculateFees } from "../domain/fees";
 import { BASE_CURRENCY } from "../domain/money";
 import { canAcceptProposal, canSubmitProposal, isActiveProposal } from "../domain/proposal";
 import { assertTransition, type Actor } from "../domain/order-state";
+import { alertCategories } from "../domain/project-alerts";
+import { CATEGORIES } from "../site";
 import type { OrderStatus } from "../types";
-import { DEMO, mutate, now, read, uid, type Db, type OrderRec, type User, type ServiceRec } from "./store";
+import { DEMO, mutate, now, read, uid, type Db, type OrderRec, type ProjectRec, type User, type ServiceRec } from "./store";
 
 export type Res<T = undefined> = { ok: true; data: T } | { ok: false; error: string };
 const ok = <T,>(data: T): Res<T> => ({ ok: true, data });
@@ -70,7 +72,7 @@ export const logOut = () => run((d) => { d.sessionUserId = null; }, { auth: fals
 /** Preview only: lets you try the admin area. The real backend grants admin server-side. */
 export const claimAdminLocal = () => run((d, me) => { must(me, "Log in first.").isAdmin = true; log(d, me!.id, "admin.claim_local", "user"); });
 
-export function updateProfile(p: Partial<Pick<User, "name" | "username" | "country" | "headline" | "bio" | "skills" | "languages" | "level" | "timezone" | "available" | "isClient" | "isFreelancer">>) {
+export function updateProfile(p: Partial<Pick<User, "name" | "username" | "country" | "headline" | "bio" | "skills" | "languages" | "level" | "timezone" | "available" | "isClient" | "isFreelancer" | "workCategories">>) {
   return run((d, me) => {
     const u = must(me, "Log in first.");
     if (p.username !== undefined) {
@@ -241,7 +243,10 @@ export function deliverOrder(id: string, notes: string) {
     o.deliveries.push({ id: uid(), notes: notes.trim(), at: now() });
   });
 }
-export const approveOrder = (id: string) => run((d, me) => { transition(d, me!, id, "completed", "Delivery approved. Order completed"); });
+export const approveOrder = (id: string) => run((d, me) => { 
+  const o = transition(d, me!, id, "completed", "Delivery approved. Order completed");
+  notify(d, o.clientId, `How was "${o.title}"? Rate your freelancer to help the next client.`, `/dashboard/orders/${o.id}`);
+});
 export function requestRevision(id: string, note: string) {
   return run((d, me) => {
     const o = must(d.orders.find((x) => x.id === id), "Order not found.");
@@ -286,6 +291,17 @@ export function resolveDispute(id: string, outcome: "completed" | "refunded" | "
 }
 
 // ---------- projects & proposals ----------
+/** Tells the available freelancers in the project's category, once per project. */
+function announce(d: Db, p: ProjectRec) {
+  const href = `/projects/${p.id}`;
+  if (p.status !== "published" || d.notifs.some((n) => n.href === href && n.text.startsWith("New project in "))) return;
+  const category = CATEGORIES.find((c) => c.slug === p.categorySlug);
+  if (!category) return;
+  for (const u of d.users) {
+    if (u.isFreelancer && u.available && !u.suspended && u.id !== p.ownerId && alertCategories(u, d.services).includes(p.categorySlug))
+      notify(d, u.id, `New project in ${category.name}: "${p.title}"`, href);
+  }
+}
 export function saveProject(i: { title: string; description: string; categorySlug: string; skills: string[]; budgetType: "fixed" | "hourly"; minMinor: number; maxMinor: number; currency: string; deadline: string }, publish: boolean) {
   return run((d, me) => {
     if (i.title.trim().length < 5) throw new Error("Title must be at least 5 characters.");
@@ -294,11 +310,12 @@ export function saveProject(i: { title: string; description: string; categorySlu
     if (i.maxMinor < i.minMinor) throw new Error("Maximum budget must be at least the minimum.");
     const p = { id: uid(), ownerId: me!.id, status: publish ? "published" : "draft", createdAt: now(), ...i } as Db["projects"][number];
     d.projects.push(p);
+    announce(d, p);
     me!.isClient = true;
     return p.id;
   });
 }
-export function publishProject(id: string) { return run((d, me) => { must(d.projects.find((p) => p.id === id && p.ownerId === me!.id), "Project not found.").status = "published"; }); }
+export function publishProject(id: string) { return run((d, me) => { const p = must(d.projects.find((x) => x.id === id && x.ownerId === me!.id), "Project not found."); p.status = "published"; announce(d, p); }); }
 export function cancelProject(id: string) { return run((d, me) => { must(d.projects.find((p) => p.id === id && p.ownerId === me!.id), "Project not found.").status = "cancelled"; }); }
 
 export function submitProposal(i: { projectId: string; cover: string; priceMinor: number; days: number }) {
@@ -379,7 +396,7 @@ export function submitReview(orderId: string, rating: number, text: string) {
     if (d.reviews.some((r) => r.orderId === orderId && r.fromId === me!.id)) throw new Error("You already reviewed this order.");
     if (!Number.isInteger(rating) || rating < 1 || rating > 5) throw new Error("Choose a rating from 1 to 5.");
     const to = o.clientId === me!.id ? o.freelancerId : o.clientId;
-    d.reviews.push({ id: uid(), orderId, fromId: me!.id, toId: to, rating, text: text.trim().slice(0, 2000), at: now() });
+    d.reviews.push({ id: uid(), orderId, fromId: me!.id, toId: to, rating, text: text.trim().slice(0, 2000), at: now(), forFreelancer: to === o.freelancerId, serviceId: o.serviceId });
     notify(d, to, `You received a ${rating}-star review.`, "/dashboard/reviews");
   });
 }

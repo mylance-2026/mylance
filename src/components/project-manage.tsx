@@ -7,6 +7,7 @@ import { useSession } from "@/lib/demo/store";
 import { money } from "@/lib/format";
 import { Loading } from "./guards";
 import { StatusBadge } from "./cards";
+import { FreelancerRating } from "./rating";
 import { useResult } from "./toast";
 
 export function ProjectManage({ id }: { id: string }) {
@@ -43,7 +44,7 @@ export function ProjectManage({ id }: { id: string }) {
             return (
               <li key={x.id} className="card space-y-3 p-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <p className="font-semibold"><Link className="hover:underline" href={`/freelancers/${f?.username}`}>{f?.name}</Link></p>
+                  <p className="font-semibold"><Link className="hover:underline" href={`/freelancers/${f?.username}`}>{f?.name}</Link><FreelancerRating id={x.freelancerId} className="ml-3 font-normal" /></p>
                   <div className="flex items-center gap-3 text-sm"><span>{money(x.priceMinor, x.currency)}</span><span className="text-muted">{x.days} days</span><StatusBadge status={x.status} /></div>
                 </div>
                 <p className="whitespace-pre-line text-sm text-muted">{x.cover}</p>

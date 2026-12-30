@@ -85,7 +85,7 @@ async function fetchAll(): Promise<Db> {
     name: p.display_name, username: p.username, isClient: p.is_client, isFreelancer: p.is_freelancer,
     isAdmin: emails.get(p.id)?.is_admin ?? (p.id === me ? admin : false), suspended: p.suspended,
     country: p.country, headline: p.headline, bio: p.bio, skills: p.skills ?? [], languages: p.languages ?? [],
-    level: p.level, timezone: p.timezone, available: p.available, createdAt: p.created_at, portfolio: portfolioBy.get(p.id) ?? [], avatarUrl: p.avatar_url ?? "", emailNotifications: p.email_notifications ?? true,
+    level: p.level, timezone: p.timezone, available: p.available, createdAt: p.created_at, portfolio: portfolioBy.get(p.id) ?? [], avatarUrl: p.avatar_url ?? "", emailNotifications: p.email_notifications ?? true, workCategories: p.work_categories ?? null,
   }));
 
   const proposalProject = new Map(proposals.map((p) => [p.id as string, p.project_id as string]));
@@ -134,7 +134,7 @@ async function fetchAll(): Promise<Db> {
       reads: Object.fromEntries(reads.filter((r) => r.conversation_id === c.id).map((r) => [r.user_id, r.read_at])),
     })),
     notifs: notifs.map((n): NotifRec => ({ id: n.id, userId: n.user_id, text: n.text, href: n.href, read: n.read, at: n.created_at })),
-    reviews: reviews.map((r): ReviewRec => ({ id: r.id, orderId: r.order_id, fromId: r.from_id, toId: r.to_id, rating: r.rating, text: r.text, at: r.created_at })),
+    reviews: reviews.map((r): ReviewRec => ({ id: r.id, orderId: r.order_id, fromId: r.from_id, toId: r.to_id, rating: r.rating, text: r.text, at: r.created_at, forFreelancer: r.for_freelancer === true, serviceId: r.service_id ?? undefined })),
     favs: favs.map((f): FavRec => ({ userId: f.user_id, serviceId: f.service_id })),
     resets: [],
     payouts: payouts.map((p): PayoutRec => ({
