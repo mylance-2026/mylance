@@ -18,9 +18,12 @@ export function bpsOf(amount: bigint, bps: number): bigint {
   return (amount * BigInt(bps) + 5_000n) / 10_000n;
 }
 
-export function calculateFees(base: bigint, currency: string, rates: FeeRates): FeeBreakdown {
+const larger = (a: bigint, b: bigint) => (a > b ? a : b);
+
+/** `minClientFee` is the least a client pays in fees, for small orders. 0 switches it off. */
+export function calculateFees(base: bigint, currency: string, rates: FeeRates, minClientFee = 0n): FeeBreakdown {
   if (base <= 0n) throw new Error("Amount must be positive");
-  const clientFee = bpsOf(base, rates.clientFeeBps);
+  const clientFee = larger(bpsOf(base, rates.clientFeeBps), minClientFee);
   const freelancerFee = bpsOf(base, rates.freelancerFeeBps);
   return {
     currency: currency.toUpperCase(),
@@ -33,3 +36,22 @@ export function calculateFees(base: bigint, currency: string, rates: FeeRates): 
     ...rates,
   };
 }
+
+/** What a client saves by paying with a European card or a bank transfer. Same rounding as the database. */
+export function clientDiscount(base: bigint, clientFeeBps: number, discountBps: number, minClientFee = 0n): bigint {
+  return larger(bpsOf(base, clientFeeBps), minClientFee) - larger(bpsOf(base, clientFeeBps - Math.min(discountBps, clientFeeBps)), minClientFee);
+}
+
+/** The rate behind a fee, for labels: "8%", or "minimum" when a small order pays the minimum fee instead. */
+export const feeRate = (baseMinor: number, feeMinor: number, bps: number) =>
+  BigInt(feeMinor) > bpsOf(BigInt(baseMinor), bps) ? "minimum" : `${bps / 100}%`;
+
+/**
+ * European Economic Area, where Stripe charges its low card price, with the French overseas
+ * departments. The United Kingdom and Switzerland are not part of it.
+ */
+const EEA = new Set(
+  "AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GP GF MQ RE YT MF".split(" "),
+);
+/** A card counts as European by the country of the bank that issued it. Unknown means no. */
+export const isEuropeanCard = (country: string | null | undefined) => EEA.has((country ?? "").toUpperCase());

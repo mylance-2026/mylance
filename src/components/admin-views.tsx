@@ -45,6 +45,8 @@ export function AdminView({ slug }: { slug: string }) {
   const toast = useResult();
   const [cf, setCf] = useState<string | null>(null);
   const [ff, setFf] = useState<string | null>(null);
+  const [cd, setCd] = useState<string | null>(null);
+  const [mf, setMf] = useState<string | null>(null);
   const [mod, setMod] = useState<boolean | null>(null);
   const [days, setDays] = useState<string | null>(null);
   if (!db.ready) return null;
@@ -119,9 +121,11 @@ export function AdminView({ slug }: { slug: string }) {
         <form className="space-y-6" onSubmit={(e) => {
           e.preventDefault();
           const c = Math.round(Number(cf ?? db.settings.clientFeeBps / 100) * 100), f = Math.round(Number(ff ?? db.settings.freelancerFeeBps / 100) * 100);
+          const disc = Math.round(Number(cd ?? (db.settings.clientDiscountBps ?? 0) / 100) * 100);
+          const min = Math.round(Number(mf ?? (db.settings.clientMinFeeMinor ?? 0) / 100) * 100);
           const dd = Number(days ?? db.settings.autoCompleteDays ?? 3);
           void (async () => {
-            if (!(await toast(updateSettings(c, f, mod ?? db.settings.requireModeration)))) return;
+            if (!(await toast(updateSettings(c, f, mod ?? db.settings.requireModeration, disc, min)))) return;
             if (dd !== (db.settings.autoCompleteDays ?? 3)) { if (!(await toast(setAutoCompleteDays(dd)))) return; }
             toast({ ok: true, data: undefined }, "Settings saved and logged.");
           })();
@@ -132,6 +136,8 @@ export function AdminView({ slug }: { slug: string }) {
             <p className="text-sm text-muted">Rates are in percent. Existing orders keep the rates frozen when they were created.</p>
             <div className="grid gap-4 sm:grid-cols-2">
               <Field id="cf" label="Client fee (%)"><input id="cf" type="number" step="0.01" min={0} max={100} value={cf ?? db.settings.clientFeeBps / 100} onChange={(e) => setCf(e.target.value)} className="input" /></Field>
+              <Field id="cd" label="Discount for European card or transfer (%)"><input id="cd" type="number" step="0.01" min={0} max={100} value={cd ?? (db.settings.clientDiscountBps ?? 0) / 100} onChange={(e) => setCd(e.target.value)} className="input" /></Field>
+              <Field id="mf" label={`Minimum client fee (${BASE_CURRENCY}, 0 = off)`}><input id="mf" type="number" step="0.01" min={0} max={1000} value={mf ?? (db.settings.clientMinFeeMinor ?? 0) / 100} onChange={(e) => setMf(e.target.value)} className="input" /></Field>
               <Field id="ff" label="Freelancer fee (%)"><input id="ff" type="number" step="0.01" min={0} max={100} value={ff ?? db.settings.freelancerFeeBps / 100} onChange={(e) => setFf(e.target.value)} className="input" /></Field>
             </div>
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={mod ?? db.settings.requireModeration} onChange={(e) => setMod(e.target.checked)} /> Require admin approval before services go public</label>

@@ -164,15 +164,19 @@ export async function placeServiceOrder(serviceId: string, tier: string, require
   if (!LIVE) return demo.placeServiceOrder(serviceId, tier, requirements);
   return rpc<string>("place_service_order", { p_service: serviceId, p_tier: tier, p_requirements: requirements });
 }
-/** Preview: a local test payment. Live: opens Stripe's secure payment page for the order's total. */
-export async function payOrderLocal(id: string): Promise<Res<undefined>> {
-  if (!LIVE) { const r = demo.payOrderLocal(id); return r.ok ? ok(undefined) : r; }
-  const res = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ orderId: id }) });
-  const body = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
-  if (!res.ok || !body.url) return fail(body.error ?? "Could not start the payment. Please try again.");
-  window.location.assign(body.url);
-  return ok(undefined);
+/** Preview only: a local test payment, with or without the discount for European cards and bank transfers. */
+export async function payOrderLocal(id: string, discounted: boolean): Promise<Res<undefined>> {
+  if (LIVE) return fail("Use the payment form.");
+  const r = demo.payOrderLocal(id, discounted);
+  return r.ok ? ok(undefined) : r;
 }
+/** Asks the server to price, start or finish a payment (src/app/api/checkout/route.ts). */
+export async function checkout<T>(body: Record<string, unknown>): Promise<Res<T>> {
+  const res = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).catch(() => null);
+  const json = (await res?.json().catch(() => null)) as (T & { error?: string }) | null;
+  return res?.ok && json ? ok(json) : fail(json?.error ?? "The payment could not go through. Please try again.");
+}
+export const refreshOrders = () => reloadLive();
 const move = (id: string, to: string, note = "") => rpc("order_transition", { p_order: id, p_to: to, p_note: note });
 export async function startOrder(id: string) { return LIVE ? move(id, "in_progress") : local(demo.startOrder(id)); }
 export async function deliverOrder(id: string, notes: string) {
@@ -329,10 +333,12 @@ export async function setSuspended(userId: string, suspended: boolean) {
   if (!LIVE) return local(demo.setSuspended(userId, suspended));
   return rpc("admin_set_suspended", { p_user: userId, p_suspended: suspended });
 }
-export async function updateSettings(clientFeeBps: number, freelancerFeeBps: number, requireModeration: boolean) {
-  if (!LIVE) return local(demo.updateSettings(clientFeeBps, freelancerFeeBps, requireModeration));
+export async function updateSettings(clientFeeBps: number, freelancerFeeBps: number, requireModeration: boolean, clientDiscountBps: number, clientMinFeeMinor: number) {
+  if (!LIVE) return local(demo.updateSettings(clientFeeBps, freelancerFeeBps, requireModeration, clientDiscountBps, clientMinFeeMinor));
   for (const v of [clientFeeBps, freelancerFeeBps]) if (!Number.isInteger(v) || v < 0 || v > 10000) return fail("Fee must be between 0% and 100%.");
-  return rpc("admin_update_settings", { p_client_bps: clientFeeBps, p_freelancer_bps: freelancerFeeBps, p_require_moderation: requireModeration });
+  if (!Number.isInteger(clientDiscountBps) || clientDiscountBps < 0 || clientDiscountBps > clientFeeBps) return fail("The discount cannot be more than the client fee.");
+  if (!Number.isInteger(clientMinFeeMinor) || clientMinFeeMinor < 0 || clientMinFeeMinor > 100000) return fail("Enter a valid minimum fee.");
+  return rpc("admin_update_settings", { p_client_bps: clientFeeBps, p_freelancer_bps: freelancerFeeBps, p_require_moderation: requireModeration, p_client_discount_bps: clientDiscountBps, p_client_min_fee_minor: clientMinFeeMinor });
 }
 export async function setAutoCompleteDays(days: number) {
   if (!LIVE) return ok(undefined);

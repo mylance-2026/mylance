@@ -5,7 +5,7 @@ import { notFound, useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { isPublic, placeServiceOrder } from "@/lib/data";
 import { useSession } from "@/lib/demo/store";
-import { calculateFees } from "@/lib/domain/fees";
+import { calculateFees, clientDiscount, feeRate } from "@/lib/domain/fees";
 import { money } from "@/lib/format";
 import { useQueryParam } from "@/lib/use-query";
 import { Field } from "./ui";
@@ -23,9 +23,12 @@ export function CheckoutForm({ slug }: { slug: string }) {
   const s = db.services.find((x) => x.slug === slug);
   if (!s || !isPublic(s)) notFound();
   const p = s.packages.find((x) => x.tier === tier) ?? s.packages[0];
-  const f = calculateFees(BigInt(p.priceMinor), p.currency, { clientFeeBps: db.settings.clientFeeBps, freelancerFeeBps: db.settings.freelancerFeeBps });
+  const min = BigInt(db.settings.clientMinFeeMinor ?? 0);
+  const f = calculateFees(BigInt(p.priceMinor), p.currency, { clientFeeBps: db.settings.clientFeeBps, freelancerFeeBps: db.settings.freelancerFeeBps }, min);
+  const discountBps = db.settings.clientDiscountBps ?? 0;
+  const saved = clientDiscount(f.baseAmount, f.clientFeeBps, discountBps, min);
   const m = (n: bigint) => money(Number(n), p.currency);
-  const pct = (bps: number) => `${bps / 100}%`;
+  const rate = (fee: bigint, bps: number) => feeRate(p.priceMinor, Number(fee), bps);
 
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -67,9 +70,10 @@ export function CheckoutForm({ slug }: { slug: string }) {
           <div className="flex justify-between"><dt className="text-muted">Package</dt><dd className="capitalize">{p.tier}</dd></div>
           <div className="flex justify-between"><dt className="text-muted">Delivery</dt><dd>{p.deliveryDays} days</dd></div>
           <div className="flex justify-between"><dt className="text-muted">Price</dt><dd>{m(f.baseAmount)}</dd></div>
-          <div className="flex justify-between"><dt className="text-muted">Service fee ({pct(f.clientFeeBps)})</dt><dd>{m(f.clientFee)}</dd></div>
+          <div className="flex justify-between"><dt className="text-muted">Service fee ({rate(f.clientFee, f.clientFeeBps)})</dt><dd>{m(f.clientFee)}</dd></div>
           <div className="flex justify-between border-t border-line pt-2 text-base font-bold"><dt>Total</dt><dd>{m(f.clientTotal)}</dd></div>
         </dl>
+        {saved > 0n && <p className="mt-4 rounded-2xl border border-line p-3 text-sm">Pay with a <strong>European card or a bank transfer</strong> and the fee is only {m(f.clientFee - saved)} ({rate(f.clientFee - saved, f.clientFeeBps - discountBps)}): you save {m(saved)} and pay <strong>{m(f.clientTotal - saved)}</strong>.</p>}
       </aside>
     </div>
   );

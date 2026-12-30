@@ -6,19 +6,19 @@ const supabaseWs = supabase.replace(/^http/, "ws");
 
 /**
  * What a page may load and talk to. Pages are prerendered and cached, so scripts cannot carry a
- * per-request nonce and inline ones stay allowed; everything else is limited to this site, Supabase
- * and the exchange-rate feed. When a feature needs a new outside address, add it here.
+ * per-request nonce and inline ones stay allowed; everything else is limited to this site, Supabase,
+ * the exchange-rate feed and Stripe's card form. When a feature needs a new outside address, add it here.
  */
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline' https://js.stripe.com https://*.js.stripe.com${dev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: blob: ${supabase}`,
+  `img-src 'self' data: blob: https://*.stripe.com ${supabase}`,
   `media-src 'self' blob: ${supabase}`,
   "font-src 'self' data:",
-  `connect-src 'self' ${supabase} ${supabaseWs} https://open.er-api.com${dev ? " ws:" : ""}`,
+  `connect-src 'self' ${supabase} ${supabaseWs} https://open.er-api.com https://api.stripe.com${dev ? " ws:" : ""}`,
   "worker-src 'self' blob:",
-  "frame-src 'none'",
+  "frame-src https://js.stripe.com https://*.js.stripe.com https://hooks.stripe.com",
   "frame-ancestors 'none'",
   "object-src 'none'",
   "base-uri 'self'",

@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Terms of Service", description: "The
 export default function Terms() {
   return (
     <>
-      <PageHeader eyebrow="Legal" icon={ScrollText} title="Terms of Service" subtitle="Last updated 24 December 2026." />
+      <PageHeader eyebrow="Legal" icon={ScrollText} title="Terms of Service" subtitle="Last updated 30 December 2026." />
       <Prose>
         <p>Mylance (mylance.in) is run by {OWNER.legalName}, a sole trader registered in {OWNER.country} ({OWNER.registration}). By creating an account or using the site you agree to these terms. Questions: <a href={`mailto:${OWNER.email}`}>{OWNER.email}</a>.</p>
         <h2>1. The service</h2>
@@ -22,9 +22,10 @@ export default function Terms() {
         <h2>3. Orders, fees and payments</h2>
         <ul>
           <li>The price, any client fee and the total are shown before you pay. Fees are recorded with each order and do not change after the order is placed.</li>
+          <li>The client service fee is 8% of the price. It is reduced to 5% when the client pays with a card issued in the European Economic Area or by euro bank transfer. The exact total is shown before the payment is confirmed.</li>
           <li>Freelancers see the platform fee deducted from their earnings before they accept work.</li>
           <li>Payments are processed by a third-party payment provider. Mylance does not store card details. Card payments are being switched on; until then, orders cannot be paid on the site.</li>
-          <li>Prices are set in euros (EUR). Prices shown in your local currency are converted by our payment provider and may include a conversion margin.</li>
+          <li>Prices are set in euros (EUR). Amounts shown in another currency are estimates. You pay in euros; if your account uses another currency, your bank converts the payment and may charge for it.</li>
           <li>Freelancer balances are kept in euros. Payouts are sent in the freelancer&apos;s currency; transfer and currency conversion fees are deducted from the amount paid out.</li>
         </ul>
         <h2>4. Delivery, revisions and completion</h2>

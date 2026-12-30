@@ -321,3 +321,28 @@ describe("project alerts", () => {
     await fails(q("update profiles set work_categories=array[null]::text[] where id=$1", [U.carl]), /check constraint/);
   });
 });
+
+describe("client fee discount and minimum", () => {
+  const set = async (v: object) => { await root(); await q("update platform_settings set value = $1 where key = 'fees'", [JSON.stringify(v)]); };
+  const order = async (id: string) => {
+    await as("feebuyer");
+    const [o] = await q<{ id: string }>("select place_service_order($1,'basic','please build this for me') as id", [id]);
+    return (await q("select client_fee_minor::int f, client_discount_minor::int d, freelancer_fee_minor::int fr, discount_applied a from orders where id = $1", [o.id]))[0];
+  };
+  it("freezes both when the order is placed, and is off by default", async () => {
+    await addUser("feeseller"); await addUser("feebuyer");
+    const s = await service("feeseller");
+    expect(await order(s)).toEqual({ f: 500, d: 0, fr: 500, a: false });
+    await set({ client_fee_bps: 800, freelancer_fee_bps: 500, client_discount_bps: 300 });
+    expect(await order(s)).toEqual({ f: 800, d: 300, fr: 500, a: false });
+    await set({ client_fee_bps: 800, freelancer_fee_bps: 500, client_discount_bps: 300, client_min_fee_minor: 600 });
+    expect(await order(s)).toEqual({ f: 800, d: 200, fr: 500, a: false });
+    await set({ client_fee_bps: 800, freelancer_fee_bps: 500, client_discount_bps: 300, client_min_fee_minor: 900 });
+    expect(await order(s)).toEqual({ f: 900, d: 0, fr: 500, a: false });
+  });
+  it("does not let a client give themselves the discount or change the settings", async () => {
+    await as("feebuyer");
+    await fails(q("update orders set discount_applied = true"), /permission denied/);
+    await fails(q("select admin_update_settings(0, 0, false, 0, 0)"), /./);
+  });
+});

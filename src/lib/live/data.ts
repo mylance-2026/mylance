@@ -18,7 +18,7 @@ export interface LiveData { db: Db; loading: boolean; error: string | null }
 const EMPTY_DB: Db = {
   ready: false, sessionUserId: null, users: [], services: [], projects: [], proposals: [], orders: [], payments: [],
   convs: [], notifs: [], reviews: [], favs: [], resets: [], payouts: [], disputes: [], reports: [], audit: [], contacts: [],
-  settings: { clientFeeBps: 500, freelancerFeeBps: 500, requireModeration: false, autoCompleteDays: 3 },
+  settings: { clientFeeBps: 800, clientDiscountBps: 300, freelancerFeeBps: 500, requireModeration: false, autoCompleteDays: 3 },
 };
 const SERVER: LiveData = { db: EMPTY_DB, loading: true, error: null };
 
@@ -116,7 +116,9 @@ async function fetchAll(): Promise<Db> {
       projectId: o.proposal_id ? proposalProject.get(o.proposal_id) : undefined,
       status: o.status as OrderStatus, currency: o.currency, baseMinor: Number(o.base_minor),
       clientFeeBps: o.client_fee_bps, freelancerFeeBps: o.freelancer_fee_bps,
-      clientFeeMinor: Number(o.client_fee_minor), freelancerFeeMinor: Number(o.freelancer_fee_minor),
+      clientFeeMinor: Number(o.client_fee_minor) - (o.discount_applied ? Number(o.client_discount_minor ?? 0) : 0),
+      clientDiscountBps: o.client_discount_bps ?? 0, clientDiscountMinor: Number(o.client_discount_minor ?? 0), discountApplied: o.discount_applied === true,
+      freelancerFeeMinor: Number(o.freelancer_fee_minor),
       requirements: o.requirements, deadline: o.deadline ?? "", revisionsAllowed: o.revisions_allowed, revisionsUsed: o.revisions_used,
       deliveries: ((o.order_deliveries ?? []) as Row[]).sort((a, b) => a.created_at.localeCompare(b.created_at)).map((d) => ({ id: d.id, notes: d.notes, at: d.created_at })),
       events: ((o.order_events ?? []) as Row[]).sort((a, b) => a.created_at.localeCompare(b.created_at)).map((e) => ({ at: e.created_at, text: capital(e.text) })),
@@ -149,6 +151,8 @@ async function fetchAll(): Promise<Db> {
     contacts: contacts.map((c): ContactRec => ({ id: c.id, name: c.name, email: c.email, message: c.message, at: c.created_at })),
     settings: {
       clientFeeBps: Number(fees.client_fee_bps ?? 500),
+      clientDiscountBps: Number(fees.client_discount_bps ?? 0),
+      clientMinFeeMinor: Number(fees.client_min_fee_minor ?? 0),
       freelancerFeeBps: Number(fees.freelancer_fee_bps ?? 500),
       requireModeration: Boolean(moderation.require ?? false),
       autoCompleteDays: Number(settings.find((s) => s.key === "auto_complete")?.value?.days ?? 3),

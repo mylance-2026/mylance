@@ -6,7 +6,7 @@ import Link from "next/link";
 import { notFound, useRouter } from "next/navigation";
 import { useState } from "react";
 import {
-  approveOrder, cancelOrder, deliverOrder, openDispute, payOrderLocal, requestCancellation, requestRevision, startConversation, startOrder, submitReview,
+  approveOrder, cancelOrder, deliverOrder, openDispute, requestCancellation, requestRevision, startConversation, startOrder, submitReview,
 } from "@/lib/data";
 import { useSession } from "@/lib/demo/store";
 import { label, money } from "@/lib/format";
@@ -15,6 +15,8 @@ import { Loading } from "./guards";
 import { StatusBadge } from "./cards";
 import { StarPicker, Stars } from "./rating";
 import { OrderFiles } from "./order-files";
+import { feeRate } from "@/lib/domain/fees";
+import { PaymentBox } from "./payment-box";
 import { useResult } from "./toast";
 
 export function OrderDetail({ id }: { id: string }) {
@@ -41,7 +43,6 @@ export function OrderDetail({ id }: { id: string }) {
   const autoOn = lastDelivery && LIVE ? new Date(new Date(lastDelivery.at).getTime() + autoDays * 86_400_000) : null;
   const s = o.status;
   const act = (r: ReturnType<typeof approveOrder>, ok: string) => toast(r, ok);
-  const pay = () => act(payOrderLocal(o.id), LIVE ? "" : "Test payment confirmed.");
 
   const message = async () => {
     if (!other) return;
@@ -82,19 +83,7 @@ export function OrderDetail({ id }: { id: string }) {
           <section className="card space-y-4 p-6">
             <h2 className="font-semibold">Actions</h2>
             {s === "pending_payment" && isClient && (
-              <div className="space-y-2">
-                {LIVE ? (
-                  <>
-                    <p className="text-sm text-muted">Pay <strong className="text-fg">{money(total, cur)}</strong> to start the order. You pay on Stripe&apos;s secure page, in your own currency if you prefer; the freelancer starts once the payment is confirmed.</p>
-                    <button className="btn-primary" onClick={pay}>Pay by card</button>
-                  </>
-                ) : (
-                  <>
-                    <p className="text-sm text-muted">Pay {money(total, cur)} to start the order. Real payments are not connected, so this confirms a local test payment only.</p>
-                    <button className="btn-primary" onClick={pay}>Pay (local test)</button>
-                  </>
-                )}
-              </div>
+              <PaymentBox order={o} />
             )}
             {s === "pending_payment" && isFreelancer && <p className="text-sm text-muted">Waiting for the client to pay.</p>}
             {s === "payment_confirmed" && isFreelancer && <button className="btn-primary" onClick={() => act(startOrder(o.id), "Work started.")}>Start work</button>}
@@ -159,7 +148,7 @@ export function OrderDetail({ id }: { id: string }) {
             <div className="flex justify-between"><dt className="text-muted">Deadline</dt><dd>{o.deadline}</dd></div>
             <div className="flex justify-between"><dt className="text-muted">Revisions</dt><dd>{o.revisionsUsed}/{o.revisionsAllowed}</dd></div>
             <div className="flex justify-between"><dt className="text-muted">Price</dt><dd>{money(o.baseMinor, cur)}</dd></div>
-            {!isFreelancer && <div className="flex justify-between"><dt className="text-muted">Client fee ({o.clientFeeBps / 100}%)</dt><dd>{money(o.clientFeeMinor, cur)}</dd></div>}
+            {!isFreelancer && <div className="flex justify-between"><dt className="text-muted">Client fee ({feeRate(o.baseMinor, o.clientFeeMinor, o.clientFeeBps - (o.discountApplied ? o.clientDiscountBps ?? 0 : 0))})</dt><dd>{money(o.clientFeeMinor, cur)}</dd></div>}
             {!isFreelancer && <div className="flex justify-between border-t border-line pt-2 font-bold"><dt>Client total</dt><dd>{money(total, cur)}</dd></div>}
             {!isClient && <div className="flex justify-between"><dt className="text-muted">Your fee ({o.freelancerFeeBps / 100}%)</dt><dd>−{money(o.freelancerFeeMinor, cur)}</dd></div>}
             {!isClient && <div className="flex justify-between border-t border-line pt-2 font-bold"><dt>You receive</dt><dd>{money(o.baseMinor - o.freelancerFeeMinor, cur)}</dd></div>}

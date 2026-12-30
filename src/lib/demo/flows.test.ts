@@ -65,7 +65,7 @@ describe("service order lifecycle", () => {
     const id = (placed as { data: string }).data;
     const o = () => S.read().orders.find((x) => x.id === id)!;
     expect(o().status).toBe("pending_payment");
-    expect([o().clientFeeMinor, o().freelancerFeeMinor]).toEqual([500, 500]);
+    expect([o().clientFeeMinor, o().freelancerFeeMinor]).toEqual([800, 500]);
 
     // freelancer cannot start before payment, nobody but client can pay
     as("Fiona");
@@ -76,7 +76,7 @@ describe("service order lifecycle", () => {
     expect(A.payOrderLocal(id).ok).toBe(true);
     expect(A.payOrderLocal(id).ok).toBe(false); // replay is rejected
     expect(S.read().payments).toHaveLength(1);
-    expect(S.read().payments[0].amountMinor).toBe(10500);
+    expect(S.read().payments[0].amountMinor).toBe(10800);
 
     as("Fiona");
     expect(A.startOrder(id).ok).toBe(true);
@@ -275,5 +275,23 @@ describe("project alerts", () => {
     expect(alerts(seth)).toHaveLength(1);
     expect(alerts(wes)).toHaveLength(0);
     expect(alerts(olive)).toHaveLength(0);
+  });
+  it("gives the discount for a European card or transfer, and a minimum fee on small orders", () => {
+    user("Fiona"); A.saveService(svc, true);
+    user("Admin"); A.claimAdminLocal();
+    const s = S.read().services[0];
+    const buy = (discounted: boolean) => {
+      as("Carl");
+      const id = (A.placeServiceOrder(s.id, "basic", "please build this") as { data: string }).data;
+      expect(A.payOrderLocal(id, discounted).ok).toBe(true);
+      return [S.read().orders.find((x) => x.id === id)!.clientFeeMinor, S.read().payments.at(-1)!.amountMinor];
+    };
+    user("Carl");
+    expect(buy(true)).toEqual([500, 10500]);
+    expect(buy(false)).toEqual([800, 10800]);
+    as("Admin"); expect(A.updateSettings(800, 500, false, 300, 600).ok).toBe(true);
+    expect(buy(true)).toEqual([600, 10600]);
+    expect(buy(false)).toEqual([800, 10800]);
+    as("Admin"); expect(A.updateSettings(800, 500, false, 900).ok).toBe(false);
   });
 });

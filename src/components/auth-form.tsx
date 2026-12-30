@@ -129,7 +129,7 @@ export function AuthForm({ mode: initial, loginOnly = false }: { mode: Mode; log
           {[
             [ShieldCheck, "Secure card payments are coming soon"],
             [Globe2, "Clients pay in their currency, freelancers are paid in theirs"],
-            [Sparkles, "A simple 5% service fee, nothing hidden"],
+            [Sparkles, "Clear fees, shown before you pay"],
           ].map(([Icon, text], i) => {
             const I = Icon as typeof ShieldCheck;
             return (

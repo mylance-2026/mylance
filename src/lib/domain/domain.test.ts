@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calculateFees, bpsOf } from "./fees";
+import { calculateFees, bpsOf, clientDiscount, feeRate, isEuropeanCard } from "./fees";
 import { toMinorUnits, formatMinor } from "./money";
 import { canTransition, assertTransition } from "./order-state";
 import { canSubmitProposal, canAcceptProposal } from "./proposal";
@@ -69,5 +69,26 @@ describe("ledger", () => {
   });
   it("rejects an unbalanced journal", () => {
     expect(() => assertBalanced([{ account: "a", debit: 5n, credit: 0n, currency: "USD" }])).toThrow();
+  });
+});
+
+describe("client discount and minimum fee", () => {
+  const rates = { clientFeeBps: 800, freelancerFeeBps: 500 };
+  const both = (base: bigint, min: bigint) => {
+    const full = calculateFees(base, "EUR", rates, min).clientFee;
+    return [full, full - clientDiscount(base, 800, 300, min)].map(Number);
+  };
+  it("is 8%, or 5% with the discount", () => expect(both(10_000n, 0n)).toEqual([800, 500]));
+  it("never goes under the minimum, and does not jump at 60 euros", () => {
+    expect(both(500n, 300n)).toEqual([300, 300]);
+    expect(both(2_000n, 300n)).toEqual([300, 300]);
+    expect(both(5_000n, 300n)).toEqual([400, 300]);
+    expect(both(6_000n, 300n)).toEqual([480, 300]);
+    expect(both(6_100n, 300n)).toEqual([488, 305]);
+  });
+  it("names the rate, or the minimum", () => expect([feeRate(10_000, 800, 800), feeRate(2_000, 300, 800)]).toEqual(["8%", "minimum"]));
+  it("counts a card as European by its country, never by guessing", () => {
+    expect(["FR", "de", "IS", "RE"].every(isEuropeanCard)).toBe(true);
+    expect(["GB", "CH", "US", "IN", "", null, undefined].some(isEuropeanCard)).toBe(false);
   });
 });

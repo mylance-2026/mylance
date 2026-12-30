@@ -25,9 +25,11 @@ export async function POST(request: NextRequest) {
       if (p.provider !== "stripe") continue;
       if (!stripeConfigured()) return NextResponse.json({ error: "Stripe is not configured, so the card payment cannot be refunded from here." }, { status: 503 });
       try {
-        const session = await stripe<{ payment_intent: string | null }>(`checkout/sessions/${encodeURIComponent(p.provider_ref)}`);
-        if (!session.payment_intent) throw new Error("No payment found for this checkout.");
-        await stripe("refunds", { payment_intent: session.payment_intent, metadata: { order_id: dispute.order_id, dispute_id: dispute.id } }, `refund-${dispute.id}`);
+        // Cards are recorded by payment ("pi_…"), bank transfers by checkout session.
+        const intent = String(p.provider_ref).startsWith("pi_") ? p.provider_ref
+          : (await stripe<{ payment_intent: string | null }>(`checkout/sessions/${encodeURIComponent(p.provider_ref)}`)).payment_intent;
+        if (!intent) throw new Error("No payment found for this checkout.");
+        await stripe("refunds", { payment_intent: intent, metadata: { order_id: dispute.order_id, dispute_id: dispute.id } }, `refund-${dispute.id}`);
       } catch (e) {
         return NextResponse.json({ error: `Stripe refused the refund: ${e instanceof Error ? e.message : "unknown error"}` }, { status: 502 });
       }

@@ -88,11 +88,11 @@ export function categoryFaq(name: string): { q: string; a: string }[] {
     },
     {
       q: "How much does it cost?",
-      a: "Freelancers set their own prices. Mylance adds a 5% service fee for clients, shown before you pay. There is no subscription and joining is free.",
+      a: "Freelancers set their own prices. Mylance adds an 8% service fee for clients, shown before you pay. With a European card or a euro bank transfer, it is only 5%. There is no subscription and joining is free.",
     },
     {
-      q: "Can I pay in my own currency?",
-      a: "Yes. Clients can pay in their preferred currency at checkout, and freelancers receive their earnings in their local currency.",
+      q: "Which currency do I pay in?",
+      a: "You pay in euros, with an estimate in your own currency beside the price. Your bank converts the payment if your card uses another currency. Freelancers receive their earnings in their local currency.",
     },
   ];
 }

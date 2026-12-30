@@ -50,6 +50,8 @@ export interface OrderRec {
   serviceId?: string; tier?: string; proposalId?: string; projectId?: string;
   status: OrderStatus; currency: string; baseMinor: number;
   clientFeeBps: number; freelancerFeeBps: number; clientFeeMinor: number; freelancerFeeMinor: number;
+  /** Saved by paying with a European card or bank transfer. Once applied, clientFeeMinor is already the lower fee. */
+  clientDiscountBps?: number; clientDiscountMinor?: number; discountApplied?: boolean;
   requirements: string; deadline: string; revisionsAllowed: number; revisionsUsed: number;
   deliveries: { id: string; notes: string; at: string }[];
   events: { at: string; text: string }[]; createdAt: string;
@@ -82,13 +84,13 @@ export interface Db {
   orders: OrderRec[]; payments: PaymentRec[]; convs: ConvRec[]; notifs: NotifRec[]; reviews: ReviewRec[];
   favs: FavRec[]; resets: ResetRec[];
   payouts: PayoutRec[]; disputes: DisputeRec[]; reports: ReportRec[]; audit: AuditRec[]; contacts: ContactRec[];
-  settings: { clientFeeBps: number; freelancerFeeBps: number; requireModeration: boolean; autoCompleteDays?: number };
+  settings: { clientFeeBps: number; clientDiscountBps?: number; clientMinFeeMinor?: number; freelancerFeeBps: number; requireModeration: boolean; autoCompleteDays?: number };
 }
 
 const blank = (ready: boolean): Db => ({
   ready, sessionUserId: null, users: [], services: [], projects: [], proposals: [], orders: [], payments: [],
   convs: [], notifs: [], reviews: [], favs: [], resets: [], payouts: [], disputes: [], reports: [], audit: [], contacts: [],
-  settings: { clientFeeBps: 500, freelancerFeeBps: 500, requireModeration: false },
+  settings: { clientFeeBps: 800, clientDiscountBps: 300, freelancerFeeBps: 500, requireModeration: false },
 });
 const EMPTY = blank(false);
 

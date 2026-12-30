@@ -31,6 +31,8 @@ export async function stripe<T = Record<string, unknown>>(path: string, body?: R
     headers: {
       Authorization: `Bearer ${process.env.STRIPE_SECRET_KEY}`,
       "Content-Type": "application/x-www-form-urlencoded",
+      // Fixed, so a change of the account's default version cannot change how payments behave.
+      "Stripe-Version": "2026-09-30.endive",
       ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),
     },
     body: body ? form(body) : undefined,
