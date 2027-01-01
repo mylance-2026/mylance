@@ -5,10 +5,10 @@ import { notFound, useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { isPublic, placeServiceOrder } from "@/lib/data";
 import { useSession } from "@/lib/demo/store";
-import { calculateFees, clientDiscount, feeRate, minClientFee } from "@/lib/domain/fees";
+import { calculateFees, clientFees, feeRate } from "@/lib/domain/fees";
 import { money } from "@/lib/format";
 import { useQueryParam } from "@/lib/use-query";
-import { FeeChoice } from "./fee-choice";
+import { FeePreview } from "./fee-choice";
 import { Field } from "./ui";
 import { Loading } from "./guards";
 import { useResult } from "./toast";
@@ -24,10 +24,8 @@ export function CheckoutForm({ slug }: { slug: string }) {
   const s = db.services.find((x) => x.slug === slug);
   if (!s || !isPublic(s)) notFound();
   const p = s.packages.find((x) => x.tier === tier) ?? s.packages[0];
-  const min = minClientFee(p.priceMinor, db.settings);
-  const f = calculateFees(BigInt(p.priceMinor), p.currency, { clientFeeBps: db.settings.clientFeeBps, freelancerFeeBps: db.settings.freelancerFeeBps }, min);
-  const discountBps = db.settings.clientDiscountBps ?? 0;
-  const saved = clientDiscount(f.baseAmount, f.clientFeeBps, discountBps, min);
+  const fees = clientFees(p.priceMinor, db.settings);
+  const f = calculateFees(BigInt(p.priceMinor), p.currency, { clientFeeBps: db.settings.clientFeeBps, freelancerFeeBps: db.settings.freelancerFeeBps }, BigInt(fees.full));
   const m = (n: bigint) => money(Number(n), p.currency);
   const rate = (fee: bigint, bps: number) => feeRate(p.priceMinor, Number(fee), bps);
 
@@ -71,12 +69,12 @@ export function CheckoutForm({ slug }: { slug: string }) {
           <div className="flex justify-between"><dt className="text-muted">Package</dt><dd className="capitalize">{p.tier}</dd></div>
           <div className="flex justify-between"><dt className="text-muted">Delivery</dt><dd>{p.deliveryDays} days</dd></div>
           <div className="flex justify-between"><dt className="text-muted">Price</dt><dd>{m(f.baseAmount)}</dd></div>
-          {saved === 0n && <>
+          {fees.full === fees.low && <>
             <div className="flex justify-between"><dt className="text-muted">Service fee ({rate(f.clientFee, f.clientFeeBps)})</dt><dd>{m(f.clientFee)}</dd></div>
             <div className="flex justify-between border-t border-line pt-2 text-base font-bold"><dt>Total</dt><dd>{m(f.clientTotal)}</dd></div>
           </>}
         </dl>
-        {saved > 0n && <FeeChoice low={{ total: m(f.clientTotal - saved), fee: m(f.clientFee - saved), rate: rate(f.clientFee - saved, f.clientFeeBps - discountBps) }} full={{ total: m(f.clientTotal), fee: m(f.clientFee), rate: rate(f.clientFee, f.clientFeeBps) }} />}
+        {fees.full > fees.low && <FeePreview prices={[p.priceMinor]} currency={p.currency} />}
       </aside>
     </div>
   );

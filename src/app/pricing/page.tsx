@@ -13,7 +13,7 @@ export default function PricingPage() {
           <h2 className="text-lg font-semibold">Clients</h2>
           <p className="mt-2 text-3xl font-bold">5% <span className="text-base font-normal text-muted">service fee</span></p>
           <p className="mt-3 text-sm text-muted">Added to the agreed price at checkout. You always see the exact total before you pay. This is the price with a card issued in the European Economic Area or a euro bank transfer; the standard fee, with other cards, is 8%.</p>
-          <p className="mt-3 text-sm text-muted">Small projects: the fee is at least €3, or €4 when the price is under €20, however you pay.</p>
+          <p className="mt-3 text-sm text-muted">Small projects: the fee is at least €3 (€4 when the price is under €20), and the standard fee is at least €5.</p>
         </section>
         <section className="card p-6">
           <h2 className="text-lg font-semibold">Freelancers</h2>

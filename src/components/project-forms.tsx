@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { notFound, useRouter } from "next/navigation";
 import { FolderSearch } from "lucide-react";
-import type { FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { CATEGORIES } from "@/lib/site";
 import { saveProject, submitProposal, setProposalStatus } from "@/lib/data";
 import { useSession } from "@/lib/demo/store";
 import { BASE_CURRENCY, minorUnitExponent, toMinorUnits } from "@/lib/domain/money";
 import { label, money } from "@/lib/format";
 import { EmptyState, Field } from "./ui";
+import { FeePreview, FeeRules } from "./fee-choice";
 import { Loading } from "./guards";
 import { StatusBadge } from "./cards";
 import { useResult } from "./toast";
@@ -19,6 +20,7 @@ export function NewProjectForm() {
   const router = useRouter();
   const toast = useResult();
   const cur = BASE_CURRENCY;
+  const [budget, setBudget] = useState({ type: "fixed", min: "", max: "" });
   if (!ready) return <Loading />;
   if (!user)
     return (
@@ -27,6 +29,9 @@ export function NewProjectForm() {
         <div className="flex gap-3"><Link className="btn-primary" href="/login?next=/projects/new">Log in</Link><Link className="btn-secondary" href="/signup">Sign up</Link></div>
       </div>
     );
+
+  // An hourly rate is not the price of the work, so no total can be given for it.
+  const prices = budget.type === "fixed" ? [budget.min, budget.max].map((v) => { try { return Number(toMinorUnits(v, cur)); } catch { return 0; } }).filter((v) => v > 0) : [];
 
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -55,11 +60,16 @@ export function NewProjectForm() {
       <Field id="category" label="Category"><select id="category" name="category" defaultValue="" required className="input"><option value="" disabled>Select a category</option>{CATEGORIES.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}</select></Field>
       <Field id="skills" label="Required skills" hint="Comma separated."><input id="skills" name="skills" className="input" /></Field>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field id="budgetType" label="Budget type"><select id="budgetType" name="budgetType" defaultValue="fixed" className="input"><option value="fixed">Fixed price</option><option value="hourly">Hourly</option></select></Field>
+        <Field id="budgetType" label="Budget type"><select id="budgetType" name="budgetType" value={budget.type} onChange={(e) => setBudget({ ...budget, type: e.target.value })} className="input"><option value="fixed">Fixed price</option><option value="hourly">Hourly</option></select></Field>
         <Field id="currency" label="Currency"><input id="currency" value={cur} readOnly className="input" /></Field>
-        <Field id="min" label="Minimum budget"><input id="min" name="min" inputMode="decimal" className="input" required /></Field>
-        <Field id="max" label="Maximum budget"><input id="max" name="max" inputMode="decimal" className="input" /></Field>
+        <Field id="min" label="Minimum budget"><input id="min" name="min" inputMode="decimal" value={budget.min} onChange={(e) => setBudget({ ...budget, min: e.target.value })} className="input" required /></Field>
+        <Field id="max" label="Maximum budget"><input id="max" name="max" inputMode="decimal" value={budget.max} onChange={(e) => setBudget({ ...budget, max: e.target.value })} className="input" /></Field>
       </div>
+      <section className="rounded-2xl border border-line p-4" aria-labelledby="fees-title">
+        <h2 id="fees-title" className="font-semibold">What you will pay</h2>
+        <p className="mb-3 mt-1 text-sm text-muted">{prices.length ? "Your budget plus the service fee. " : "The price you agree with the freelancer, plus a service fee. "}Posting is free: you pay only after you accept a proposal.</p>
+        {prices.length ? <FeePreview prices={prices} currency={cur} /> : <FeeRules currency={cur} />}
+      </section>
       <Field id="deadline" label="Deadline"><input id="deadline" name="deadline" type="date" className="input" /></Field>
       <p className="text-xs text-muted">Attachments will be available once file storage is connected.</p>
       <div className="flex gap-3"><button type="submit" value="draft" className="btn-secondary">Save draft</button><button type="submit" value="publish" className="btn-primary">Publish project</button></div>

@@ -4,7 +4,7 @@
 - Live at https://mylance.in (Hostinger Node.js, branch `claude/fees-eur-base`, built with `npm run build:webpack`).
 - Supabase project `mylance` (ewerltwooqkqddhxidsy): migrations 0001–0005 applied. Accounts, services, projects,
   proposals, orders, messages, reviews, favourites, notifications, admin and uploads run on it.
-- Commission 8% client (5% with an EEA card or euro bank transfer) + 5% freelancer, set in Admin > Settings with a minimum client fee of 3 EUR (4 EUR under 20 EUR); EUR base currency; freelancers pay payout transfer/conversion fees.
+- Commission 8% client (5% with an EEA card or euro bank transfer) + 5% freelancer, set in Admin > Settings with a minimum client fee of 3 EUR (4 EUR under 20 EUR), or 5 EUR with any other card; EUR base currency; freelancers pay payout transfer/conversion fees.
 - Card payments: code in `/api/checkout` + `/api/stripe/webhook`, off until STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET
   and SUPABASE_SERVICE_ROLE_KEY are set on the host (server-only variables). The card form also needs STRIPE_PUBLISHABLE_KEY.
   In Stripe: switch on bank transfers (EUR), and make the webhook send `payment_intent.succeeded` as well as the two checkout.session events.

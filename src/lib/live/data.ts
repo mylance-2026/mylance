@@ -155,6 +155,7 @@ async function fetchAll(): Promise<Db> {
       clientMinFeeMinor: Number(fees.client_min_fee_minor ?? 0),
       clientSmallBelowMinor: Number(fees.client_small_below_minor ?? 0),
       clientSmallExtraMinor: Number(fees.client_small_extra_minor ?? 0),
+      clientFullMinFeeMinor: Number(fees.client_full_min_fee_minor ?? 0),
       freelancerFeeBps: Number(fees.freelancer_fee_bps ?? 500),
       requireModeration: Boolean(moderation.require ?? false),
       autoCompleteDays: Number(settings.find((s) => s.key === "auto_complete")?.value?.days ?? 3),

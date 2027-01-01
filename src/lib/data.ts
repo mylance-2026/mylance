@@ -333,12 +333,12 @@ export async function setSuspended(userId: string, suspended: boolean) {
   if (!LIVE) return local(demo.setSuspended(userId, suspended));
   return rpc("admin_set_suspended", { p_user: userId, p_suspended: suspended });
 }
-export async function updateSettings(clientFeeBps: number, freelancerFeeBps: number, requireModeration: boolean, clientDiscountBps: number, clientMinFeeMinor: number, small: { belowMinor: number; extraMinor: number }) {
+export async function updateSettings(clientFeeBps: number, freelancerFeeBps: number, requireModeration: boolean, clientDiscountBps: number, clientMinFeeMinor: number, small: { belowMinor: number; extraMinor: number; fullMinMinor: number }) {
   if (!LIVE) return local(demo.updateSettings(clientFeeBps, freelancerFeeBps, requireModeration, clientDiscountBps, clientMinFeeMinor, small));
   for (const v of [clientFeeBps, freelancerFeeBps]) if (!Number.isInteger(v) || v < 0 || v > 10000) return fail("Fee must be between 0% and 100%.");
   if (!Number.isInteger(clientDiscountBps) || clientDiscountBps < 0 || clientDiscountBps > clientFeeBps) return fail("The discount cannot be more than the client fee.");
-  if ([clientMinFeeMinor, small.belowMinor, small.extraMinor].some((v) => !Number.isInteger(v) || v < 0 || v > 100000)) return fail("Enter a valid minimum fee.");
-  return rpc("admin_update_settings", { p_client_bps: clientFeeBps, p_freelancer_bps: freelancerFeeBps, p_require_moderation: requireModeration, p_client_discount_bps: clientDiscountBps, p_client_min_fee_minor: clientMinFeeMinor, p_client_small_below_minor: small.belowMinor, p_client_small_extra_minor: small.extraMinor });
+  if ([clientMinFeeMinor, small.belowMinor, small.extraMinor, small.fullMinMinor].some((v) => !Number.isInteger(v) || v < 0 || v > 100000)) return fail("Enter a valid minimum fee.");
+  return rpc("admin_update_settings", { p_client_bps: clientFeeBps, p_freelancer_bps: freelancerFeeBps, p_require_moderation: requireModeration, p_client_discount_bps: clientDiscountBps, p_client_min_fee_minor: clientMinFeeMinor, p_client_small_below_minor: small.belowMinor, p_client_small_extra_minor: small.extraMinor, p_client_full_min_fee_minor: small.fullMinMinor });
 }
 export async function setAutoCompleteDays(days: number) {
   if (!LIVE) return ok(undefined);

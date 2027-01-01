@@ -20,9 +20,21 @@ export function bpsOf(amount: bigint, bps: number): bigint {
 
 const larger = (a: bigint, b: bigint) => (a > b ? a : b);
 
-/** The least a client pays in fees on an order: a minimum, plus the card costs on very small orders. */
-export function minClientFee(baseMinor: number, s: { clientMinFeeMinor?: number; clientSmallBelowMinor?: number; clientSmallExtraMinor?: number }): bigint {
-  return BigInt((s.clientMinFeeMinor ?? 0) + (baseMinor < (s.clientSmallBelowMinor ?? 0) ? s.clientSmallExtraMinor ?? 0 : 0));
+/** What decides the client's fee, set in Admin > Settings. Amounts are in cents; 0 or missing means off. */
+export interface ClientFeeSettings {
+  clientFeeBps: number;
+  clientDiscountBps?: number;
+  /** Least fee with a European card or bank transfer, plus an extra on orders under a price. */
+  clientMinFeeMinor?: number; clientSmallBelowMinor?: number; clientSmallExtraMinor?: number;
+  /** Least standard fee (any other card). */
+  clientFullMinFeeMinor?: number;
+}
+/** The client's two possible fees on a price: the standard one, and the lower one for a European card or bank transfer. Same rules as the database. */
+export function clientFees(baseMinor: number, s: ClientFeeSettings): { full: number; low: number } {
+  const base = BigInt(baseMinor);
+  const min = BigInt((s.clientMinFeeMinor ?? 0) + (baseMinor < (s.clientSmallBelowMinor ?? 0) ? s.clientSmallExtraMinor ?? 0 : 0));
+  const low = larger(bpsOf(base, s.clientFeeBps - Math.min(s.clientDiscountBps ?? 0, s.clientFeeBps)), min);
+  return { low: Number(low), full: Number(larger(larger(bpsOf(base, s.clientFeeBps), low), BigInt(s.clientFullMinFeeMinor ?? 0))) };
 }
 
 /** `minFee` is the least a client pays in fees, for small orders. 0 switches it off. */
@@ -40,11 +52,6 @@ export function calculateFees(base: bigint, currency: string, rates: FeeRates, m
     platformGross: clientFee + freelancerFee,
     ...rates,
   };
-}
-
-/** What a client saves by paying with a European card or a bank transfer. Same rounding as the database. */
-export function clientDiscount(base: bigint, clientFeeBps: number, discountBps: number, minFee = 0n): bigint {
-  return larger(bpsOf(base, clientFeeBps), minFee) - larger(bpsOf(base, clientFeeBps - Math.min(discountBps, clientFeeBps)), minFee);
 }
 
 /** The rate behind a fee, for labels: "8%", or "minimum" when a small order pays the minimum fee instead. */

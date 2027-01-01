@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound, useRouter } from "next/navigation";
 import { acceptProposal, cancelProject, publishProject, setProposalStatus, startConversation } from "@/lib/data";
 import { useSession } from "@/lib/demo/store";
+import { clientFees } from "@/lib/domain/fees";
 import { money } from "@/lib/format";
 import { Loading } from "./guards";
 import { StatusBadge } from "./cards";
@@ -40,6 +41,9 @@ export function ProjectManage({ id }: { id: string }) {
         <ul className="space-y-3">
           {props.map((x) => {
             const f = who(x.freelancerId);
+            const fees = clientFees(x.priceMinor, db.settings);
+            const pay = fees.full === fees.low ? `You pay ${money(x.priceMinor + fees.full, x.currency)} with the service fee.`
+              : `With the service fee, you pay ${money(x.priceMinor + fees.low, x.currency)} with a European card or bank transfer, or ${money(x.priceMinor + fees.full, x.currency)} with any other card.`;
             const active = ["submitted", "viewed", "shortlisted"].includes(x.status);
             return (
               <li key={x.id} className="card space-y-3 p-5">
@@ -48,8 +52,9 @@ export function ProjectManage({ id }: { id: string }) {
                   <div className="flex items-center gap-3 text-sm"><span>{money(x.priceMinor, x.currency)}</span><span className="text-muted">{x.days} days</span><StatusBadge status={x.status} /></div>
                 </div>
                 <p className="whitespace-pre-line text-sm text-muted">{x.cover}</p>
+                {active && p.status === "published" && <p className="text-sm">{pay}</p>}
                 <div className="flex flex-wrap gap-2">
-                  {active && p.status === "published" && <button className="btn-primary" onClick={() => confirm(`Accept this proposal for ${money(x.priceMinor, x.currency)}? Other proposals will be declined.`) && accept(x.id)}>Accept</button>}
+                  {active && p.status === "published" && <button className="btn-primary" onClick={() => confirm(`Accept this proposal for ${money(x.priceMinor, x.currency)}? ${pay} Other proposals will be declined.`) && accept(x.id)}>Accept</button>}
                   {active && x.status !== "shortlisted" && <button className="btn-secondary" onClick={() => toast(setProposalStatus(x.id, "shortlisted"), "Shortlisted.")}>Shortlist</button>}
                   {active && <button className="btn-secondary" onClick={() => toast(setProposalStatus(x.id, "rejected"), "Proposal rejected.")}>Reject</button>}
                   <button className="btn-secondary" onClick={() => msg(x.freelancerId)}>Message</button>

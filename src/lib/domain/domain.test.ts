@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calculateFees, bpsOf, clientDiscount, feeRate, isEuropeanCard, minClientFee } from "./fees";
+import { calculateFees, bpsOf, clientFees, feeRate, isEuropeanCard, type ClientFeeSettings } from "./fees";
 import { toMinorUnits, formatMinor } from "./money";
 import { canTransition, assertTransition } from "./order-state";
 import { canSubmitProposal, canAcceptProposal } from "./proposal";
@@ -72,28 +72,21 @@ describe("ledger", () => {
   });
 });
 
-describe("client discount and minimum fee", () => {
-  const rates = { clientFeeBps: 800, freelancerFeeBps: 500 };
-  const both = (base: bigint, min: bigint) => {
-    const full = calculateFees(base, "EUR", rates, min).clientFee;
-    return [full, full - clientDiscount(base, 800, 300, min)].map(Number);
-  };
-  it("is 8%, or 5% with the discount", () => expect(both(10_000n, 0n)).toEqual([800, 500]));
-  it("never goes under the minimum, and does not jump at 60 euros", () => {
-    expect(both(500n, 300n)).toEqual([300, 300]);
-    expect(both(2_000n, 300n)).toEqual([300, 300]);
-    expect(both(5_000n, 300n)).toEqual([400, 300]);
-    expect(both(6_000n, 300n)).toEqual([480, 300]);
-    expect(both(6_100n, 300n)).toEqual([488, 305]);
+describe("the client's two fees", () => {
+  const rules = { clientFeeBps: 800, clientDiscountBps: 300, clientMinFeeMinor: 300, clientSmallBelowMinor: 2_000, clientSmallExtraMinor: 100, clientFullMinFeeMinor: 500 };
+  const both = (base: number, s: ClientFeeSettings = rules) => { const f = clientFees(base, s); return [f.full, f.low]; };
+  it("is 8%, or 5% with the discount", () => {
+    expect(both(10_000)).toEqual([800, 500]);
+    expect(both(10_000, { clientFeeBps: 800, clientDiscountBps: 300 })).toEqual([800, 500]);
+    expect(both(10_000, { clientFeeBps: 500 })).toEqual([500, 500]);
   });
+  it("is 5 or 3 euros under 60, 5 or 4 under 20, without a jump at 60", () => {
+    expect([500, 1_999, 2_000, 5_999, 6_000, 6_300].map((b) => both(b))).toEqual([[500, 400], [500, 400], [500, 300], [500, 300], [500, 300], [504, 315]]);
+  });
+  it("never makes the standard fee lower than the discounted one", () => expect(both(500, { ...rules, clientFullMinFeeMinor: 0 })).toEqual([400, 400]));
   it("names the rate, or the minimum", () => expect([feeRate(10_000, 800, 800), feeRate(2_000, 300, 800)]).toEqual(["8%", "minimum"]));
   it("counts a card as European by its country, never by guessing", () => {
     expect(["FR", "de", "IS", "RE"].every(isEuropeanCard)).toBe(true);
     expect(["GB", "CH", "US", "IN", "", null, undefined].some(isEuropeanCard)).toBe(false);
-  });
-  it("adds the card costs to the minimum under 20 euros only", () => {
-    const s = { clientMinFeeMinor: 300, clientSmallBelowMinor: 2_000, clientSmallExtraMinor: 100 };
-    expect([500, 1_999, 2_000, 10_000].map((b) => Number(minClientFee(b, s)))).toEqual([400, 400, 300, 300]);
-    expect(minClientFee(500, {})).toBe(0n);
   });
 });
