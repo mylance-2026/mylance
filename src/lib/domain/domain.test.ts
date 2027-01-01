@@ -13,6 +13,13 @@ describe("money", () => {
     expect(() => toMinorUnits("1.5", "JPY")).toThrow();
     expect(() => toMinorUnits("-1", "USD")).toThrow();
   });
+  it("accepts amounts the way people write them", () => {
+    const eur = (s: string) => toMinorUnits(s, "EUR");
+    for (const s of ["49,99", "49.99", " 49,99 €", "€49.99"]) expect(eur(s)).toBe(4999n);
+    for (const s of ["25000", "25 000", "25\u202f000", "25,000", "25.000", "25.000,00", "25,000.00", "25 000,00"]) expect(eur(s)).toBe(2_500_000n);
+    expect(eur("1,234,567.5")).toBe(123_456_750n);
+    expect(eur("0,5")).toBe(50n);
+    for (const s of ["", "abc", "1,23,4", "1.2.3", "12 34", "0.123", "1,2345", "1.234,567", "5-10", "1e5"]) expect(() => eur(s), s).toThrow();  });
   it("formats", () => {
     expect(formatMinor(1050n, "inr")).toBe("10.50 INR");
     expect(formatMinor(5n, "USD")).toBe("0.05 USD");

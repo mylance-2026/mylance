@@ -25,6 +25,11 @@ function form(obj: Record<string, unknown>, prefix = "", out = new URLSearchPara
   return out;
 }
 
+/** Stripe answered, and said no. */
+export class StripeError extends Error {
+  constructor(message: string, readonly code = "") { super(message); }
+}
+
 export async function stripe<T = Record<string, unknown>>(path: string, body?: Record<string, unknown>, idempotencyKey?: string): Promise<T> {
   const res = await fetch(`https://api.stripe.com/v1/${path}`, {
     method: body ? "POST" : "GET",
@@ -37,8 +42,12 @@ export async function stripe<T = Record<string, unknown>>(path: string, body?: R
     },
     body: body ? form(body) : undefined,
   });
-  const json = (await res.json()) as T & { error?: { message?: string } };
-  if (!res.ok) throw new Error(json.error?.message ?? `Stripe error ${res.status}`);
+  const json = (await res.json()) as T & { error?: { message?: string; code?: string } };
+  if (!res.ok) {
+    // Their side failed or is too busy: the outcome is unknown, so it is not a "no".
+    if (res.status >= 500 || res.status === 429) throw new Error(`Stripe error ${res.status}`);
+    throw new StripeError(json.error?.message ?? `Stripe error ${res.status}`, json.error?.code);
+  }
   return json;
 }
 

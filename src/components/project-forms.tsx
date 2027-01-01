@@ -7,7 +7,7 @@ import { useState, type FormEvent } from "react";
 import { CATEGORIES } from "@/lib/site";
 import { saveProject, submitProposal, setProposalStatus } from "@/lib/data";
 import { useSession } from "@/lib/demo/store";
-import { BASE_CURRENCY, minorUnitExponent, toMinorUnits } from "@/lib/domain/money";
+import { BASE_CURRENCY, toMinorUnits } from "@/lib/domain/money";
 import { label, money } from "@/lib/format";
 import { EmptyState, Field } from "./ui";
 import { FeePreview, FeeRules } from "./fee-choice";
@@ -27,7 +27,7 @@ export function NewProjectForm() {
     return (
       <div className="card space-y-4 p-6">
         <p className="text-sm text-muted">Log in to post a project.</p>
-        <div className="flex gap-3"><Link className="btn-primary" href="/login?next=/projects/new">Log in</Link><Link className="btn-secondary" href="/signup">Sign up</Link></div>
+        <div className="flex gap-3"><Link className="btn-primary" href="/login?next=/projects/new">Log in</Link><Link className="btn-secondary" href="/signup?next=/projects/new">Sign up</Link></div>
       </div>
     );
 
@@ -42,8 +42,8 @@ export function NewProjectForm() {
     try {
       min = Number(toMinorUnits(String(f.get("min") || "0"), cur));
       max = Number(toMinorUnits(String(f.get("max") || f.get("min") || "0"), cur));
-    } catch (err) {
-      toast({ ok: false, error: `Budget: ${err instanceof Error ? err.message : "invalid"} (${minorUnitExponent(cur)} decimals allowed).` });
+    } catch {
+      toast({ ok: false, error: "Check the budget. Write it like 500 or 1,250.50." });
       return;
     }
     const r = await saveProject({
@@ -134,7 +134,7 @@ export function ProjectDetail({ id }: { id: string }) {
         ) : p.status !== "published" ? (
           <div className="card p-6 text-sm text-muted">This project is not open for proposals.</div>
         ) : !user ? (
-          <div className="card space-y-3 p-6"><p className="text-sm text-muted">Log in to submit a proposal.</p><Link className="btn-primary" href={`/login?next=/projects/${p.id}`}>Log in</Link></div>
+          <div className="card space-y-3 p-6"><p className="text-sm text-muted">Log in to submit a proposal.</p><div className="flex gap-3"><Link className="btn-primary" href={`/login?next=/projects/${p.id}`}>Log in</Link><Link className="btn-secondary" href={`/signup?next=/projects/${p.id}`}>Sign up</Link></div></div>
         ) : (
           <form onSubmit={submit} className="card space-y-4 p-6">
             <h2 className="text-lg font-semibold">Submit a proposal</h2>

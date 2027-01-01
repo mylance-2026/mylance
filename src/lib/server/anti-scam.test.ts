@@ -45,6 +45,7 @@ const flags = async (who: string) => (await db.query<{ kind: string }>("select k
 async function service(who: string, slug: string, price = 10000) {
   const [s] = await as<{ id: string }>(who, "insert into services (seller_id, category_slug, slug, title, description, status) values ($1, 'design', $2, 'Ten logo designs', 'I will make ten logos for your company.', 'published') returning id", [ids[who], slug]);
   await as(who, "insert into service_packages (service_id, tier, price_minor, currency, delivery_days, description) values ($1, 'basic', $2, 'EUR', 3, 'Ten logos')", [s.id, price]);
+  await db.query("update services set moderation = 'approved' where id = $1", [s.id]);
   return s.id;
 }
 const buy = async (who: string, s: string, brief = "Please make them blue.") => (await as<{ o: string }>(who, "select place_service_order($1, 'basic', $2) o", [s, brief]))[0].o;
@@ -127,7 +128,7 @@ describe("messages", () => {
     const c = await talk("sam", "dev");
     for (let i = 0; i < 6; i++) { expect(await say("sam", c, `log in at mylance-help${i}.com`)).toMatch(/scam_phishing/); await db.query("update safety_flags set created_at = created_at - interval '2 minutes' where user_id = $1", [ids.sam]); }
     expect(await say("sam", c, "Hello")).toBe("messages_paused");
-    expect((await one<{ n: number }>("select count(*)::int n from admin_alerts where subject like '%sam%'")).n).toBe(1);
+    expect((await one<{ n: number }>("select count(*)::int n from admin_alerts where text like '%sam%'")).n).toBe(1);
   });
   it("notes the same message sent to many people", async () => {
     await join("spam");
@@ -162,6 +163,7 @@ describe("blocking and reporting", () => {
     const [r] = await as<{ evidence: { text: string }[] }>("boss", "select evidence from reports where user_id = $1", [ids.cleo]);
     expect(r.evidence[0].text).toBe("Hello?");
     expect(await as("cleo", "select * from reports")).toEqual([]);
+    expect((await one<{ n: number }>("select count(*)::int n from admin_alerts where text = 'Someone reported cleo'")).n).toBe(1);
     await expect(as("dev", "select report_person($1, 'I want to read this', $2)", [ids.cleo, c])).rejects.toThrow("not_found");
   });
 });
@@ -214,15 +216,22 @@ describe("orders, files and cards", () => {
     expect(await flags("eve")).toContain("card_testing");
     await expect(as("eve", "select try_card($1)", [ids.eve])).rejects.toThrow(/denied/);
   });
-  it("reminds the client once before automatic approval", async () => {
-    const o = await buy("ana", await service("dev", "logos-late"));
+  it("makes payouts wait three days after the bank details change, and notes shared details", async () => {
+    const o = await buy("ana", await service("dev", "logos-paid"));
     await pay(o);
     await as("dev", "select order_transition($1, 'in_progress')", [o]);
     await as("dev", "select order_transition($1, 'delivered', 'Done')", [o]);
-    const run = async () => (await one<{ n: number }>("select remind_deliveries() n")).n;
-    expect(await run()).toBe(0);
-    await db.query("update order_deliveries set created_at = now() - interval '49 hours' where order_id = $1", [o]);
-    expect([await run(), await run()]).toEqual([1, 0]);
+    await as("ana", "select order_transition($1, 'completed')", [o]);
+    await db.query("update orders set closed_at = now() - interval '20 days' where id = $1", [o]);
+    const save = (who: string, mail: string) => as(who, "select save_payout_account('wise', 'Dev Person', $1, '', 'FR')", [mail]);
+    const ask = () => as("dev", "select request_payout(100)");
+    await save("dev", "dev@example.com"); await ask();
+    await save("dev", "dev@example.com"); await ask();
+    await save("dev", "thief@example.com");
+    await expect(ask()).rejects.toThrow("payout_details_new");
+    await db.query("update payout_accounts set changed_at = now() - interval '4 days' where user_id = $1", [ids.dev]); await ask();
+    await save("eve", "THIEF@example.com");
+    expect(await flags("eve")).toContain("shared_payout");
   });
 });
 

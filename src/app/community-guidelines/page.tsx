@@ -23,7 +23,6 @@ export default function Guidelines() {
         </ul>
         <h2>Reporting and enforcement</h2>
         <p>Use the Report button on a service, a profile, a project or in a conversation, or contact us about a problem. You can also block someone. Staff may remove content, pause services, suspend accounts or refuse payouts for confirmed violations. Where possible we explain the decision.</p>
-        <p><em>Staff review: these guidelines should be reviewed together with the Terms before launch.</em></p>
       </Prose>
     </>
   );

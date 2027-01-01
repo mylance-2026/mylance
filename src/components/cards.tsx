@@ -35,7 +35,7 @@ export function ServiceCard({ s, seller }: { s: ServiceRec; seller?: User }) {
         <h3 className="font-semibold">{s.title}</h3>
         {seller && <p className="mt-1 text-sm text-muted">by {seller.name}</p>}
         {seller && <FreelancerRating id={seller.id} className="mt-2" />}
-        <p className="mt-auto pt-4 text-sm"><span className="text-muted">Starting at</span> <strong>{money(from, s.packages[0].currency)}</strong> <LocalPrice eurMinor={from} /></p>
+        <p className="mt-auto pt-4 text-sm"><span className="text-muted">Starting at</span> <strong>{s.packages.length ? money(from, s.packages[0].currency) : "—"}</strong> {s.packages.length > 0 && <LocalPrice eurMinor={from} />}</p>
       </Link>
       <FavButton serviceId={s.id} />
     </div>

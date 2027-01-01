@@ -17,8 +17,8 @@ export interface LiveData { db: Db; loading: boolean; error: string | null }
 
 const EMPTY_DB: Db = {
   ready: false, sessionUserId: null, users: [], services: [], projects: [], proposals: [], orders: [], payments: [],
-  convs: [], notifs: [], reviews: [], favs: [], resets: [], payouts: [], disputes: [], reports: [], flags: [], blocks: [], audit: [], contacts: [],
-  settings: { clientFeeBps: 800, clientDiscountBps: 300, freelancerFeeBps: 500, requireModeration: false, autoCompleteDays: 3 },
+  convs: [], notifs: [], reviews: [], favs: [], resets: [], payoutAccounts: [], payouts: [], disputes: [], reports: [], flags: [], blocks: [], audit: [], contacts: [],
+  settings: { clientFeeBps: 800, clientDiscountBps: 300, freelancerFeeBps: 500, requireModeration: false, autoCompleteDays: 7, payoutHoldDays: 14, startLimitDays: 5 },
 };
 const SERVER: LiveData = { db: EMPTY_DB, loading: true, error: null };
 
@@ -50,7 +50,7 @@ async function fetchAll(): Promise<Db> {
 
   const [
     profiles, portfolio, services, projects, reviews, settings,
-    proposals, orders, payments, convs, reads, notifs, favs, payouts, disputes, reports, audit, contacts, adminUsers, flags, blocks,
+    proposals, orders, payments, convs, reads, notifs, favs, payouts, disputes, reports, audit, contacts, adminUsers, payoutAccounts, flags, blocks,
   ] = await Promise.all([
     q(sb.from("profiles").select("*")),
     q(sb.from("portfolio_items").select("*").order("created_at")),
@@ -59,7 +59,7 @@ async function fetchAll(): Promise<Db> {
     q(sb.from("reviews").select("*").order("created_at", { ascending: false })),
     q(sb.from("platform_settings").select("key, value")),
     me ? q(sb.from("proposals").select("*").order("created_at", { ascending: false })) : none,
-    me ? q(sb.from("orders").select("*, order_events(*), order_deliveries(*), order_files(*)").order("created_at", { ascending: false })) : none,
+    me ? q(sb.from("orders").select("*, order_events(*), order_deliveries(*), order_files(*), cancellations(*)").order("created_at", { ascending: false })) : none,
     me ? q(sb.from("payments").select("*")) : none,
     me ? q(sb.from("conversations").select("*, messages(*)").order("created_at", { ascending: false })) : none,
     me ? q(sb.from("conversation_reads").select("*")) : none,
@@ -71,6 +71,7 @@ async function fetchAll(): Promise<Db> {
     admin ? q(sb.from("audit_logs").select("*").order("created_at", { ascending: false }).limit(500)) : none,
     admin ? q(sb.from("contact_messages").select("*").order("created_at", { ascending: false })) : none,
     admin ? q(sb.rpc("admin_list_users") as unknown as PromiseLike<{ data: Row[] | null; error: unknown }>) : none,
+    me ? q(sb.from("payout_accounts").select("*")) : none,
     admin ? q(sb.from("safety_flags").select("*").order("created_at", { ascending: false }).limit(300)) : none,
     me ? q(sb.from("user_blocks").select("blocked_id")) : none,
   ]);
@@ -125,14 +126,15 @@ async function fetchAll(): Promise<Db> {
       deliveries: ((o.order_deliveries ?? []) as Row[]).sort((a, b) => a.created_at.localeCompare(b.created_at)).map((d) => ({ id: d.id, notes: d.notes, at: d.created_at })),
       events: ((o.order_events ?? []) as Row[]).sort((a, b) => a.created_at.localeCompare(b.created_at)).map((e) => ({ at: e.created_at, text: capital(e.text) })),
       createdAt: o.created_at,
-      closedAt: o.closed_at ?? null,
+      closedAt: o.closed_at ?? null, paidAt: o.paid_at ?? null, contested: o.payment_contested === true,
+      cancellations: ((o.cancellations ?? []) as Row[]).sort((a, b) => a.created_at.localeCompare(b.created_at)).map((c) => ({ id: c.id, by: c.requested_by, reason: c.reason, status: c.status, at: c.created_at, answeredAt: c.answered_at })),
       terms: o.terms ?? undefined,
       files: ((o.order_files ?? []) as Row[]).sort((a, b) => a.created_at.localeCompare(b.created_at)).map((f) => ({ id: f.id, name: f.name, sizeBytes: Number(f.size_bytes), path: f.path, uploaderId: f.uploader_id, at: f.created_at })),
     })),
     payments: payments.map((p): PaymentRec => ({
-      id: p.id, orderId: p.order_id, ref: p.provider_ref ?? "", status: p.status === "refunded" ? "refunded" : "succeeded",
+      id: p.id, orderId: p.order_id, ref: p.provider_ref ?? "", status: p.status === "refunded" || p.status === "refund_pending" ? "refunded" : "succeeded",
       amountMinor: Number(p.amount_minor), currency: p.currency, at: p.created_at,
-    })).filter((p, i) => ["succeeded", "refunded", "partially_refunded"].includes(payments[i].status)),
+    })).filter((p, i) => ["succeeded", "refund_pending", "refunded", "partially_refunded"].includes(payments[i].status)),
     convs: convs.map((c): ConvRec => ({
       id: c.id, a: c.user_a, b: c.user_b, context: c.context,
       messages: ((c.messages ?? []) as Row[]).sort((x, y) => x.created_at.localeCompare(y.created_at)).map((m) => ({ id: m.id, from: m.sender_id, text: m.body, at: m.created_at })),
@@ -142,11 +144,13 @@ async function fetchAll(): Promise<Db> {
     reviews: reviews.map((r): ReviewRec => ({ id: r.id, orderId: r.order_id, fromId: r.from_id, toId: r.to_id, rating: r.rating, text: r.text, at: r.created_at, forFreelancer: r.for_freelancer === true, serviceId: r.service_id ?? undefined })),
     favs: favs.map((f): FavRec => ({ userId: f.user_id, serviceId: f.service_id })),
     resets: [],
+    payoutAccounts: payoutAccounts.map((a) => ({ userId: a.user_id, method: a.method, holder: a.holder, account: a.account, bankCode: a.bank_code, country: a.country })),
     payouts: payouts.map((p): PayoutRec => ({
       id: p.id, userId: p.user_id, amountMinor: Number(p.amount_minor), currency: p.currency, status: p.status, at: p.created_at,
       feeMinor: Number(p.fee_minor ?? 0), payoutCurrency: p.payout_currency ?? undefined,
       payoutAmountMinor: p.payout_amount_minor == null ? undefined : Number(p.payout_amount_minor),
       fxRate: p.fx_rate == null ? undefined : Number(p.fx_rate), provider: p.provider ?? "", providerRef: p.provider_ref ?? "", paidAt: p.paid_at ?? undefined,
+      destination: p.destination ? { method: p.destination.method, holder: p.destination.holder, account: p.destination.account, bankCode: p.destination.bank_code, country: p.destination.country } : undefined,
     })),
     disputes: disputes.map((d): DisputeRec => ({ id: d.id, orderId: d.order_id, openedBy: d.opened_by, reason: d.reason, status: d.status, resolution: d.resolution, at: d.created_at })),
     reports: reports.map((r): ReportRec => ({ id: r.id, reporterId: r.reporter_id, serviceId: r.service_id ?? undefined, userId: r.user_id ?? undefined, projectId: r.project_id ?? undefined, reason: r.reason, status: r.status, at: r.created_at, evidence: r.evidence ?? undefined })),
@@ -163,7 +167,9 @@ async function fetchAll(): Promise<Db> {
       clientDiscountFromMinor: Number(fees.client_discount_from_minor ?? 0),
       freelancerFeeBps: Number(fees.freelancer_fee_bps ?? 500),
       requireModeration: Boolean(moderation.require ?? false),
-      autoCompleteDays: Number(settings.find((s) => s.key === "auto_complete")?.value?.days ?? 3),
+      autoCompleteDays: Number(settings.find((s) => s.key === "auto_complete")?.value?.days ?? 7),
+      payoutHoldDays: Number(settings.find((s) => s.key === "payout_hold")?.value?.days ?? 14),
+      startLimitDays: Number(settings.find((s) => s.key === "start_limit")?.value?.days ?? 5),
     },
   };
 }

@@ -60,7 +60,7 @@ export function CheckoutForm({ slug }: { slug: string }) {
         <div className="card space-y-4 p-6">
           <h1 className="page-title">Log in to continue</h1>
           <p className="text-sm text-muted">You need an account to place an order.</p>
-          <div className="flex gap-3"><Link className="btn-primary" href={`/login?next=${encodeURIComponent(`/services/${slug}/checkout?tier=${p.tier}`)}`}>Log in</Link><Link className="btn-secondary" href="/signup">Sign up</Link></div>
+          <div className="flex gap-3"><Link className="btn-primary" href={`/login?next=${encodeURIComponent(`/services/${slug}/checkout?tier=${p.tier}`)}`}>Log in</Link><Link className="btn-secondary" href={`/signup?next=${encodeURIComponent(`/services/${slug}/checkout?tier=${p.tier}`)}`}>Sign up</Link></div>
         </div>
       )}
       <aside className="card h-fit p-6">

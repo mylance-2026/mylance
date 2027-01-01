@@ -60,7 +60,14 @@ export interface OrderRec {
   terms?: { title?: string; description?: string; package?: string; features?: string[]; delivery_days?: number };
   /** When the order was completed, cancelled or refunded. */
   closedAt?: string | null;
+  paidAt?: string | null;
+  /** The client's bank is questioning or has taken back the payment: these earnings are on hold. */
+  contested?: boolean;
+  cancellations?: CancellationRec[];
 }
+export interface CancellationRec { id: string; by: string; reason: string; status: "open" | "accepted" | "refused" | "closed"; at: string; answeredAt?: string | null }
+/** Where a freelancer wants to be paid. For Wise and Payoneer, `account` is the email of that account. */
+export interface PayoutAccount { userId: string; method: "bank" | "wise" | "payoneer"; holder: string; account: string; bankCode: string; country: string }
 export interface OrderFile { id: string; name: string; sizeBytes: number; path: string; uploaderId: string; at: string }
 export interface PaymentRec { id: string; orderId: string; ref: string; status: "succeeded" | "refunded"; amountMinor: number; currency: string; at: string }
 export interface ConvRec { id: string; a: string; b: string; context: string; messages: { id: string; from: string; text: string; at: string }[]; reads: Record<string, string> }
@@ -73,6 +80,8 @@ export interface PayoutRec {
   id: string; userId: string; amountMinor: number; currency: string; status: "pending" | "paid" | "rejected"; at: string;
   /** Filled in when the payout is sent: transfer fee (paid by the freelancer), what arrived, the rate and the service used. */
   feeMinor?: number; payoutCurrency?: string; payoutAmountMinor?: number; fxRate?: number; provider?: string; providerRef?: string; paidAt?: string;
+  /** The payout details at the moment of the request. */
+  destination?: Omit<PayoutAccount, "userId">;
 }
 export interface DisputeRec { id: string; orderId: string; openedBy: string; reason: string; status: "open" | "resolved"; resolution: string; at: string }
 export interface ReportRec { id: string; reporterId: string; serviceId?: string; userId?: string; projectId?: string; reason: string; status: "open" | "resolved"; at: string;
@@ -90,14 +99,14 @@ export interface Db {
   users: User[]; services: ServiceRec[]; projects: ProjectRec[]; proposals: ProposalRec[];
   orders: OrderRec[]; payments: PaymentRec[]; convs: ConvRec[]; notifs: NotifRec[]; reviews: ReviewRec[];
   favs: FavRec[]; resets: ResetRec[];
-  payouts: PayoutRec[]; disputes: DisputeRec[]; reports: ReportRec[]; flags: FlagRec[]; blocks: string[]; audit: AuditRec[]; contacts: ContactRec[];
-  settings: { clientFeeBps: number; clientDiscountBps?: number; clientMinFeeMinor?: number; clientSmallBelowMinor?: number; clientSmallExtraMinor?: number; clientDiscountFromMinor?: number; freelancerFeeBps: number; requireModeration: boolean; autoCompleteDays?: number };
+  payoutAccounts: PayoutAccount[]; payouts: PayoutRec[]; disputes: DisputeRec[]; reports: ReportRec[]; flags: FlagRec[]; blocks: string[]; audit: AuditRec[]; contacts: ContactRec[];
+  settings: { clientFeeBps: number; clientDiscountBps?: number; clientMinFeeMinor?: number; clientSmallBelowMinor?: number; clientSmallExtraMinor?: number; clientDiscountFromMinor?: number; freelancerFeeBps: number; requireModeration: boolean; autoCompleteDays?: number; payoutHoldDays?: number; startLimitDays?: number };
 }
 
 const blank = (ready: boolean): Db => ({
   ready, sessionUserId: null, users: [], services: [], projects: [], proposals: [], orders: [], payments: [],
-  convs: [], notifs: [], reviews: [], favs: [], resets: [], payouts: [], disputes: [], reports: [], flags: [], blocks: [], audit: [], contacts: [],
-  settings: { clientFeeBps: 800, clientDiscountBps: 300, clientMinFeeMinor: 300, clientSmallBelowMinor: 2000, clientSmallExtraMinor: 100, clientDiscountFromMinor: 6000, freelancerFeeBps: 500, requireModeration: false },
+  convs: [], notifs: [], reviews: [], favs: [], resets: [], payoutAccounts: [], payouts: [], disputes: [], reports: [], flags: [], blocks: [], audit: [], contacts: [],
+  settings: { clientFeeBps: 800, clientDiscountBps: 300, clientMinFeeMinor: 300, clientSmallBelowMinor: 2000, clientSmallExtraMinor: 100, clientDiscountFromMinor: 6000, freelancerFeeBps: 500, requireModeration: false, autoCompleteDays: 7, payoutHoldDays: 14, startLimitDays: 5 },
 });
 const EMPTY = blank(false);
 

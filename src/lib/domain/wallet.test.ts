@@ -21,16 +21,24 @@ const db = {
     { id: "wait", userId: "f", amountMinor: 1000, currency: "EUR", status: "pending", at: ago(1) },
     { id: "no", userId: "f", amountMinor: 5000, currency: "EUR", status: "rejected", at: ago(2) },
   ],
+  settings: { payoutHoldDays: 0 },
 } as unknown as Db;
 
 describe("earnings", () => {
-  const w = earningsOf(db, "f");
+  const w = earningsOf(db, "f", "EUR", now);
   it("ends the chart exactly on the balance that can be withdrawn, in every range and step", () => {
     const available = 9500 + 19000 - 8000 - 1000;
     for (const id of ["7d", "30d", "3m", "1y", "all"] as const) {
       const r = rangeOf(id, now, ago(20));
       for (const u of [r.line, r.bars]) expect(buckets(w.moves, r.from, now, u).at(-1)!.balance).toBe(available);
     }
+  });
+  it("leaves earnings that are still held, or questioned by the bank, out of the balance", () => {
+    const held = { ...db, settings: { payoutHoldDays: 14 }, orders: [...db.orders, order("bank", "completed", 7000, 30, { contested: true })] } as unknown as Db;
+    const h = earningsOf(held, "f", "EUR", now);
+    expect(h.moves.filter((m) => m.in).map((m) => [m.at, m.in])).toEqual([[ago(6), 9500]]);
+    expect(h.txs.find((t) => t.id === "bank")).toMatchObject({ clears: null });
+    expect(h.earned).toHaveLength(3);
   });
   it("counts paid active orders as on their way and leaves unpaid ones out", () => {
     expect(w.incoming.map((i) => [i.order.id, i.net])).toEqual([["live", 28500]]);

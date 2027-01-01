@@ -6,6 +6,8 @@ import type { Res } from "./demo/actions";
 import type { ServiceRec } from "./demo/store";
 import { BASE_CURRENCY } from "./domain/money";
 import { BLOCKED } from "./domain/safety";
+import { checkPayoutDetails, type PayoutDetails } from "./domain/payout-account";
+import { packageProblem } from "./domain/service-rules";
 import { reloadLive } from "./live/data";
 import { refreshLiveUser } from "./live/session";
 import { supabase } from "./supabase/browser";
@@ -49,6 +51,16 @@ const MESSAGES: Record<string, string> = {
   not_pending: "This payout was already handled.",
   portfolio_limit: "You can list up to 12 portfolio items.",
   illegal_transition: "This step is not possible in the order's current state.",
+  packages_required: "Add at least one package with a price.",
+  use_refund: "A paid order is refunded, not cancelled.",
+  already_started: "The work has already started. Request a cancellation instead.",
+  payment_contested: "The client's bank is already handling this payment. Wait until that is settled, so the client is not paid back twice.",
+  no_cancellation: "This request was already answered.",
+  own_cancellation: "The other side has to answer this request.",
+  cancellation_open: "You already asked. The other side has to answer first.",
+  payout_details_required: "Add your payout details first.",
+  bad_account_email: "Enter the email address of your account.",
+  bad_account: "Check your payout details.",
   reserved_name: "That name is reserved. Please choose another one.",
   ...Object.fromEntries(Object.entries(BLOCKED).map(([k, v]) => [`scam_${k}`, v])),
   link_in_title: "A title can't contain a web address. You can put links in the description.",
@@ -56,6 +68,7 @@ const MESSAGES: Record<string, string> = {
   messages_paused: "Several of your messages went against our safety rules, so you can't write until tomorrow. Write to support@mylance.in if this is a mistake.",
   open_order_together: "You have an open order together. Finish it or open a dispute first, then you can block them.",
   payout_to_suspended: "This account is suspended, so it can't be paid. Restore it first if the payout is right.",
+  payout_details_new: "Your payout details changed in the last 3 days. To protect you from theft, payouts wait 3 days after a change.",
   risky_file: "This file type can carry a virus. Put it in a .zip and try again.",
   rate_limited: "You're doing that too often. Please wait a little and try again.",
 };
@@ -118,45 +131,23 @@ export async function toggleFavourite(serviceId: string): Promise<Res<boolean>> 
 
 // ---------- services ----------
 type ServiceInput = Omit<ServiceRec, "id" | "slug" | "sellerId" | "status" | "moderation" | "createdAt"> & { id?: string };
-export async function saveService(i: ServiceInput, publish: boolean): Promise<Res<string>> {
+/** `publish`: true puts it online, false makes it a draft, "keep" leaves it online, paused or draft as it was. */
+export async function saveService(i: ServiceInput, publish: boolean | "keep"): Promise<Res<string>> {
   if (!LIVE) return demo.saveService(i, publish);
   if (i.title.trim().length < 5) return fail("Title must be at least 5 characters.");
   if (!i.categorySlug) return fail("Choose a category.");
   if (i.description.trim().length < 20) return fail("Describe the service in at least 20 characters.");
-  if (!i.packages.length) return fail("Add at least one package with a price.");
-  for (const p of i.packages) if (p.priceMinor <= 0 || p.deliveryDays < 1) return fail("Each package needs a price and delivery time.");
-  const uid = await me();
-  if (!uid) return fail("Please log in first.");
-  const sb = supabase();
-  const fields = {
-    category_slug: i.categorySlug, title: i.title.trim().slice(0, 120), description: i.description.trim().slice(0, 8000),
-    tags: i.tags.slice(0, 10), requirements: i.requirements.trim(), status: publish ? "published" : "draft",
-    ...(i.coverUrl !== undefined ? { cover_url: i.coverUrl } : {}),
-  };
-  let id = i.id;
-  let slug = "";
-  if (id) {
-    const { data, error } = await sb.from("services").update(fields).eq("id", id).eq("seller_id", uid).select("slug").single();
-    if (error) return fail(explain(error));
-    slug = data.slug;
-  } else {
-    for (let attempt = 0; attempt < 4 && !id; attempt++) {
-      slug = slugify(i.title) + (attempt ? `-${Math.random().toString(36).slice(2, 6)}` : "");
-      const { data, error } = await sb.from("services").insert({ ...fields, seller_id: uid, slug }).select("id").single();
-      if (error && error.code !== "23505") return fail(explain(error));
-      id = data?.id;
-    }
-    if (!id) return fail("Could not create the service. Try a different title.");
-  }
-  const { error: delErr } = await sb.from("service_packages").delete().eq("service_id", id);
-  if (delErr) return fail(explain(delErr));
-  const { error: pkgErr } = await sb.from("service_packages").insert(i.packages.map((p) => ({
-    service_id: id, tier: p.tier, price_minor: p.priceMinor, currency: BASE_CURRENCY, delivery_days: p.deliveryDays,
-    revisions: p.revisions, description: p.description, features: p.features,
-  })));
-  if (pkgErr) return fail(explain(pkgErr));
+  const problem = packageProblem(i.packages);
+  if (problem) return fail(problem);
+  // One database call, so the service and its packages are saved together or not at all.
+  const { data: slug, error } = await supabase().rpc("save_service", {
+    p_id: i.id ?? null, p_slug: slugify(i.title), p_category: i.categorySlug, p_title: i.title.trim().slice(0, 120), p_description: i.description.trim().slice(0, 8000),
+    p_tags: i.tags.slice(0, 10), p_requirements: i.requirements.trim().slice(0, 5000), p_cover: i.coverUrl ?? null, p_status: publish === "keep" ? null : publish ? "published" : "draft",
+    p_packages: i.packages.map((p) => ({ tier: p.tier, price_minor: p.priceMinor, delivery_days: p.deliveryDays, revisions: p.revisions, description: p.description, features: p.features })),
+  });
+  if (error) return fail(explain(error));
   await Promise.all([reloadLive(), refreshLiveUser()]);
-  return ok(slug);
+  return ok(slug as string);
 }
 export async function setServiceStatus(id: string, status: ServiceRec["status"]) {
   if (!LIVE) return local(demo.setServiceStatus(id, status));
@@ -199,17 +190,30 @@ export async function requestCancellation(id: string, reason: string) {
   if (!LIVE) return local(demo.requestCancellation(id, reason));
   return rpc("request_cancellation", { p_order: id, p_reason: reason });
 }
+export async function answerCancellation(id: string, accept: boolean) {
+  if (!LIVE) return local(demo.answerCancellation(id, accept));
+  return rpc("answer_cancellation", { p_order: id, p_accept: accept });
+}
+export async function declineOrder(id: string, reason: string) {
+  if (!LIVE) return local(demo.declineOrder(id, reason));
+  return rpc("decline_order", { p_order: id, p_reason: reason });
+}
+export async function refundOrder(id: string, reason: string) {
+  if (!LIVE) return local(demo.refundOrder(id, reason));
+  return rpc("admin_refund_order", { p_order: id, p_reason: reason });
+}
+export async function releaseEarnings(id: string) {
+  if (!LIVE) return local(demo.releaseEarnings(id));
+  return rpc("admin_release_earnings", { p_order: id });
+}
 export async function openDispute(id: string, reason: string) {
   if (!LIVE) return local(demo.openDispute(id, reason));
   return rpc("open_dispute", { p_order: id, p_reason: reason });
 }
-/** Live: goes through the server, which refunds the card payment on Stripe when the outcome is "refunded". */
-export async function resolveDispute(id: string, outcome: "completed" | "refunded" | "cancelled"): Promise<Res<undefined>> {
-  if (!LIVE) { const r = demo.resolveDispute(id, outcome); return r.ok ? ok(undefined) : r; }
-  const res = await fetch("/api/admin/resolve-dispute", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ disputeId: id, outcome }) });
-  const body = (await res.json().catch(() => ({}))) as { error?: string };
-  await reloadLive();
-  return res.ok ? ok(undefined) : fail(body.error ?? "Could not settle the dispute.");
+/** "refunded" also sends the money back: the server does it through Stripe within a minute (src/lib/server/refunds.ts). */
+export async function resolveDispute(id: string, outcome: "completed" | "refunded") {
+  if (!LIVE) return local(demo.resolveDispute(id, outcome));
+  return rpc("resolve_dispute", { p_dispute: id, p_outcome: outcome });
 }
 
 // ---------- projects & proposals ----------
@@ -335,6 +339,12 @@ export async function sendContact(name: string, email: string, message: string) 
 }
 
 // ---------- payouts ----------
+export async function savePayoutAccount(i: PayoutDetails) {
+  if (!LIVE) return local(demo.savePayoutAccount(i));
+  const c = checkPayoutDetails(i);
+  if (!c.ok) return fail(c.error);
+  return rpc("save_payout_account", { p_method: c.data.method, p_holder: c.data.holder, p_account: c.data.account, p_bank_code: c.data.bankCode, p_country: c.data.country });
+}
 export async function requestPayout(amountMinor: number, currency = BASE_CURRENCY) {
   if (!LIVE) return local(demo.requestPayout(amountMinor, currency));
   if (!(amountMinor > 0)) return fail("Enter an amount.");

@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
-import { moderateService, resolveDispute, resolveReport, reviewPayout, setAutoCompleteDays, setSuspended, updateSettings } from "@/lib/data";
+import { moderateService, refundOrder, releaseEarnings, resolveDispute, resolveReport, reviewPayout, setAutoCompleteDays, setSuspended, updateSettings } from "@/lib/data";
 import { useSession, type Db } from "@/lib/demo/store";
 import { label, money } from "@/lib/format";
 import { BASE_CURRENCY, toMinorUnits } from "@/lib/domain/money";
 import { LIVE } from "@/lib/backend";
 import type { PayoutRec } from "@/lib/demo/store";
+import { payoutLine } from "@/lib/domain/payout-account";
 import { FINANCE, METRICS } from "@/lib/admin";
 import { AdminVisitors } from "./admin-visitors";
 import { AdminSafety } from "./admin-safety";
@@ -107,16 +108,20 @@ export function AdminView({ slug }: { slug: string }) {
     case "projects":
       return <Table title="Projects" empty="No projects yet." columns={["Title", "Owner", "Status", "Budget", "Created"]} rows={db.projects.map((p) => [<Link key="l" className="text-accent hover:underline" href={`/projects/${p.id}`}>{p.title}</Link>, name(db, p.ownerId), <StatusBadge key="s" status={p.status} />, `${money(p.minMinor, p.currency)} – ${money(p.maxMinor, p.currency)}`, d(p.createdAt)])} />;
     case "orders":
-      return <Table title="Orders" empty="No orders yet." columns={["Order", "Client", "Freelancer", "Status", "Amount"]} rows={db.orders.map((o) => [<Link key="l" className="text-accent hover:underline" href={`/dashboard/orders/${o.id}`}>{o.title}</Link>, name(db, o.clientId), name(db, o.freelancerId), <StatusBadge key="s" status={o.status} />, money(o.baseMinor, o.currency)])} />;
+      return <Table title="Orders" empty="No orders yet." columns={["Order", "Client", "Freelancer", "Status", "Amount", ""]} rows={db.orders.map((o) => [<Link key="l" className="text-accent hover:underline" href={`/dashboard/orders/${o.id}`}>{o.title}</Link>, name(db, o.clientId), name(db, o.freelancerId), <StatusBadge key="s" status={o.status} />, money(o.baseMinor, o.currency),
+        <span key="x" className="flex gap-2">
+          {["payment_confirmed", "in_progress", "delivered", "revision_requested", "disputed"].includes(o.status) && btn("Refund", () => { const r = prompt("Refund the client in full and end this order? Both sides see your reason."); if (r !== null) void toast(refundOrder(o.id, r), "Order refunded. The money goes back to the client."); }, true)}
+          {o.contested && btn("Release earnings", () => confirm("The bank questioned this payment. Let the freelancer withdraw the earnings?") && toast(releaseEarnings(o.id), "Earnings released."))}
+        </span>])} />;
     case "payments":
       return <Table title="Payments" empty="No payments recorded." columns={["Reference", "Order", "Status", "Amount", "Date"]} rows={db.payments.map((p) => [p.ref, db.orders.find((o) => o.id === p.orderId)?.title ?? "—", <StatusBadge key="s" status={p.status} />, money(p.amountMinor, p.currency), d(p.at)])} />;
     case "payouts":
-      return <Table title="Payouts" empty="No payout requests." columns={["Freelancer", "Amount", "Status", "Requested", "Sent", ""]} rows={db.payouts.map((p) => [name(db, p.userId), money(p.amountMinor, p.currency), <StatusBadge key="s" status={p.status} />, d(p.at), sentSummary(p),
+      return <Table title="Payouts" empty="No payout requests." columns={["Freelancer", "Amount", "Pay to", "Status", "Requested", "Sent", ""]} rows={db.payouts.map((p) => [name(db, p.userId), money(p.amountMinor, p.currency), p.destination ? <span key="t" className="select-all">{payoutLine(p.destination)}</span> : "—", <StatusBadge key="s" status={p.status} />, d(p.at), sentSummary(p),
         p.status === "pending" ? <span key="x" className="flex gap-2">{btn("Mark as sent", () => markSent(p, toast))}{btn("Reject", () => confirm("Reject this payout request?") && toast(reviewPayout(p.id, false), "Payout rejected."), true)}</span> : ""])} />;
     case "disputes":
       return <Table title="Disputes" empty="No disputes." columns={["Order", "Opened by", "Reason", "Status", "Resolve"]} rows={db.disputes.map((x) => [
         <Link key="l" className="text-accent hover:underline" href={`/dashboard/orders/${x.orderId}`}>{db.orders.find((o) => o.id === x.orderId)?.title ?? "Order"}</Link>, name(db, x.openedBy), <span key="r" className="line-clamp-2 max-w-xs">{x.reason}</span>, <StatusBadge key="s" status={x.status} />,
-        x.status === "open" ? <span key="x" className="flex flex-wrap gap-2">{btn("Complete", () => toast(resolveDispute(x.id, "completed"), "Order completed."))}{btn("Refund", () => toast(resolveDispute(x.id, "refunded"), "Order refunded."))}{btn("Cancel", () => toast(resolveDispute(x.id, "cancelled"), "Order cancelled."), true)}</span> : label(x.resolution),
+        x.status === "open" ? <span key="x" className="flex flex-wrap gap-2">{btn("Pay the freelancer", () => confirm("Complete the order? The freelancer keeps the earnings.") && toast(resolveDispute(x.id, "completed"), "Order completed."))}{btn("Refund the client", () => confirm("Refund the client in full?") && toast(resolveDispute(x.id, "refunded"), "Order refunded. The money goes back to the client."))}</span> : label(x.resolution),
       ])} />;
     case "reports":
       return <Table title="Reports" empty="No reports." columns={["About", "Reporter", "Reason", "Status", ""]} rows={db.reports.map((r) => [r.userId ? <Link key="p" className="text-accent hover:underline" href="/admin/safety">{name(db, r.userId)}</Link> : db.services.find((s) => s.id === r.serviceId)?.title ?? "—", name(db, r.reporterId), r.reason, <StatusBadge key="s" status={r.status} />, r.status === "open" ? btn("Resolve", () => toast(resolveReport(r.id), "Report resolved.")) : ""])} />;
@@ -130,10 +135,10 @@ export function AdminView({ slug }: { slug: string }) {
           const disc = Math.round(Number(cd ?? (db.settings.clientDiscountBps ?? 0) / 100) * 100);
           const min = Math.round(Number(mf ?? (db.settings.clientMinFeeMinor ?? 0) / 100) * 100);
           const small = { belowMinor: Math.round(Number(sb ?? (db.settings.clientSmallBelowMinor ?? 0) / 100) * 100), extraMinor: Math.round(Number(se ?? (db.settings.clientSmallExtraMinor ?? 0) / 100) * 100), discountFromMinor: Math.round(Number(fm ?? (db.settings.clientDiscountFromMinor ?? 0) / 100) * 100) };
-          const dd = Number(days ?? db.settings.autoCompleteDays ?? 3);
+          const dd = Number(days ?? db.settings.autoCompleteDays ?? 7);
           void (async () => {
             if (!(await toast(updateSettings(c, f, mod ?? db.settings.requireModeration, disc, min, small)))) return;
-            if (dd !== (db.settings.autoCompleteDays ?? 3)) { if (!(await toast(setAutoCompleteDays(dd)))) return; }
+            if (dd !== (db.settings.autoCompleteDays ?? 7)) { if (!(await toast(setAutoCompleteDays(dd)))) return; }
             toast({ ok: true, data: undefined }, "Settings saved and logged.");
           })();
         }}>
@@ -154,8 +159,8 @@ export function AdminView({ slug }: { slug: string }) {
           </section>
           <section className="card space-y-4 p-6">
             <h2 className="font-semibold">Automatic approval</h2>
-            <p className="text-sm text-muted">A delivered order is approved automatically when the client neither approves it nor asks for a revision within this many days.</p>
-            <Field id="acd" label="Days after delivery"><input id="acd" type="number" min={1} max={30} step={1} value={days ?? db.settings.autoCompleteDays ?? 3} onChange={(e) => setDays(e.target.value)} className="input max-w-32" /></Field>
+            <p className="text-sm text-muted">A delivered order is approved automatically when the client neither approves it nor asks for a revision within this many days. The Terms say 7 days: change them too if you change this.</p>
+            <Field id="acd" label="Days after delivery"><input id="acd" type="number" min={1} max={30} step={1} value={days ?? db.settings.autoCompleteDays ?? 7} onChange={(e) => setDays(e.target.value)} className="input max-w-32" /></Field>
           </section>
           <button type="submit" className="btn-primary">Save settings</button>
           {db.contacts.length > 0 && (
@@ -183,7 +188,7 @@ function sentSummary(p: PayoutRec): string {
 function markSent(p: PayoutRec, toast: ReturnType<typeof useResult>) {
   if (!LIVE) return void toast(reviewPayout(p.id, true), "Payout approved (no money moves in preview).");
   try {
-    const fee = prompt(`Transfer fees in ${p.currency}, paid by the freelancer (e.g. 4.50). Requested: ${money(p.amountMinor, p.currency)}`, "0");
+    const fee = prompt(`${p.destination ? `Pay to: ${payoutLine(p.destination)}\n\n` : ""}Transfer fees in ${p.currency}, paid by the freelancer (e.g. 4.50). Requested: ${money(p.amountMinor, p.currency)}`, "0");
     if (fee === null) return;
     const cur = prompt("Currency the freelancer received (3 letters)", "INR");
     if (cur === null) return;

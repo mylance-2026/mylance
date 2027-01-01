@@ -1,4 +1,5 @@
 import type { Db, OrderRec, PayoutRec } from "../demo/store";
+import { clearsAt } from "./deadlines";
 import { BASE_CURRENCY, minorUnitExponent } from "./money";
 
 /**
@@ -9,7 +10,9 @@ import { BASE_CURRENCY, minorUnitExponent } from "./money";
 /** Paid for by the client, not finished yet: this money is on its way to the freelancer. */
 export const ACTIVE_PAID = ["payment_confirmed", "in_progress", "delivered", "revision_requested", "disputed"];
 
-export interface EarningTx { kind: "earning"; id: string; at: string; title: string; who: string; gross: number; fee: number; net: number }
+export interface EarningTx { kind: "earning"; id: string; at: string; title: string; who: string; gross: number; fee: number; net: number;
+  /** Held until then. Null while the client's bank questions the payment. */
+  clears: string | null }
 export interface PayoutTx {
   kind: "payout"; id: string; at: string; status: PayoutRec["status"]; amount: number; fee: number;
   /** What arrived, in the freelancer's own currency. Only known once the payout is sent. */
@@ -31,12 +34,14 @@ export function completedAt(o: OrderRec): string {
   return o.closedAt ?? [...o.events].reverse().find((e) => /completed/i.test(e.text))?.at ?? o.events.at(-1)?.at ?? o.createdAt;
 }
 
-export function earningsOf(db: Db, userId: string, currency = BASE_CURRENCY) {
+export function earningsOf(db: Db, userId: string, currency = BASE_CURRENCY, at = new Date()) {
   const orders = db.orders.filter((o) => o.freelancerId === userId && o.currency === currency);
   const earnings = orders.filter((o) => o.status === "completed").map((o): EarningTx => ({
     kind: "earning", id: o.id, at: completedAt(o), title: o.title, who: nameOf(db, o.clientId),
     gross: o.baseMinor, fee: o.freelancerFeeMinor, net: o.baseMinor - o.freelancerFeeMinor,
+    clears: o.contested ? null : clearsAt(completedAt(o), db.settings).toISOString(),
   }));
+  const now = at.toISOString();
   const payouts = db.payouts.filter((p) => p.userId === userId && p.currency === currency).map((p): PayoutTx => {
     const sent = p.status === "paid" && p.payoutCurrency && p.payoutAmountMinor != null;
     const received = sent ? { minor: p.payoutAmountMinor!, currency: p.payoutCurrency! } : undefined;
@@ -54,10 +59,12 @@ export function earningsOf(db: Db, userId: string, currency = BASE_CURRENCY) {
     incoming: orders.filter((o) => ACTIVE_PAID.includes(o.status)).sort(byDeadline).map((o) => ({ order: o, who: nameOf(db, o.clientId), net: o.baseMinor - o.freelancerFeeMinor })),
     unpaid: orders.filter((o) => o.status === "pending_payment").sort(byDeadline).map((o) => ({ order: o, who: nameOf(db, o.clientId), net: o.baseMinor - o.freelancerFeeMinor })),
     // A requested payout leaves the balance at once; a declined one never left it.
+    // Earnings join the balance once they are no longer held.
     moves: [
-      ...earnings.map((e): Move => ({ at: e.at, in: e.net, out: 0 })),
+      ...earnings.filter((e) => e.clears && e.clears <= now).map((e): Move => ({ at: e.clears!, in: e.net, out: 0 })),
       ...payouts.filter((p) => p.status !== "rejected").map((p): Move => ({ at: p.at, in: 0, out: p.amount })),
     ],
+    earned: earnings.map((e): Move => ({ at: e.at, in: e.net, out: 0 })),
   };
 }
 

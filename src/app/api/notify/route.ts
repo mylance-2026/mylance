@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
-import { adminSupabase } from "@/lib/server/stripe";
-import { mailConfigured, sendNotificationEmail } from "@/lib/server/mail";
+import { adminSupabase, stripeConfigured } from "@/lib/server/stripe";
+import { sendDueRefunds } from "@/lib/server/refunds";
+import { mailConfigured, sendAdminAlert, sendNotificationEmail } from "@/lib/server/mail";
 import { SITE_URL } from "@/lib/server/public-data";
 
 /**
- * Sends the notification emails that are still pending. Called every minute by a scheduled job
+ * Sends the refunds that are due, the alerts to the owner and the notification emails that are still pending. Called every minute by a scheduled job
  * in the database (pg_cron). It takes no input: anyone calling it can only make already-due emails
  * go out sooner, and each notification is emailed at most once (emailed_at / email_skipped).
  */
@@ -13,11 +14,29 @@ const MESSAGE_QUIET_MINUTES = 15;
 const MIN_GAP_MS = 20_000;
 let lastRun = 0;
 
+/** Disputes, reports, contact messages, payout requests, services to approve and payment problems. */
+async function sendAdminAlerts(db: ReturnType<typeof adminSupabase>) {
+  const { data } = await db.from("admin_alerts").select("id, text, body, reply_to, href").is("emailed_at", null)
+    .gte("created_at", new Date(Date.now() - 7 * 24 * 3600_000).toISOString()).order("id").limit(10);
+  for (const a of data ?? []) {
+    const { data: claimed } = await db.from("admin_alerts").update({ emailed_at: new Date().toISOString() }).eq("id", a.id).is("emailed_at", null).select("id");
+    if (!claimed?.length) continue;
+    try {
+      await sendAdminAlert(a.text, a.body, `${SITE_URL}${a.href}`, a.reply_to);
+    } catch {
+      await db.from("admin_alerts").update({ emailed_at: null }).eq("id", a.id);
+    }
+  }
+}
+
 export async function POST() {
-  if (!mailConfigured() || !process.env.SUPABASE_SERVICE_ROLE_KEY) return NextResponse.json({ skipped: "not configured" });
+  if (!process.env.SUPABASE_SERVICE_ROLE_KEY || !(mailConfigured() || stripeConfigured())) return NextResponse.json({ skipped: "not configured" });
   if (Date.now() - lastRun < MIN_GAP_MS) return NextResponse.json({ ok: true });
   lastRun = Date.now();
   const db = adminSupabase();
+  if (stripeConfigured()) await sendDueRefunds(db).catch(() => 0);
+  if (!mailConfigured()) return NextResponse.json({ ok: true });
+  await sendAdminAlerts(db);
   const since = new Date(Date.now() - 24 * 3600_000).toISOString();
   const { data: pending } = await db
     .from("notifications")

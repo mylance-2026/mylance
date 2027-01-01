@@ -29,13 +29,18 @@ export default function Terms() {
           <li>Freelancer balances are kept in euros. Payouts are sent in the freelancer&apos;s currency; transfer and currency conversion fees are deducted from the amount paid out.</li>
         </ul>
         <h2>4. Delivery, revisions and completion</h2>
-        <p>Freelancers deliver work through the order page. Clients may approve the delivery or request revisions up to the number included in the package. Approval completes the order and releases earnings to the freelancer&apos;s balance.</p>
+        <p>Freelancers deliver work through the order page. Clients may approve the delivery or request revisions up to the number included in the package. Approval completes the order.</p>
+        <p>If the client neither approves nor asks for a revision within 7 days of a delivery, the order is approved automatically. We remind the client before that happens. The 7 days stop while a cancellation request is waiting for an answer, and do not run during a dispute.</p>
+        <p>The freelancer can withdraw the earnings 14 days after the order is completed. If the client&apos;s bank questions or takes back the payment, the earnings from that order stay on hold until the case is settled.</p>
         <p>Files shared on an order are deleted 7 days after the order is completed, cancelled or refunded. Both sides must download what they want to keep before then; deleted files cannot be recovered.</p>
         <h2>5. Cancellations, refunds and disputes</h2>
         <ul>
           <li>An unpaid order can be cancelled by the client at any time.</li>
-          <li>On a paid order, either party can request cancellation. If you cannot agree, either party can open a dispute and Mylance staff will review it.</li>
-          <li>Dispute outcomes may include completing the order, cancelling it or refunding the client.</li>
+          <li>A freelancer can decline an order before starting it. If it was already paid, the client is refunded in full.</li>
+          <li>If the freelancer does not start a paid order within 5 days, the order ends and the client is refunded in full.</li>
+          <li>Once work has started, either party can ask to cancel. If the other accepts, the order ends and the client is refunded in full. If you cannot agree, either party can open a dispute and Mylance staff will review it. A client can also open a dispute before the work starts.</li>
+          <li>A dispute ends with the order completed, and the freelancer paid, or with the client refunded in full.</li>
+          <li>A full refund includes the service fee. It goes back to the card or bank account used to pay; banks usually need 5 to 10 days.</li>
         </ul>
         <h2>6. Content and intellectual property</h2>
         <p>You keep ownership of what you create and upload. You give Mylance permission to display your profile, services and portfolio on the platform. Ownership of delivered work passes as agreed between client and freelancer.</p>

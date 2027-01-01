@@ -56,6 +56,11 @@ export const notificationEmail = (name: string, text: string, url: string, setti
   noteLink: { label: "Turn these emails off", url: settingsUrl },
 });
 
+export const adminAlertEmail = (text: string, body: string, url: string, canReply: boolean) => brandedEmail({
+  hello: "For you, as the owner", title: text, body: body.length > 1500 ? `${body.slice(0, 1500)}…` : body || undefined, button: "Open the admin page", url,
+  note: canReply ? "Reply to this email to answer the person directly." : "Mylance sends this to support@mylance.in when something needs your attention.",
+});
+
 /** Sent when someone sets up two-step login or makes new codes. The codes themselves are never emailed: a mailbox can already reset the password. */
 export const twoStepOnEmail = (settingsUrl: string) => brandedEmail({
   hello: "Security message", title: "Two-step login is on", body: "New recovery codes were made for your account. Keep the file you downloaded somewhere safe: if you lose your phone, one of those codes lets you back in.",

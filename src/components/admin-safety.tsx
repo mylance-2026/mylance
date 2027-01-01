@@ -9,10 +9,10 @@ const KIND: Record<string, string> = {
   contact: "Shared contact details before a paid order", payment_details: "Shared payment details", card: "Sent a card number", phishing: "Link that imitates Mylance",
   fake_staff: "Pretends to be Mylance", pay_outside: "Talks about paying outside Mylance", move_chat: "Wants to move to another app", code_request: "Asks for a code or card",
   advance_fee: "Asks for a fee or deposit first", mass_message: "Same message to many people", paused: "Messages paused for a day", card_testing: "Tried too many cards",
-  large_first_order: "Big order from a new account", repeat_reviews: "Many 5-star reviews from the same client", banned_return: "Suspended person came back", throwaway_email: "Throwaway email address",
+  large_first_order: "Big order from a new account", repeat_reviews: "Many 5-star reviews from the same client", banned_return: "Suspended person came back", shared_payout: "Same payout details as another account", throwaway_email: "Throwaway email address",
 };
 /** The signs that are rarely innocent, and so count more. */
-const SERIOUS = new Set(["phishing", "fake_staff", "card_testing", "paused", "banned_return", "mass_message", "code_request", "advance_fee", "payment_details"]);
+const SERIOUS = new Set(["phishing", "fake_staff", "card_testing", "paused", "banned_return", "mass_message", "code_request", "advance_fee", "payment_details", "shared_payout"]);
 
 /** People with open reports or warning signs, the most worrying first. */
 export function AdminSafety() {

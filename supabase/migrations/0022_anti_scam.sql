@@ -2,7 +2,7 @@
 -- 1. A scam filter for messages and public texts.      5. Proof of what was agreed on each order.
 -- 2. Nobody can pose as Mylance staff.                 6. Suspended people are out everywhere, and stay out.
 -- 3. Block and report a person.                        7. Limits on trying cards, and on dangerous files.
--- 4. A list of warning signs for admins.               8. A reminder before a delivery is approved by itself.
+-- 4. A list of warning signs for admins.               8. Payouts wait after the bank details change.
 -- Needs 0021 (_alert_admin, admin_alerts).
 
 -- ---------- 1. the filter ----------
@@ -460,28 +460,56 @@ end $$;
 revoke execute on function guard_order_file() from public, anon, authenticated;
 create trigger order_files_guard before insert on order_files for each row execute function guard_order_file();
 
--- ---------- 8. reminder before automatic approval ----------
--- A bad delivery should not be paid because the client missed one email.
-alter table order_deliveries add column reminded_at timestamptz;
-create function remind_deliveries() returns int language plpgsql security definer set search_path = public as $$
-declare d int; n int := 0; r record;
+-- ---------- 8. payouts ----------
+-- Someone who steals an account changes where the money goes, then asks for it. After a change, payouts wait three days,
+-- so the owner (who gets an email about the change, see 0021) has time to react.
+alter table payout_accounts add column changed_at timestamptz;
+create function guard_payout_account() returns trigger language plpgsql security definer set search_path = public as $$
+declare twin uuid;
 begin
-  select coalesce((value->>'days')::int, 3) into d from platform_settings where key = 'auto_complete';
-  if d < 2 then return 0; end if;
-  for r in
-    select o.id, o.client_id, o.title, x.id as delivery from orders o
-      join lateral (select * from order_deliveries od where od.order_id = o.id order by od.created_at desc limit 1) x on true
-     where o.status = 'delivered' and x.reminded_at is null and x.created_at < now() - make_interval(days => d - 1)
-  loop
-    update order_deliveries set reminded_at = now() where id = r.delivery;
-    insert into notifications (user_id, text, href) values (r.client_id,
-      'Check your delivery for "' || r.title || '" today: it is approved automatically tomorrow. If something is wrong, ask for a revision or open a dispute.', '/dashboard/orders/' || r.id);
-    n := n + 1;
-  end loop;
-  return n;
+  if tg_op = 'UPDATE' then
+    if (new.method, new.account, new.bank_code) is not distinct from (old.method, old.account, old.bank_code) then return new; end if;
+    new.changed_at := now();
+  end if;
+  -- One bank account behind two people: often one person buying from, and rating, themselves.
+  select user_id into twin from payout_accounts where user_id <> new.user_id and method = new.method and lower(account) = lower(new.account) limit 1;
+  if twin is not null then
+    perform _flag(new.user_id, twin, case when is_suspended(twin) then 'banned_return' else 'shared_payout' end, 'payout', false, 'Same payout details as another account.', '/admin/payouts');
+  end if;
+  return new;
 end $$;
-revoke execute on function remind_deliveries() from public, anon, authenticated;
-select cron.schedule('mylance-delivery-reminder', '5 * * * *', $$select public.remind_deliveries()$$);
+create trigger payout_accounts_guard before insert or update on payout_accounts for each row execute function guard_payout_account();
+create function guard_payout_request() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if exists (select 1 from payout_accounts where user_id = new.user_id and changed_at > now() - interval '3 days') then raise exception 'payout_details_new'; end if;
+  return new;
+end $$;
+create trigger payouts_guard_request before insert on payouts for each row execute function guard_payout_request();
+revoke execute on function guard_payout_account(), guard_payout_request() from public, anon, authenticated;
+
+-- The owner's alert (0021) also covers reports about a person or a project.
+create or replace function alert_admin_new() returns trigger language plpgsql security definer set search_path = public as $$
+declare t text;
+begin
+  if tg_table_name = 'disputes' then
+    select title into t from orders where id = new.order_id;
+    perform _alert_admin('New dispute on "' || t || '"', new.reason, '/admin/disputes');
+  elsif tg_table_name = 'reports' then
+    if new.service_id is not null then
+      select title into t from services where id = new.service_id;
+      perform _alert_admin('Someone reported the service "' || t || '"', new.reason, '/admin/reports');
+    else
+      select display_name into t from profiles where id = new.user_id;
+      perform _alert_admin('Someone reported ' || t, new.reason, '/admin/safety');
+    end if;
+  elsif tg_table_name = 'contact_messages' then
+    perform _alert_admin('New message from ' || new.name, new.message, '/admin/settings', new.email);
+  elsif tg_table_name = 'payouts' then
+    select display_name into t from profiles where id = new.user_id;
+    perform _alert_admin(t || ' asks for a payout of ' || new.currency || ' ' || to_char(new.amount_minor / 100.0, 'FM999999990.00'), '', '/admin/payouts');
+  end if;
+  return null;
+end $$;
 
 -- ---------- 9. an order is not a payment ----------
 -- Same functions as in 0001; only the message to the freelancer changes, so nobody starts working unpaid.

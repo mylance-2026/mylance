@@ -49,7 +49,7 @@ export function ServiceDetail({ slug }: { slug: string }) {
           {cat && <span>· {cat}</span>}
           <FreelancerRating id={seller.id} />
         </p>
-        <a href="#packages" className="btn-primary mt-5 lg:hidden">See packages from {money(Math.min(...s.packages.map((p) => p.priceMinor)), s.packages[0].currency)}</a>
+        {s.packages.length > 0 && <a href="#packages" className="btn-primary mt-5 lg:hidden">See packages from {money(Math.min(...s.packages.map((p) => p.priceMinor)), s.packages[0].currency)}</a>}
         <Cover seed={s.slug} category={s.categorySlug} src={s.coverUrl} className="mt-6 h-48 sm:h-72" />
         <h2 className="mt-8 text-xl font-semibold">About this service</h2>
         <p className="mt-3 whitespace-pre-line leading-7 text-muted">{s.description}</p>
