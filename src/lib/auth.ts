@@ -2,9 +2,12 @@
 
 import { LIVE, safeNext } from "./backend";
 import * as demo from "./demo/actions";
+import * as demo2 from "./demo/two-step";
 import type { Res } from "./demo/actions";
 import type { User } from "./demo/store";
 import { supabase } from "./supabase/browser";
+import { CLIENT } from "./demo/preview-seed";
+import { mutate } from "./demo/store";
 import { refreshLiveUser } from "./live/session";
 
 /**
@@ -73,7 +76,8 @@ export async function signUp(i: { name: string; email: string; password: string;
 }
 
 export async function logIn(email: string, password: string): Promise<Res<undefined>> {
-  if (!LIVE) { const r = demo.logIn(email, password); return r.ok ? ok(undefined) : r; }
+  // PREVIEW: any email and password open Emma's example account.
+  if (!LIVE) { void demo; demo2.loggedIn(); mutate((d) => { d.sessionUserId = CLIENT; }); return ok(undefined); }
   const { error } = await supabase().auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
   return error ? fail(friendly(error.message)) : ok(undefined);
 }
@@ -163,7 +167,7 @@ export interface RecoveryCodes { codes: string[]; emailed: boolean }
 
 /** "needed" when this account has two-step login on and this session has not passed it yet. */
 export async function twoStepState(): Promise<"off" | "needed" | "passed"> {
-  if (!LIVE) return "off";
+  if (!LIVE) return demo2.state();
   const { data } = await supabase().auth.mfa.getAuthenticatorAssuranceLevel();
   if (!data || data.nextLevel !== "aal2") return "off";
   return data.currentLevel === "aal2" ? "passed" : "needed";
@@ -171,6 +175,7 @@ export async function twoStepState(): Promise<"off" | "needed" | "passed"> {
 
 /** Also used to move to a new phone: the old one keeps working until the new one is confirmed. */
 export async function startTwoStep(): Promise<Res<TwoStepSetup>> {
+  if (!LIVE) return ok(demo2.DEMO_SETUP);
   const mfa = supabase().auth.mfa;
   const { data: list, error: listError } = await mfa.listFactors();
   if (listError) return fail(friendly(listError.message));
@@ -184,6 +189,7 @@ export async function startTwoStep(): Promise<Res<TwoStepSetup>> {
 
 /** Checks a 6-digit code; on success the session counts as fully signed in. With factorId, that phone becomes the only one. */
 export async function confirmTwoStep(code: string, factorId?: string): Promise<Res<undefined>> {
+  if (!LIVE) return demo2.confirm(code);
   const digits = code.replace(/\s/g, "");
   if (!/^\d{6}$/.test(digits)) return fail("Enter the 6-digit code from your app.");
   const mfa = supabase().auth.mfa;
@@ -206,13 +212,14 @@ async function recovery<T>(body?: { action: "new" | "saved" | "use" | "off"; cod
   return res?.ok && data ? ok(data) : fail(data?.error ?? "Something went wrong. Please try again.");
 }
 
-export const recoveryStatus = () => recovery<{ made: boolean; saved: boolean }>();
+export const recoveryStatus = async (): Promise<Res<{ made: boolean; saved: boolean }>> => LIVE ? recovery<{ made: boolean; saved: boolean }>() : demo2.status();
 /** A fresh set, emailed too. The old set stops working. */
-export const newRecoveryCodes = () => recovery<RecoveryCodes>({ action: "new" });
-export const recoveryCodesSaved = () => recovery<{ ok: true }>({ action: "saved" });
+export const newRecoveryCodes = async (): Promise<Res<RecoveryCodes>> => LIVE ? recovery<RecoveryCodes>({ action: "new" }) : demo2.make();
+export const recoveryCodesSaved = async (): Promise<Res<{ ok: true }>> => LIVE ? recovery<{ ok: true }>({ action: "saved" }) : demo2.saved();
 
 /** The way in without the phone. It switches two-step login off, so the person can link a new phone. */
 export async function enterRecoveryCode(code: string): Promise<Res<undefined>> {
+  if (!LIVE) return demo2.use(code);
   const r = await recovery<{ ok: true }>({ action: "use", code });
   if (!r.ok) return r;
   await supabase().auth.refreshSession();
@@ -220,6 +227,7 @@ export async function enterRecoveryCode(code: string): Promise<Res<undefined>> {
 }
 
 export async function stopTwoStep(): Promise<Res<undefined>> {
+  if (!LIVE) return demo2.off();
   const mfa = supabase().auth.mfa;
   const { data, error } = await mfa.listFactors();
   if (error) return fail(friendly(error.message));

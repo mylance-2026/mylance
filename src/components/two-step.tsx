@@ -4,7 +4,6 @@ import { useEffect, useId, useState, useSyncExternalStore, type FormEvent, type 
 import { createPortal } from "react-dom";
 import { ArrowRight, Check, Copy, Download, KeyRound, ShieldCheck, Smartphone, TriangleAlert } from "lucide-react";
 import { confirmTwoStep, enterRecoveryCode, logOut, newRecoveryCodes, recoveryCodesSaved, recoveryStatus, startTwoStep, stopTwoStep, twoStepState, type RecoveryCodes, type TwoStepSetup } from "@/lib/auth";
-import { LIVE } from "@/lib/backend";
 import { OWNER } from "@/lib/site";
 import { useSession } from "@/lib/demo/store";
 import { useQueryParam } from "@/lib/use-query";
@@ -69,7 +68,6 @@ export function TwoStepGate() {
   const [lost, setLost] = useState(false);
   const id = user?.id;
   useEffect(() => {
-    if (!LIVE) return;
     let live = true;
     void (id ? twoStepState() : Promise.resolve("off" as const)).then((s) => { if (live) setNeeded(s === "needed"); });
     return () => { live = false; };
@@ -243,7 +241,7 @@ export function TwoStepSettings() {
   const [closed, setClosed] = useState(false);
   const id = user?.id;
   useEffect(() => {
-    if (!LIVE || !id) return;
+    if (!id) return;
     let live = true;
     void twoStepState().then(async (s) => {
       const r = s === "passed" ? await recoveryStatus() : null;
@@ -253,7 +251,7 @@ export function TwoStepSettings() {
     });
     return () => { live = false; };
   }, [id, round]);
-  if (!LIVE || !user) return null;
+  if (!user) return null;
 
   const close = () => { setOpen(null); setClosed(true); setRound((n) => n + 1); };
   const stop = async () => {
