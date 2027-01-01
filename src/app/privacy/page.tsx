@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Privacy Policy", description: "How M
 export default function Privacy() {
   return (
     <>
-      <PageHeader eyebrow="Legal" icon={ShieldCheck} title="Privacy Policy" subtitle="Last updated 24 December 2026." />
+      <PageHeader eyebrow="Legal" icon={ShieldCheck} title="Privacy Policy" subtitle="Last updated 1 January 2027." />
       <Prose>
         <p>The data controller for Mylance is {OWNER.legalName}, a sole trader registered in {OWNER.country} ({OWNER.registration}). We process personal data under the EU General Data Protection Regulation (GDPR). Contact: <a href={`mailto:${OWNER.email}`}>{OWNER.email}</a>.</p>
         <h2>Data we collect</h2>
@@ -18,6 +18,7 @@ export default function Privacy() {
           <li><strong>Profile:</strong> headline, biography, skills, kinds of work, languages and portfolio items you choose to publish.</li>
           <li><strong>Activity:</strong> orders, proposals, messages, reviews and support requests.</li>
           <li><strong>Payments:</strong> handled by our payment provider. We keep order amounts and payment status, not card numbers.</li>
+          <li><strong>Payout details (freelancers):</strong> the name, account number, bank code and country, or the Wise or Payoneer email, where you want to be paid. Only you and the Mylance staff who send payouts can see them. A copy stays with each payout as an accounting record.</li>
         </ul>
         <h2>How we use it</h2>
         <p>To run the marketplace, process orders, prevent fraud and abuse, send service notifications and meet legal obligations. We do not sell personal data.</p>

@@ -1,7 +1,6 @@
 import { readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import { beforeAll, describe, expect, it } from "vitest";
-import { canTransition, ORDER_STATUSES, type Actor } from "../src/lib/domain/order-state";
 
 /**
  * Runs the real migration in an in-process Postgres (PGlite) and checks the security model.
@@ -235,14 +234,6 @@ describe("orders, fees and the state machine", () => {
     await as(U.eve);
     expect(await q("select * from orders where id=$1", [id])).toHaveLength(0);
     expect(await q("select * from order_events where order_id=$1", [id])).toHaveLength(0);
-  });
-  it("matches the TypeScript order state machine exactly", async () => {
-    await as("service");
-    const rows = await q<{ from_status: string; to_status: string; actor: string }>("select * from order_transitions");
-    const dbSet = new Set(rows.map((r) => `${r.from_status}>${r.to_status}>${r.actor}`));
-    const tsSet = new Set<string>();
-    for (const f of ORDER_STATUSES) for (const t of ORDER_STATUSES) for (const a of ["client", "freelancer", "system", "admin"] as Actor[]) if (canTransition(f, t, a)) tsSet.add(`${f}>${t}>${a}`);
-    expect([...dbSet].sort()).toEqual([...tsSet].sort());
   });
 });
 

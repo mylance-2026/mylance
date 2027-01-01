@@ -1,6 +1,6 @@
 import nodemailer from "nodemailer";
 import { OWNER } from "@/lib/site";
-import { recoveryUsedEmail, twoStepOnEmail } from "./mail-template";
+import { adminAlertEmail, recoveryUsedEmail, twoStepOnEmail } from "./mail-template";
 import { SITE_URL } from "./public-data";
 
 /**
@@ -49,6 +49,15 @@ export async function sendNotificationEmail(to: string, name: string, text: stri
 const SETTINGS = `${SITE_URL}/dashboard/settings`;
 const send = (to: string, subject: string, text: string, html: string) =>
   smtp().sendMail({ from: '"Mylance" <noreply@mylance.in>', replyTo: OWNER.email, to, subject, text, html });
+
+/** Tells the owner that something needs a look. For a contact message, "Reply" writes to the person who sent it. */
+export const sendAdminAlert = (text: string, body: string, url: string, replyTo: string) => {
+  const line = text.replace(/\s+/g, " ").trim();
+  return smtp().sendMail({
+    from: '"Mylance" <noreply@mylance.in>', to: OWNER.email, replyTo: /^[^\s@,;<>"]+@[^\s@,;<>"]+$/.test(replyTo) ? replyTo : OWNER.email,
+    subject: line.length > 90 ? line.slice(0, 87) + "…" : line, text: `${line}\n\n${body}\n\n${url}`, html: adminAlertEmail(line, body, url, Boolean(replyTo)),
+  });
+};
 
 /** Security emails: always sent, whatever the person chose for notifications. */
 export const sendTwoStepOn = (to: string) => send(to, "Two-step login is on for your Mylance account",

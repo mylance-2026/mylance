@@ -1,14 +1,13 @@
 "use client";
 
-import { LIVE } from "@/lib/backend";
-
 import Link from "next/link";
 import { notFound, useRouter } from "next/navigation";
 import { useState } from "react";
 import {
-  approveOrder, cancelOrder, deliverOrder, openDispute, requestCancellation, requestRevision, startConversation, startOrder, submitReview,
+  answerCancellation, approveOrder, cancelOrder, declineOrder, deliverOrder, openDispute, refundOrder, releaseEarnings, requestCancellation, requestRevision, startConversation, startOrder, submitReview,
 } from "@/lib/data";
 import { useSession } from "@/lib/demo/store";
+import { openCancellation, reviewEnds, startBy } from "@/lib/domain/deadlines";
 import { label, money } from "@/lib/format";
 import { Field } from "./ui";
 import { Loading } from "./guards";
@@ -39,10 +38,12 @@ export function OrderDetail({ id }: { id: string }) {
   const reviews = db.reviews.filter((r) => r.orderId === o.id);
   const total = o.baseMinor + o.clientFeeMinor;
   const undecided = o.status === "pending_payment" && (o.clientDiscountMinor ?? 0) > 0;
-  const lastDelivery = o.deliveries[o.deliveries.length - 1];
-  const autoDays = db.settings.autoCompleteDays ?? 3;
-  const autoOn = lastDelivery && LIVE ? new Date(new Date(lastDelivery.at).getTime() + autoDays * 86_400_000) : null;
+  const autoOn = reviewEnds(o, db.settings);
+  const startOn = startBy(o, db.settings);
+  const asked = openCancellation(o);
   const s = o.status;
+  const paid = ["payment_confirmed", "in_progress", "delivered", "revision_requested"].includes(s);
+  const party = isClient || isFreelancer;
   const act = (r: ReturnType<typeof approveOrder>, ok: string) => toast(r, ok);
 
   const message = async () => {
@@ -83,12 +84,28 @@ export function OrderDetail({ id }: { id: string }) {
 
           <section className="card space-y-4 p-6">
             <h2 className="font-semibold">Actions</h2>
+            {o.contested && <p className="rounded-2xl border border-line p-4 text-sm text-warning">{isClient ? "Your bank is handling a question about this payment. This order waits until that is settled." : "The client's bank is questioning this payment, so the earnings are on hold. Please pause the work until it is settled."}</p>}
+            {asked && party && (
+              <div className="space-y-3 rounded-2xl border border-line p-4 text-sm">
+                <p className="font-semibold">{asked.by === user.id ? "You asked to cancel this order" : `${other?.name ?? "The other side"} asks to cancel this order`}</p>
+                <p className="whitespace-pre-line text-muted">{asked.reason}</p>
+                {asked.by === user.id ? <p className="text-muted">Waiting for {other?.name ?? "the other side"} to answer. If you cannot agree, you can open a dispute.</p> : (
+                  <>
+                    <p className="text-muted">If you accept, the order ends and {isClient ? "you get all your money back" : "the client gets all their money back. You are not paid for this order"}. If you refuse, the order goes on.</p>
+                    <div className="flex flex-wrap gap-3">
+                      <button className="btn-primary" onClick={() => confirm(isClient ? "Accept? The order ends and you are refunded in full." : "Accept? The order ends, the client is refunded in full and you are not paid for it.") && act(answerCancellation(o.id, true), "Order cancelled. The money goes back to the client.")}>Accept and refund</button>
+                      <button className="btn-secondary" onClick={() => act(answerCancellation(o.id, false), "Request refused. The order goes on.")}>Refuse</button>
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
             {s === "pending_payment" && isClient && (
               <PaymentBox order={o} />
             )}
             {s === "pending_payment" && isFreelancer && <p className="text-sm text-muted">Waiting for the client to pay.</p>}
-            {s === "payment_confirmed" && isFreelancer && <button className="btn-primary" onClick={() => act(startOrder(o.id), "Work started.")}>Start work</button>}
-            {s === "payment_confirmed" && !isFreelancer && <p className="text-sm text-muted">Payment confirmed. Waiting for the freelancer to start.</p>}
+            {s === "payment_confirmed" && isFreelancer && <><button className="btn-primary" onClick={() => act(startOrder(o.id), "Work started.")}>Start work</button>{startOn && <p className="text-sm text-muted">Start before <strong className="text-fg">{startOn.toLocaleDateString()}</strong>, or the client is refunded.</p>}</>}
+            {s === "payment_confirmed" && !isFreelancer && <p className="text-sm text-muted">Payment confirmed. Waiting for the freelancer to start.{startOn && <> If the work has not started by <strong className="text-fg">{startOn.toLocaleDateString()}</strong>, {isClient ? "you get" : "the client gets"} all the money back automatically.</>}</p>}
             {(s === "in_progress" || s === "revision_requested") && isFreelancer && (
               <div className="space-y-3">
                 <Field id="notes" label="Delivery notes"><textarea id="notes" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} className="input" /></Field>
@@ -112,15 +129,21 @@ export function OrderDetail({ id }: { id: string }) {
             {s === "delivered" && isClient && autoOn && <p className="text-sm text-muted">Please review it: without a reply, the delivery is approved automatically on <strong className="text-fg">{autoOn.toLocaleDateString()}</strong>.</p>}
             <div className="flex flex-wrap gap-3">
               {s === "pending_payment" && (isClient || user.isAdmin) && <button className="btn-secondary" onClick={() => confirm("Cancel this order?") && act(cancelOrder(o.id), "Order cancelled.")}>Cancel order</button>}
-              {["in_progress", "delivered", "revision_requested"].includes(s) && (isClient || isFreelancer) && (
+              {(s === "pending_payment" || s === "payment_confirmed") && isFreelancer && (
+                <button className="btn-secondary" onClick={() => { const r = prompt(s === "payment_confirmed" ? "Why can't you take this order? The client sees your answer and is refunded in full." : "Why can't you take this order? The client sees your answer."); if (r !== null) act(declineOrder(o.id, r), "Order declined."); }}>Decline order</button>
+              )}
+              {paid && party && !(s === "payment_confirmed" && isFreelancer) && (
                 <button className="btn-secondary" onClick={() => { const r = prompt("Why are you opening a dispute?"); if (r !== null) act(openDispute(o.id, r), "Dispute opened. The Mylance team will review it."); }}>Open dispute</button>
               )}
-              {["payment_confirmed", "in_progress", "delivered", "revision_requested"].includes(s) && (isClient || isFreelancer) && (
-                <button className="btn-secondary" onClick={() => { const r = prompt("Why do you want to cancel? The other party will be notified."); if (r !== null) act(requestCancellation(o.id, r), "Cancellation request sent."); }}>Request cancellation</button>
+              {paid && party && !asked && !(s === "payment_confirmed" && isFreelancer) && (
+                <button className="btn-secondary" onClick={() => { const r = prompt("Why do you want to cancel? The other side can accept, and then the client is refunded in full."); if (r !== null) act(requestCancellation(o.id, r), "Cancellation request sent."); }}>Request cancellation</button>
               )}
+              {user.isAdmin && !party && (paid || s === "disputed") && <button className="btn-secondary text-danger" onClick={() => { const r = prompt("Refund the client in full and end this order? Both sides see your reason."); if (r !== null) act(refundOrder(o.id, r), "Order refunded. The money goes back to the client."); }}>Refund the client</button>}
+              {user.isAdmin && o.contested && <button className="btn-secondary" onClick={() => confirm("Let the freelancer withdraw these earnings?") && act(releaseEarnings(o.id), "Earnings released.")}>Release earnings</button>}
               {other && <button className="btn-secondary" onClick={message}>Message {other.name}</button>}
             </div>
             {s === "disputed" && <p className="text-sm text-warning">This order is in dispute. An administrator will review it.</p>}
+            {s === "refunded" && isClient && <p className="text-sm text-muted">Your money is on its way back to the card or account you paid with. Banks usually need 5 to 10 days.</p>}
           </section>
 
           <OrderFiles order={o} userId={user.id} otherName={other?.name ?? "the other side"} />

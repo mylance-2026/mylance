@@ -6,12 +6,13 @@ export type OrderStatus = (typeof ORDER_STATUSES)[number];
 export type Actor = "client" | "freelancer" | "system" | "admin";
 
 const T: Record<OrderStatus, Partial<Record<OrderStatus, Actor[]>>> = {
-  pending_payment: { payment_confirmed: ["system"], cancelled: ["client", "admin"] },
-  payment_confirmed: { in_progress: ["freelancer", "system"], cancelled: ["admin"], refunded: ["admin", "system"] },
-  in_progress: { delivered: ["freelancer"], cancelled: ["admin"], disputed: ["client", "freelancer"] },
-  delivered: { completed: ["client", "system"], revision_requested: ["client"], disputed: ["client", "freelancer"] },
-  revision_requested: { delivered: ["freelancer"], disputed: ["client", "freelancer"] },
-  disputed: { completed: ["admin"], refunded: ["admin"], cancelled: ["admin"] },
+  pending_payment: { payment_confirmed: ["system"], cancelled: ["client", "freelancer", "admin"] },
+  // Once paid, an order ends as completed or refunded, never just "cancelled".
+  payment_confirmed: { in_progress: ["freelancer", "system"], refunded: ["admin", "system"], disputed: ["client"] },
+  in_progress: { delivered: ["freelancer"], refunded: ["admin", "system"], disputed: ["client", "freelancer"] },
+  delivered: { completed: ["client", "system"], revision_requested: ["client"], refunded: ["admin", "system"], disputed: ["client", "freelancer"] },
+  revision_requested: { delivered: ["freelancer"], refunded: ["admin", "system"], disputed: ["client", "freelancer"] },
+  disputed: { completed: ["admin"], refunded: ["admin"] },
   completed: {},
   cancelled: {},
   refunded: {},

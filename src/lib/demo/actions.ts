@@ -4,7 +4,11 @@ import { calculateFees, clientFees } from "../domain/fees";
 import { BASE_CURRENCY } from "../domain/money";
 import { canAcceptProposal, canSubmitProposal, isActiveProposal } from "../domain/proposal";
 import { assertTransition, type Actor } from "../domain/order-state";
+import { clearsAt, openCancellation } from "../domain/deadlines";
+import { checkPayoutDetails, type PayoutDetails } from "../domain/payout-account";
 import { alertCategories } from "../domain/project-alerts";
+import { packageProblem } from "../domain/service-rules";
+import { completedAt } from "../domain/wallet";
 import { CATEGORIES } from "../site";
 import type { OrderStatus } from "../types";
 import { DEMO, mutate, now, read, uid, type Db, type OrderRec, type ProjectRec, type User, type ServiceRec } from "./store";
@@ -141,23 +145,25 @@ export function resetPassword(token: string, password: string) {
 }
 
 // ---------- services ----------
-export function saveService(i: Omit<ServiceRec, "id" | "slug" | "sellerId" | "status" | "moderation" | "createdAt"> & { id?: string }, publish: boolean) {
+export function saveService(i: Omit<ServiceRec, "id" | "slug" | "sellerId" | "status" | "moderation" | "createdAt"> & { id?: string }, publish: boolean | "keep") {
   return run((d, me) => {
     const u = must(me, "Log in first.");
     if (i.title.trim().length < 5) throw new Error("Title must be at least 5 characters.");
     if (!i.categorySlug) throw new Error("Choose a category.");
     if (i.description.trim().length < 20) throw new Error("Describe the service in at least 20 characters.");
-    if (!i.packages.length) throw new Error("Add at least one package with a price.");
-    for (const p of i.packages) if (p.priceMinor <= 0 || p.deliveryDays < 1) throw new Error("Each package needs a price and delivery time.");
+    const problem = packageProblem(i.packages);
+    if (problem) throw new Error(problem);
     u.isFreelancer = true;
     let s = i.id ? d.services.find((x) => x.id === i.id && x.sellerId === u.id) : undefined;
     if (!s) {
       let sl = slug(i.title);
       while (d.services.some((x) => x.slug === sl)) sl += "-" + Math.floor(Math.random() * 1000);
-      s = { id: uid(), slug: sl, sellerId: u.id, status: "draft", moderation: "pending", createdAt: now(), ...i } as ServiceRec;
+      s = { ...i, id: uid(), slug: sl, sellerId: u.id, status: "draft", moderation: "pending", createdAt: now() } as ServiceRec;
       d.services.push(s);
     } else Object.assign(s, i);
-    if (publish) {
+    if (publish === "keep") {
+      if (s.moderation === "approved" && d.settings.requireModeration) s.moderation = "pending";
+    } else if (publish) {
       s.status = "published";
       s.moderation = d.settings.requireModeration ? "pending" : "approved";
       log(d, u.id, "service.publish", s.id);
@@ -178,7 +184,8 @@ export function moderateService(id: string, approve: boolean) {
     log(d, me!.id, approve ? "service.approve" : "service.reject", s.id);
   });
 }
-export const isPublic = (s: ServiceRec) => s.status === "published" && s.moderation === "approved";
+/** Without a package there is no price to show and nothing to buy, so such a service stays hidden. */
+export const isPublic = (s: ServiceRec) => s.status === "published" && s.moderation === "approved" && s.packages.length > 0;
 
 // ---------- orders ----------
 function createOrder(d: Db, p: { clientId: string; freelancerId: string; title: string; baseMinor: number; currency: string; requirements: string; days: number; revisions: number; serviceId?: string; tier?: string; proposalId?: string; projectId?: string }) {
@@ -221,9 +228,20 @@ function transition(d: Db, me: User, id: string, to: OrderStatus, text: string, 
   const actor = as ?? actorOf(o, me);
   assertTransition(o.status, to, actor);
   o.status = to;
+  if (to === "payment_confirmed") o.paidAt = now();
+  if (["completed", "cancelled", "refunded"].includes(to)) o.closedAt = now();
+  if (["completed", "cancelled", "refunded", "disputed"].includes(to)) for (const c of o.cancellations ?? []) if (c.status === "open") { c.status = "closed"; c.answeredAt = now(); }
   ev(o, text);
   const other = o.clientId === me.id ? o.freelancerId : o.clientId;
   if (other !== me.id) notify(d, other, `${o.title}: ${text}`, `/dashboard/orders/${o.id}`);
+  return o;
+}
+
+/** Preview: marks the order and its payment as refunded. Live, the database and Stripe do this (migration 0021). */
+function refund(d: Db, me: User, id: string, text: string, as: Actor) {
+  const o = transition(d, me, id, "refunded", text, as);
+  for (const p of d.payments) if (p.orderId === id) p.status = "refunded";
+  for (const x of d.disputes) if (x.orderId === id && x.status === "open") { x.status = "resolved"; x.resolution = "refunded"; }
   return o;
 }
 
@@ -261,6 +279,7 @@ export function cancelOrder(id: string) {
   return run((d, me) => {
     const o = must(d.orders.find((x) => x.id === id), "Order not found.");
     if (o.status !== "pending_payment" && !me!.isAdmin) throw new Error("Paid orders can only be cancelled through a dispute.");
+    if (o.status !== "pending_payment") throw new Error("A paid order is refunded, not cancelled.");
     transition(d, me!, id, "cancelled", "Order cancelled");
   });
 }
@@ -270,8 +289,48 @@ export function requestCancellation(id: string, reason: string) {
     if (o.clientId !== me!.id && o.freelancerId !== me!.id) throw new Error("Not your order.");
     if (!["payment_confirmed", "in_progress", "delivered", "revision_requested"].includes(o.status)) throw new Error("Cancellation can only be requested on active paid orders.");
     if (reason.trim().length < 10) throw new Error("Explain why (at least 10 characters).");
+    const open = openCancellation(o);
+    if (open?.by === me!.id) throw new Error("You already asked. The other side has to answer first.");
+    // The other side asked too: both agree.
+    if (open) { open.status = "accepted"; open.answeredAt = now(); refund(d, me!, id, "Refunded: cancelled by agreement", "system"); return; }
+    o.cancellations = [...(o.cancellations ?? []), { id: uid(), by: me!.id, reason: reason.trim(), status: "open", at: now() }];
     ev(o, `Cancellation requested: ${reason.trim()}`);
-    notify(d, o.clientId === me!.id ? o.freelancerId : o.clientId, `Cancellation requested on "${o.title}". Open a dispute if you cannot agree.`, `/dashboard/orders/${o.id}`);
+    notify(d, o.clientId === me!.id ? o.freelancerId : o.clientId, `Cancellation requested on "${o.title}". Please accept or refuse.`, `/dashboard/orders/${o.id}`);
+  });
+}
+export function answerCancellation(id: string, accept: boolean) {
+  return run((d, me) => {
+    const o = must(d.orders.find((x) => x.id === id), "Order not found.");
+    if (o.clientId !== me!.id && o.freelancerId !== me!.id) throw new Error("Not your order.");
+    const c = must(openCancellation(o), "This request was already answered.");
+    if (c.by === me!.id) throw new Error("The other side has to answer this request.");
+    c.status = accept ? "accepted" : "refused"; c.answeredAt = now();
+    if (accept) { refund(d, me!, id, "Refunded: cancelled by agreement", "system"); return; }
+    ev(o, "Cancellation refused");
+    notify(d, c.by, `Your request to cancel "${o.title}" was refused. If you cannot agree, you can open a dispute.`, `/dashboard/orders/${o.id}`);
+  });
+}
+export function declineOrder(id: string, reason: string) {
+  return run((d, me) => {
+    const o = must(d.orders.find((x) => x.id === id && x.freelancerId === me!.id), "Order not found.");
+    if (reason.trim().length < 10) throw new Error("Explain why (at least 10 characters).");
+    if (o.status === "pending_payment") transition(d, me!, id, "cancelled", `Declined by the freelancer: ${reason.trim()}`);
+    else if (o.status === "payment_confirmed") refund(d, me!, id, `Refunded. Declined by the freelancer: ${reason.trim()}`, "system");
+    else throw new Error("The work has already started. Request a cancellation instead.");
+  });
+}
+export function refundOrder(id: string, reason: string) {
+  return run((d, me) => {
+    if (!me!.isAdmin) throw new Error("Admins only.");
+    refund(d, me!, id, `Refunded${reason.trim() ? `: ${reason.trim()}` : " by Mylance"}`, "admin");
+    log(d, me!.id, "order.refund", id);
+  });
+}
+export function releaseEarnings(id: string) {
+  return run((d, me) => {
+    if (!me!.isAdmin) throw new Error("Admins only.");
+    must(d.orders.find((x) => x.id === id && x.contested), "Nothing is on hold for this order.").contested = false;
+    log(d, me!.id, "order.release_earnings", id);
   });
 }
 export function openDispute(id: string, reason: string) {
@@ -281,12 +340,12 @@ export function openDispute(id: string, reason: string) {
     d.disputes.push({ id: uid(), orderId: id, openedBy: me!.id, reason: reason.trim(), status: "open", resolution: "", at: now() });
   });
 }
-export function resolveDispute(id: string, outcome: "completed" | "refunded" | "cancelled") {
+export function resolveDispute(id: string, outcome: "completed" | "refunded") {
   return run((d, me) => {
     if (!me!.isAdmin) throw new Error("Admins only.");
     const dp = must(d.disputes.find((x) => x.id === id), "Dispute not found.");
-    transition(d, me!, dp.orderId, outcome, `Dispute resolved: ${outcome}`, "admin");
-    if (outcome === "refunded") for (const p of d.payments) if (p.orderId === dp.orderId) p.status = "refunded";
+    if (outcome === "refunded") refund(d, me!, dp.orderId, "Dispute resolved: refunded", "admin");
+    else transition(d, me!, dp.orderId, outcome, `Dispute resolved: ${outcome}`, "admin");
     dp.status = "resolved"; dp.resolution = outcome;
     log(d, me!.id, "dispute.resolve", dp.id);
   });
@@ -420,18 +479,32 @@ export function sendContact(name: string, email: string, message: string) {
 
 // ---------- payouts & balances ----------
 export function balanceOf(db: Db, userId: string, currency = BASE_CURRENCY) {
-  const earned = db.orders.filter((o) => o.freelancerId === userId && o.status === "completed" && o.currency === currency).reduce((s, o) => s + o.baseMinor - o.freelancerFeeMinor, 0);
+  const done = db.orders.filter((o) => o.freelancerId === userId && o.status === "completed" && o.currency === currency);
+  const net = (list: OrderRec[]) => list.reduce((s, o) => s + o.baseMinor - o.freelancerFeeMinor, 0);
+  // Earnings are held for a while after approval, and kept back when the client's bank questions the payment.
+  const contested = net(done.filter((o) => o.contested));
+  const clearing = net(done.filter((o) => !o.contested && clearsAt(completedAt(o), db.settings).getTime() > Date.now()));
+  const earned = net(done) - contested - clearing;
   const pending = db.orders.filter((o) => o.freelancerId === userId && ["payment_confirmed", "in_progress", "delivered", "revision_requested", "disputed"].includes(o.status) && o.currency === currency).reduce((s, o) => s + o.baseMinor - o.freelancerFeeMinor, 0);
   const paidOut = db.payouts.filter((p) => p.userId === userId && p.currency === currency && p.status === "paid").reduce((s, p) => s + p.amountMinor, 0);
   const requested = db.payouts.filter((p) => p.userId === userId && p.currency === currency && p.status === "pending").reduce((s, p) => s + p.amountMinor, 0);
-  return { available: earned - paidOut - requested, pending, paidOut, requested };
+  return { available: earned - paidOut - requested, pending, paidOut, requested, clearing, contested };
+}
+export function savePayoutAccount(i: PayoutDetails) {
+  return run((d, me) => {
+    const c = checkPayoutDetails(i);
+    if (!c.ok) throw new Error(c.error);
+    d.payoutAccounts = [...d.payoutAccounts.filter((a) => a.userId !== me!.id), { userId: me!.id, ...c.data }];
+  });
 }
 export function requestPayout(amountMinor: number, currency = BASE_CURRENCY) {
   return run((d, me) => {
     const b = balanceOf(d, me!.id, currency);
     if (!(amountMinor > 0)) throw new Error("Enter an amount.");
     if (amountMinor > b.available) throw new Error("That is more than your available balance.");
-    d.payouts.push({ id: uid(), userId: me!.id, amountMinor, currency, status: "pending", at: now() });
+    const { userId: _u, ...destination } = must(d.payoutAccounts.find((a) => a.userId === me!.id), "Add your payout details first.");
+    void _u;
+    d.payouts.push({ id: uid(), userId: me!.id, amountMinor, currency, status: "pending", at: now(), destination });
   });
 }
 export function reviewPayout(id: string, approve: boolean) {
@@ -462,7 +535,7 @@ export function updateSettings(clientFeeBps: number, freelancerFeeBps: number, r
     const min = clientMinFeeMinor ?? d.settings.clientMinFeeMinor ?? 0;
     const below = small?.belowMinor ?? d.settings.clientSmallBelowMinor ?? 0, extra = small?.extraMinor ?? d.settings.clientSmallExtraMinor ?? 0, discountFrom = small?.discountFromMinor ?? d.settings.clientDiscountFromMinor ?? 0;
     if ([min, below, extra, discountFrom].some((v) => !Number.isInteger(v) || v < 0 || v > 100000)) throw new Error("Enter a valid minimum fee.");
-    d.settings = { clientFeeBps, clientDiscountBps: discount, clientMinFeeMinor: min, clientSmallBelowMinor: below, clientSmallExtraMinor: extra, clientDiscountFromMinor: discountFrom, freelancerFeeBps, requireModeration };
+    d.settings = { ...d.settings, clientFeeBps, clientDiscountBps: discount, clientMinFeeMinor: min, clientSmallBelowMinor: below, clientSmallExtraMinor: extra, clientDiscountFromMinor: discountFrom, freelancerFeeBps, requireModeration };
     log(d, me!.id, "settings.update", `fees ${clientFeeBps}/${freelancerFeeBps} bps, moderation ${requireModeration}`);
   });
 }

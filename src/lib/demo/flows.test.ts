@@ -101,7 +101,12 @@ describe("service order lifecycle", () => {
 
     as("Fiona");
     const bal = A.balanceOf(S.read(), S.read().sessionUserId!);
-    expect(bal.available).toBe(9500);
+    expect([bal.available, bal.clearing]).toEqual([0, 9500]); // held for 14 days
+    expect(A.requestPayout(9500).ok).toBe(false);
+    S.mutate((d) => { d.orders.find((x) => x.id === id)!.closedAt = new Date(Date.now() - 15 * 86_400_000).toISOString(); });
+    expect(A.requestPayout(9500)).toMatchObject({ ok: false, error: "Add your payout details first." });
+    expect(A.savePayoutAccount({ method: "bank", holder: "Fiona F", account: "5010 0012 3456", bankCode: "wrong", country: "IN" }).ok).toBe(false);
+    expect(A.savePayoutAccount({ method: "bank", holder: "Fiona F", account: "5010 0012 3456", bankCode: "hdfc0001234", country: "IN" }).ok).toBe(true);
     expect(A.requestPayout(9700).ok).toBe(false);
     expect(A.requestPayout(9500).ok).toBe(true);
     expect(A.balanceOf(S.read(), S.read().sessionUserId!).available).toBe(0);
@@ -122,8 +127,38 @@ describe("service order lifecycle", () => {
     expect(A.requestCancellation(id, "short").ok).toBe(false);
     expect(A.requestCancellation(id, "changed my mind about it").ok).toBe(true);
     expect(S.read().orders.find((x) => x.id === id)!.status).toBe("payment_confirmed"); // request only, no state change
+    expect(A.answerCancellation(id, true).ok).toBe(false); // not your own request
+    as("Fiona");
+    expect(A.answerCancellation(id, false).ok).toBe(true);
+    expect(A.requestCancellation(id, "I cannot do this any more").ok).toBe(true);
+    as("Carl");
+    expect(A.answerCancellation(id, true).ok).toBe(true);
+    expect(S.read().orders.find((x) => x.id === id)!.status).toBe("refunded");
+    expect(S.read().payments[0].status).toBe("refunded");
     user("Eve");
     expect(A.requestCancellation(id, "I am not part of this").ok).toBe(false);
+  });
+  it("a freelancer can decline, and a client can dispute an order that never starts", () => {
+    const s = setup();
+    const place = () => { as("Carl"); const id = (A.placeServiceOrder(s.id, "basic", "Build me a thing now") as { data: string }).data; A.payOrderLocal(id); return id; };
+    const st = (id: string) => S.read().orders.find((x) => x.id === id)!.status;
+    const one = place();
+    expect(A.declineOrder(one, "I do not want this").ok).toBe(false);
+    as("Fiona");
+    expect(A.declineOrder(one, "I am fully booked").ok).toBe(true);
+    expect(st(one)).toBe("refunded");
+    const two = place();
+    expect(A.openDispute(two, "Nobody answers me here").ok).toBe(true);
+    expect(st(two)).toBe("disputed");
+  });
+  it("keeps an online service online when it is changed, and refuses packages that cannot be shown", () => {
+    const s = setup();
+    as("Fiona");
+    const edit = (p: object, mode: boolean | "keep" = "keep") => A.saveService({ ...svc, id: s.id, packages: [{ ...svc.packages[0], ...p }] }, mode);
+    expect(edit({ priceMinor: 12000 }).ok).toBe(true);
+    expect(S.read().services[0]).toMatchObject({ status: "published" });
+    for (const p of [{ priceMinor: 99_999_999 }, { revisions: 101 }, { deliveryDays: 366 }, { deliveryDays: 0 }]) expect(edit(p).ok).toBe(false);
+    expect(A.isPublic({ ...S.read().services[0], packages: [] })).toBe(false);
   });
   it("strangers cannot touch an order", () => {
     const s = setup();
