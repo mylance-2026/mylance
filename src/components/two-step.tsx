@@ -83,7 +83,7 @@ export function TwoStepGate() {
       <AuthShell title="One last step." text="A code from your phone, so nobody else can open your account.">
         <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-primary/15 text-accent ring-1 ring-accent/25">{lost ? <KeyRound size={26} aria-hidden /> : <ShieldCheck size={26} aria-hidden />}</span>
         <h2 className="mt-4 text-center text-2xl font-bold tracking-tight">{lost ? "Use a recovery code" : "Enter your login code"}</h2>
-        <p className="mb-5 mt-2 text-center text-sm text-muted">{lost ? "Type any one of the codes you downloaded. They are also in an email from Mylance called “Your Mylance recovery codes”." : "Open your authenticator app and type the code it shows for Mylance."}</p>
+        <p className="mb-5 mt-2 text-center text-sm text-muted">{lost ? "Type any one of the codes you downloaded. They are in the file called mylance-recovery-codes.txt." : "Open your authenticator app and type the code it shows for Mylance."}</p>
         {lost ? <CodeForm key="lost" recovery label="Recovery code" button="Open my account" check={enterRecoveryCode} onDone={enterWithoutPhone} />
           : <CodeForm key="app" label="6-digit code" button="Continue" check={(c) => confirmTwoStep(c)} onDone={enter} />}
         {lost && <p className="mt-3 text-center text-xs text-muted">This removes the lost phone from your account. You link your new one right after. No codes left? Write to <a href={`mailto:${OWNER.email}`} className="text-accent hover:underline">{OWNER.email}</a> from your account&apos;s email address and we check that it is you.</p>}
@@ -208,7 +208,7 @@ function Setup({ email, codesOnly, onClose }: { email: string; codesOnly?: boole
             {set ? (
               <>
                 <ul className="copyable mt-5 grid grid-cols-2 gap-x-3 gap-y-2.5 rounded-2xl bg-(--tint) p-4 text-center font-mono text-[13px] font-semibold sm:text-sm">{set.codes.map((c) => <li key={c}>{c}</li>)}</ul>
-                <p className="mt-3 flex gap-2 text-xs text-muted">{set.emailed ? <><Check size={15} className="shrink-0 text-success" aria-hidden /><span>Also sent by Mylance to <span className="copyable">{email}</span></span></> : <><TriangleAlert size={15} className="shrink-0 text-warning" aria-hidden />We could not email them, so the download is your only copy.</>}</p>
+                <p className="mt-3 flex gap-2 text-xs text-muted"><TriangleAlert size={15} className="shrink-0 text-warning" aria-hidden />For your safety we never email these codes. The file you download is your only copy.</p>
                 <div className="mt-5 flex gap-2">
                   <button type="button" onClick={download} className={`${saved ? "btn-secondary" : "btn-primary"} h-12 flex-1 text-[15px]`}>{saved ? <Check size={17} aria-hidden /> : <Download size={17} aria-hidden />}{saved ? "Downloaded" : "Download my codes"}</button>
                   <button type="button" aria-label="Copy the codes" onClick={() => copy(set.codes.join("\n"), "Codes copied.")} className="btn-secondary h-12 px-4"><Copy size={17} aria-hidden /></button>

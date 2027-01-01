@@ -1,6 +1,6 @@
 import nodemailer from "nodemailer";
 import { OWNER } from "@/lib/site";
-import { recoveryCodesEmail, recoveryUsedEmail } from "./mail-template";
+import { recoveryUsedEmail, twoStepOnEmail } from "./mail-template";
 import { SITE_URL } from "./public-data";
 
 /**
@@ -51,9 +51,9 @@ const send = (to: string, subject: string, text: string, html: string) =>
   smtp().sendMail({ from: '"Mylance" <noreply@mylance.in>', replyTo: OWNER.email, to, subject, text, html });
 
 /** Security emails: always sent, whatever the person chose for notifications. */
-export const sendRecoveryCodes = (to: string, codes: string[]) => send(to, "Your Mylance recovery codes",
-  `Two-step login is on.\n\nLost your phone? Log in with your password, then type any one of these codes instead of the code from your app:\n\n${codes.join("\n")}\n\nKeep this email private. New codes replace these. If you didn't set this up, change your password now.\n\n${SETTINGS}`,
-  recoveryCodesEmail(codes, SETTINGS));
+export const sendTwoStepOn = (to: string) => send(to, "Two-step login is on for your Mylance account",
+  `New recovery codes were made for your account. Keep the file you downloaded somewhere safe: if you lose your phone, one of those codes lets you back in.\n\nMylance never sends the codes by email. If you didn't do this, change your password now and write to us.\n\n${SETTINGS}`,
+  twoStepOnEmail(SETTINGS));
 
 export const sendRecoveryUsed = (to: string) => send(to, "A recovery code was used on your Mylance account",
   `A recovery code was used on your account. Two-step login is now off and your old codes no longer work.\n\nLink your new phone: ${SETTINGS}?two-step=setup\n\nIf this wasn't you, change your password right away and write to us.`,

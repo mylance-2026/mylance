@@ -159,7 +159,7 @@ export async function deleteAccount(): Promise<Res<undefined>> {
 
 // ---------- two-step login (codes from an authenticator app) ----------
 export interface TwoStepSetup { factorId: string; qr: string; secret: string; uri: string }
-export interface RecoveryCodes { codes: string[]; emailed: boolean }
+export interface RecoveryCodes { codes: string[] }
 
 /** "needed" when this account has two-step login on and this session has not passed it yet. */
 export async function twoStepState(): Promise<"off" | "needed" | "passed"> {
@@ -207,7 +207,7 @@ async function recovery<T>(body?: { action: "new" | "saved" | "use" | "off"; cod
 }
 
 export const recoveryStatus = () => recovery<{ made: boolean; saved: boolean }>();
-/** A fresh set, emailed too. The old set stops working. */
+/** A fresh set, shown once. The old set stops working. */
 export const newRecoveryCodes = () => recovery<RecoveryCodes>({ action: "new" });
 export const recoveryCodesSaved = () => recovery<{ ok: true }>({ action: "saved" });
 

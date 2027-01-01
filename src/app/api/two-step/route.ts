@@ -1,13 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { LIVE } from "@/lib/backend";
-import { mailConfigured, sendRecoveryCodes, sendRecoveryUsed } from "@/lib/server/mail";
+import { mailConfigured, sendRecoveryUsed, sendTwoStepOn } from "@/lib/server/mail";
 import { hashCode, makeCodes } from "@/lib/server/recovery";
 import { adminSupabase } from "@/lib/server/stripe";
 import { serverSupabase } from "@/lib/supabase/server";
 
 /**
  * Recovery codes for two-step login. Every call is about the signed-in person only.
- * - new:   makes a fresh set, emails it and returns it once (needs a session that passed two-step login)
+ * - new:   makes a fresh set, returns it once and emails a notice without the codes (needs a session that passed two-step login)
  * - saved: remembers that the person downloaded the set
  * - use:   the way in without the phone: a right code removes the lost authenticator app from the account
  * - off:   forgets the codes once two-step login is off
@@ -78,9 +78,8 @@ export async function POST(request: NextRequest) {
       user_id: id, hashes: codes.map((c) => hashCode(id, c)), created_at: new Date().toISOString(), saved_at: null, fails: 0, locked_until: null,
     });
     if (error) return answer({ error: "Could not make recovery codes. Please try again." }, 500);
-    let emailed = false;
-    if (me.user.email && mailConfigured()) emailed = await sendRecoveryCodes(me.user.email, codes).then(() => true, () => false);
-    return answer({ codes, emailed });
+    if (me.user.email && mailConfigured()) await sendTwoStepOn(me.user.email).catch(() => undefined);
+    return answer({ codes });
   }
   return answer({ error: "Unknown request." }, 400);
 }

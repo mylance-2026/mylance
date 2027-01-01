@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { escapeHtml, recoveryCodesEmail } from "./mail-template";
+import { twoStepOnEmail } from "./mail-template";
 import { CODE_COUNT, hashCode, makeCodes } from "./recovery";
 
 describe("recovery codes", () => {
@@ -12,9 +12,9 @@ describe("recovery codes", () => {
     expect(hashCode("a", "abcd efgh-2345")).toBe(hashCode("a", "ABCD-EFGH-2345"));
     expect(hashCode("b", "ABCD-EFGH-2345")).not.toBe(hashCode("a", "ABCD-EFGH-2345"));
   });
-  it("are all in the email", () => {
-    const codes = makeCodes();
-    const html = recoveryCodesEmail(codes, "https://mylance.in/dashboard/settings");
-    expect(codes.every((c) => html.includes(escapeHtml(c)))).toBe(true);
+  it("are never in the email, which still says what happened", () => {
+    const html = twoStepOnEmail("https://mylance.in/dashboard/settings");
+    expect(html).toContain("Two-step login is on");
+    expect(html).not.toMatch(/([2-9A-HJKMNP-Z]{4}-){2}[2-9A-HJKMNP-Z]{4}/);
   });
 });

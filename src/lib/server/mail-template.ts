@@ -15,8 +15,6 @@ export interface BrandedEmail {
   hello: string;
   title: string;
   body?: string;
-  /** Recovery codes, shown in a white box people can copy from. */
-  codes?: string[];
   button: string;
   url: string;
   /** Why the person gets this email. */
@@ -28,7 +26,6 @@ export interface BrandedEmail {
 export function brandedEmail(e: BrandedEmail) {
   const t = Object.fromEntries(Object.entries(e).map(([k, v]) => [k, typeof v === "string" ? escapeHtml(v) : v])) as unknown as BrandedEmail;
   const long = e.title.length > 60;
-  const codes = e.codes ? `<table ${TABLE} align="center" bgcolor="#ffffff" style="margin:24px auto 0;background-color:#ffffff;border-radius:18px;"><tr><td align="center" style="padding:18px 30px;font-family:Menlo,Consolas,'Courier New',monospace;font-size:18px;line-height:32px;font-weight:700;color:#141b25;">${e.codes.map(escapeHtml).join("<br>")}</td></tr></table>\n` : "";
   const link = (href: string, label: string) => `<a href="${href}" target="_blank" style="color:#525d70;">${label}</a>`;
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${t.title}</title></head>
@@ -41,7 +38,7 @@ export function brandedEmail(e: BrandedEmail) {
 <tr><td align="center" style="padding:14px 22px 46px;">
 <p style="margin:0;${FONT}font-size:16px;line-height:24px;font-weight:700;color:#ffffff;">${t.hello}</p>
 <h1 style="margin:8px 0 0;${FONT}font-size:${long ? "22px;line-height:30px" : "30px;line-height:37px"};font-weight:700;letter-spacing:-0.3px;color:#ffffff;word-break:break-word;">${t.title}</h1>
-${e.body ? `<p style="margin:16px auto 0;max-width:430px;${FONT}font-size:17px;line-height:27px;color:#ffffff;">${t.body}</p>\n` : ""}${codes}<table ${TABLE} align="center" style="margin:28px auto 0;"><tr><td align="center" bgcolor="#ffffff" style="background-color:#ffffff;border-radius:30px;"><a href="${t.url}" target="_blank" style="display:inline-block;padding:16px 30px;${FONT}font-size:16px;line-height:20px;font-weight:700;color:#2a2cff;text-decoration:none;border-radius:30px;">${t.button}</a></td></tr></table>
+${e.body ? `<p style="margin:16px auto 0;max-width:430px;${FONT}font-size:17px;line-height:27px;color:#ffffff;">${t.body}</p>\n` : ""}<table ${TABLE} align="center" style="margin:28px auto 0;"><tr><td align="center" bgcolor="#ffffff" style="background-color:#ffffff;border-radius:30px;"><a href="${t.url}" target="_blank" style="display:inline-block;padding:16px 30px;${FONT}font-size:16px;line-height:20px;font-weight:700;color:#2a2cff;text-decoration:none;border-radius:30px;">${t.button}</a></td></tr></table>
 </td></tr></table></td></tr>
 <tr><td align="center" style="padding:36px 30px 40px;"><p style="margin:0;${FONT}font-size:17px;line-height:27px;color:#525d70;">Have a question? Just write to<br><a href="mailto:${HELP}" style="color:#2a2cff;font-weight:700;text-decoration:none;">${HELP}</a></p></td></tr>
 </table>
@@ -59,11 +56,11 @@ export const notificationEmail = (name: string, text: string, url: string, setti
   noteLink: { label: "Turn these emails off", url: settingsUrl },
 });
 
-/** Sent when someone sets up two-step login or asks for new codes. */
-export const recoveryCodesEmail = (codes: string[], settingsUrl: string) => brandedEmail({
-  hello: "Two-step login is on", title: "Your recovery codes", body: "Lost your phone? Log in with your password, then type any one of these codes instead of the code from your app.",
-  codes, button: "Open my settings", url: settingsUrl,
-  note: "Keep this email private: anyone who has your password and one of these codes can open your account. New codes replace these. If you didn't set this up, change your password now.",
+/** Sent when someone sets up two-step login or makes new codes. The codes themselves are never emailed: a mailbox can already reset the password. */
+export const twoStepOnEmail = (settingsUrl: string) => brandedEmail({
+  hello: "Security message", title: "Two-step login is on", body: "New recovery codes were made for your account. Keep the file you downloaded somewhere safe: if you lose your phone, one of those codes lets you back in.",
+  button: "Open my settings", url: settingsUrl,
+  note: "Mylance never sends the codes by email. If you didn't do this, change your password now and write to us.",
 });
 
 export const recoveryUsedEmail = (settingsUrl: string) => brandedEmail({
