@@ -5,6 +5,7 @@ import * as demo from "./demo/actions";
 import type { Res } from "./demo/actions";
 import type { ServiceRec } from "./demo/store";
 import { BASE_CURRENCY } from "./domain/money";
+import { BLOCKED } from "./domain/safety";
 import { reloadLive } from "./live/data";
 import { refreshLiveUser } from "./live/session";
 import { supabase } from "./supabase/browser";
@@ -49,6 +50,13 @@ const MESSAGES: Record<string, string> = {
   portfolio_limit: "You can list up to 12 portfolio items.",
   illegal_transition: "This step is not possible in the order's current state.",
   reserved_name: "That name is reserved. Please choose another one.",
+  ...Object.fromEntries(Object.entries(BLOCKED).map(([k, v]) => [`scam_${k}`, v])),
+  link_in_title: "A title can't contain a web address. You can put links in the description.",
+  blocked_person: "You can't write to this person.",
+  messages_paused: "Several of your messages went against our safety rules, so you can't write until tomorrow. Write to support@mylance.in if this is a mistake.",
+  open_order_together: "You have an open order together. Finish it or open a dispute first, then you can block them.",
+  payout_to_suspended: "This account is suspended, so it can't be paid. Restore it first if the payout is right.",
+  risky_file: "This file type can carry a virus. Put it in a .zip and try again.",
   rate_limited: "You're doing that too often. Please wait a little and try again.",
 };
 function explain(e: { message?: string; code?: string } | null): string {
@@ -262,7 +270,8 @@ export async function sendMessage(convId: string, text: string) {
   if (t.length > 4000) return fail("Message is too long.");
   return write(async (uid) => {
     const sb = supabase();
-    const r = await sb.from("messages").insert({ conversation_id: convId, sender_id: uid, body: t });
+    const { data, error } = await sb.rpc("send_message", { p_conversation: convId, p_body: t });
+    const r = { data: null, error: error ?? (data === "sent" ? null : { message: String(data) }) };
     if (!r.error) await sb.from("conversation_reads").upsert({ conversation_id: convId, user_id: uid, read_at: new Date().toISOString() });
     return r;
   });
@@ -300,6 +309,19 @@ export async function reportService(serviceId: string, reason: string) {
   if (!LIVE) return local(demo.reportService(serviceId, reason));
   if (reason.trim().length < 10) return fail("Tell us what is wrong (at least 10 characters).");
   return write((uid) => supabase().from("reports").insert({ reporter_id: uid, service_id: serviceId, reason: reason.trim().slice(0, 1000) }));
+}
+/** Reports a person, with the last messages of your conversation or the project it is about. */
+export async function reportPerson(userId: string, reason: string, about: { conversationId?: string; projectId?: string } = {}) {
+  if (!LIVE) return local(demo.reportPerson(userId, reason, about));
+  return rpc("report_person", { p_user: userId, p_reason: reason.trim(), p_conversation: about.conversationId ?? null, p_project: about.projectId ?? null });
+}
+export async function setBlocked(userId: string, blocked: boolean) {
+  if (!LIVE) return local(demo.setBlocked(userId, blocked));
+  return rpc("set_user_blocked", { p_user: userId, p_blocked: blocked });
+}
+export async function resolveFlag(id: string) {
+  if (!LIVE) return local(demo.resolveFlag(id));
+  return rpc("admin_resolve_flag", { p_flag: id });
 }
 export async function resolveReport(id: string) {
   if (!LIVE) return local(demo.resolveReport(id));

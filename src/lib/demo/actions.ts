@@ -1,5 +1,6 @@
 "use client";
 
+import { BLOCKED, messageBlock, publicBlock } from "../domain/safety";
 import { calculateFees, clientFees } from "../domain/fees";
 import { BASE_CURRENCY } from "../domain/money";
 import { canAcceptProposal, canSubmitProposal, isActiveProposal } from "../domain/proposal";
@@ -72,6 +73,8 @@ export const logOut = () => run((d) => { d.sessionUserId = null; }, { auth: fals
 /** Preview only: lets you try the admin area. The real backend grants admin server-side. */
 export const claimAdminLocal = () => run((d, me) => { must(me, "Log in first.").isAdmin = true; log(d, me!.id, "admin.claim_local", "user"); });
 
+/** The same filter as the database, for texts that everyone can read. */
+const refuse = (...texts: string[]) => { const why = publicBlock(...texts); if (why) throw new Error(BLOCKED[why]); };
 export function updateProfile(p: Partial<Pick<User, "name" | "username" | "country" | "headline" | "bio" | "skills" | "languages" | "level" | "timezone" | "available" | "isClient" | "isFreelancer" | "workCategories">>) {
   return run((d, me) => {
     const u = must(me, "Log in first.");
@@ -80,6 +83,7 @@ export function updateProfile(p: Partial<Pick<User, "name" | "username" | "count
       if (d.users.some((x) => x.username === p.username && x.id !== u.id)) throw new Error("That username is taken.");
     }
     if (p.name !== undefined && !p.name.trim()) throw new Error("Name is required.");
+    refuse(p.headline ?? "", p.bio ?? "");
     if (p.bio && p.bio.length > 2000) throw new Error("Biography is too long.");
     Object.assign(u, p);
   });
@@ -148,6 +152,7 @@ export function saveService(i: Omit<ServiceRec, "id" | "slug" | "sellerId" | "st
     if (!i.categorySlug) throw new Error("Choose a category.");
     if (i.description.trim().length < 20) throw new Error("Describe the service in at least 20 characters.");
     if (!i.packages.length) throw new Error("Add at least one package with a price.");
+    refuse(i.title, i.description, i.requirements);
     for (const p of i.packages) if (p.priceMinor <= 0 || p.deliveryDays < 1) throw new Error("Each package needs a price and delivery time.");
     u.isFreelancer = true;
     let s = i.id ? d.services.find((x) => x.id === i.id && x.sellerId === u.id) : undefined;
@@ -310,6 +315,7 @@ export function saveProject(i: { title: string; description: string; categorySlu
     if (i.description.trim().length < 20) throw new Error("Describe the project in at least 20 characters.");
     if (!i.categorySlug) throw new Error("Choose a category.");
     if (i.maxMinor < i.minMinor) throw new Error("Maximum budget must be at least the minimum.");
+    refuse(i.title, i.description);
     const p = { id: uid(), ownerId: me!.id, status: publish ? "published" : "draft", createdAt: now(), ...i } as Db["projects"][number];
     d.projects.push(p);
     announce(d, p);
@@ -327,6 +333,7 @@ export function submitProposal(i: { projectId: string; cover: string; priceMinor
     if (!chk.ok) throw new Error({ own_project: "You cannot bid on your own project.", project_not_open: "This project is not open for proposals.", duplicate: "You already have an active proposal on this project." }[chk.reason!] ?? "Not allowed.");
     if (i.cover.trim().length < 20) throw new Error("Cover letter must be at least 20 characters.");
     if (!(i.priceMinor > 0) || !(i.days >= 1)) throw new Error("Enter a price and delivery time.");
+    refuse(i.cover);
     me!.isFreelancer = true;
     d.proposals.push({ id: uid(), projectId: pj.id, freelancerId: me!.id, cover: i.cover.trim(), priceMinor: i.priceMinor, currency: pj.currency, days: i.days, status: "submitted", createdAt: now() });
     notify(d, pj.ownerId, `New proposal on "${pj.title}"`, `/dashboard/projects/${pj.id}`);
@@ -375,6 +382,11 @@ export function sendMessage(convId: string, text: string) {
     const t = text.trim();
     if (!t) throw new Error("Write a message first.");
     if (t.length > 4000) throw new Error("Message is too long.");
+    const other = c.a === me!.id ? c.b : c.a;
+    if (d.blocks.includes(other)) throw new Error("You can't write to this person.");
+    const both = (o: Db["orders"][number]) => (o.clientId === me!.id && o.freelancerId === other) || (o.freelancerId === me!.id && o.clientId === other);
+    const why = messageBlock(t, d.orders.some((o) => both(o) && !["pending_payment", "cancelled", "refunded"].includes(o.status)));
+    if (why) throw new Error(BLOCKED[why]);
     c.messages.push({ id: uid(), from: me!.id, text: t, at: now() });
     c.reads[me!.id] = now();
     notify(d, c.a === me!.id ? c.b : c.a, `New message from ${me!.name}`, `/dashboard/messages?c=${c.id}`);
@@ -410,6 +422,16 @@ export function reportService(serviceId: string, reason: string) {
     d.reports.push({ id: uid(), reporterId: me!.id, serviceId, reason: reason.trim(), status: "open", at: now() });
   });
 }
+export function reportPerson(userId: string, reason: string, about: { conversationId?: string; projectId?: string }) {
+  return run((d, me) => {
+    if (reason.trim().length < 10) throw new Error("Explain why (at least 10 characters).");
+    const c = d.convs.find((x) => x.id === about.conversationId);
+    d.reports.push({ id: uid(), reporterId: me!.id, userId, projectId: about.projectId, reason: reason.trim(), status: "open", at: now(),
+      evidence: c?.messages.slice(-30).map((m) => ({ mine: m.from === me!.id, text: m.text, at: m.at })) });
+  });
+}
+export const setBlocked = (userId: string, blocked: boolean) => run((d) => { d.blocks = d.blocks.filter((x) => x !== userId); if (blocked) d.blocks.push(userId); });
+export const resolveFlag = (id: string) => run((d, me) => { if (!me!.isAdmin) throw new Error("Admins only."); must(d.flags.find((x) => x.id === id), "Not found.").status = "resolved"; });
 export const resolveReport = (id: string) => run((d, me) => { if (!me!.isAdmin) throw new Error("Admins only."); const r = must(d.reports.find((x) => x.id === id), "Report not found."); r.status = "resolved"; log(d, me!.id, "report.resolve", id); });
 export function sendContact(name: string, email: string, message: string) {
   return run((d) => {

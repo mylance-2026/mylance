@@ -81,12 +81,23 @@ export function OrderDetail({ id }: { id: string }) {
             <p className="mt-2 copyable whitespace-pre-line text-sm text-muted">{o.requirements}</p>
           </section>
 
+          {o.terms?.description && (
+            <details className="card p-6">
+              <summary className="cursor-pointer font-semibold">What was agreed</summary>
+              <div className="mt-3 space-y-3 text-sm text-muted">
+                <p>Saved when the order was made. Nobody can change it, and it is what counts in a dispute.</p>
+                {(o.terms.package || (o.terms.features ?? []).length > 0) && <div><p className="font-medium text-fg">Package</p>{o.terms.package && <p className="whitespace-pre-line">{o.terms.package}</p>}<ul className="list-disc pl-5">{(o.terms.features ?? []).map((f) => <li key={f}>{f}</li>)}</ul></div>}
+                <div><p className="font-medium text-fg">{o.proposalId ? "Proposal" : "Service"}</p><p className="whitespace-pre-line">{o.terms.description}</p></div>
+              </div>
+            </details>
+          )}
+
           <section className="card space-y-4 p-6">
             <h2 className="font-semibold">Actions</h2>
             {s === "pending_payment" && isClient && (
               <PaymentBox order={o} />
             )}
-            {s === "pending_payment" && isFreelancer && <p className="text-sm text-muted">Waiting for the client to pay.</p>}
+            {s === "pending_payment" && isFreelancer && <p className="text-sm text-warning"><strong>Not paid yet: don&apos;t start the work.</strong> We tell you here and by email as soon as the payment has arrived. Messages or screenshots that say it is paid don&apos;t count.</p>}
             {s === "payment_confirmed" && isFreelancer && <button className="btn-primary" onClick={() => act(startOrder(o.id), "Work started.")}>Start work</button>}
             {s === "payment_confirmed" && !isFreelancer && <p className="text-sm text-muted">Payment confirmed. Waiting for the freelancer to start.</p>}
             {(s === "in_progress" || s === "revision_requested") && isFreelancer && (

@@ -52,7 +52,7 @@ export function OrderFiles({ order: o, userId, otherName }: { order: OrderRec; u
       ) : o.status === "pending_payment" ? (
         <p className="text-sm text-muted">You can both share files here once the order is paid.</p>
       ) : (
-        <p className="text-sm text-muted">Share files here instead of by email. Only you, {otherName} and Mylance admins can open them. They are deleted {ORDER_FILE_DAYS} days after the order ends, so download what you want to keep.</p>
+        <p className="text-sm text-muted">Share files here instead of by email. Only you, {otherName} and Mylance admins can open them. They are deleted {ORDER_FILE_DAYS} days after the order ends, so download what you want to keep. Open only files you expect: a file that asks for a password or to install something is a warning sign.</p>
       )}
 
       {!gone && files.length > 0 && (

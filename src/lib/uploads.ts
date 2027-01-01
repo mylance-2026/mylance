@@ -3,6 +3,7 @@
 import type { Res } from "./demo/actions";
 import { supabase } from "./supabase/browser";
 import { reloadLive } from "./live/data";
+import { RISKY_FILE } from "./domain/safety";
 
 /**
  * Uploads to Supabase Storage. Images (profile photos, service covers, portfolio) go to the public
@@ -32,6 +33,7 @@ export async function uploadImage(file: File, kind: "avatar" | "cover" | "portfo
 
 async function uploadOrderFile(orderId: string, uid: string, file: File): Promise<Res<undefined>> {
   if (file.size === 0) return { ok: false, error: `${file.name} is empty.` };
+  if (RISKY_FILE.test(file.name.replace(/[. ]+$/, ""))) return { ok: false, error: `${file.name}: this file type can carry a virus. Put it in a .zip and try again.` };
   if (file.size > MAX_FILE) return { ok: false, error: `${file.name} is larger than 25 MB.` };
   const sb = supabase();
   const path = `${orderId}/${rid()}-${safeName(file.name)}`;

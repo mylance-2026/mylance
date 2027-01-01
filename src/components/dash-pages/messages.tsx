@@ -2,13 +2,15 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { Languages, MessageSquare, Paperclip, Send } from "lucide-react";
+import { Languages, MessageSquare, Paperclip, Send, ShieldCheck, TriangleAlert } from "lucide-react";
 import { markConversationRead, sendMessage } from "@/lib/data";
 import { useSession } from "@/lib/demo/store";
 import { canAddFiles } from "@/lib/domain/order-files";
 import { useQueryParam } from "@/lib/use-query";
 import { LANGUAGES, translateText, translationSupported } from "@/lib/translate";
+import { BLOCKED, messageBlock, messageWarning } from "@/lib/domain/safety";
 import { Loading } from "@/components/guards";
+import { PersonSafety } from "@/components/person-safety";
 import { useResult } from "@/components/toast";
 
 type Tr = { text?: string; from?: string; same?: boolean; error?: string };
@@ -69,6 +71,12 @@ export default function Messages() {
   const otherId = current && other(current)?.id;
   const order = db.orders.find((o) => canAddFiles(o.status) && ((o.clientId === user.id && o.freelancerId === otherId) || (o.freelancerId === user.id && o.clientId === otherId)));
 
+  const them = current && other(current);
+  const isBlocked = !!otherId && db.blocks.includes(otherId);
+  const together = db.orders.some((o) => !["pending_payment", "cancelled", "refunded"].includes(o.status) && [o.clientId, o.freelancerId].includes(user.id) && !!otherId && [o.clientId, o.freelancerId].includes(otherId));
+  // Said while typing, so nobody writes a long message that is then refused.
+  const problem = text.trim() && !user.isAdmin ? messageBlock(text, together) : null;
+
   const send = async (e: FormEvent) => {
     e.preventDefault();
     if (current && (await toast(sendMessage(current.id, text)))) setText("");
@@ -100,7 +108,10 @@ export default function Messages() {
           ) : (
             <>
               <div className="flex items-center justify-between border-b border-line px-4 py-3">
-                <div><p className="font-semibold">{other(current)?.name}</p><p className="text-xs text-muted">{current.context}</p></div>
+                <div className="min-w-0">
+                  <p className="font-semibold">{them ? (them.isFreelancer ? <Link className="hover:underline" href={`/freelancers/${them.username}`}>{them.name}</Link> : them.name) : "No longer on Mylance"} {them && <span className="text-xs font-normal text-muted">@{them.username} · joined {new Date(them.createdAt).toLocaleDateString(undefined, { month: "long", year: "numeric" })}</span>}</p>
+                  {current.context && <p className="truncate text-xs text-muted">About: {current.context}</p>}
+                </div>
                 <button className="btn-secondary md:hidden" onClick={() => setSel(null)}>Back</button>
               </div>
               <div className="flex flex-wrap items-center gap-3 border-b border-line px-4 py-2 text-xs">
@@ -109,6 +120,10 @@ export default function Messages() {
                   <select value={target} onChange={(e) => { setTarget(e.target.value); savePref("translateTo", e.target.value); }} className="input w-auto py-1 text-xs">{LANGUAGES.map(([c, n]) => <option key={c} value={c}>{n}</option>)}</select>
                 </label>
                 {!canTranslate && <span className="text-muted">Translation needs a browser with built-in translation (e.g. recent Chrome).</span>}
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-2 text-xs text-muted">
+                <p className="flex min-w-0 flex-1 basis-64 items-start gap-2"><ShieldCheck size={14} className="mt-0.5 shrink-0 text-success" aria-hidden /><span>Pay only on Mylance, and never share a code or password. <Link className="text-accent hover:underline" href="/trust-and-safety#scams">How to spot a scam</Link></span></p>
+                {them && <PersonSafety key={them.id} userId={them.id} name={them.name} conversationId={current.id} compact />}
               </div>
               <div className="flex-1 space-y-3 overflow-y-auto p-4" style={{ maxHeight: "24rem" }}>
                 {current.messages.length === 0 && <p className="text-center text-sm text-muted">Say hello to start the conversation.</p>}
@@ -123,18 +138,20 @@ export default function Messages() {
                         if (t?.error) return <p className="mt-1 text-[10px] text-warning">{t.error}</p>;
                         return canTranslate && !auto ? <button type="button" className="mt-1 text-[10px] underline opacity-80" onClick={() => translate(m.id, m.text)}>Translate</button> : null;
                       })()}
+                      {m.from !== user.id && messageWarning(m.text) && <p role="note" className="mt-2 flex items-start gap-1.5 border-t border-line pt-2 text-xs text-warning"><TriangleAlert size={14} className="mt-0.5 shrink-0" aria-hidden />{messageWarning(m.text)}</p>}
                       <p className="mt-1 text-[10px] opacity-70">{new Date(m.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</p>
                     </div>
                   </div>
                 ))}
                 <div ref={endRef} />
               </div>
-              <form onSubmit={send} className="flex items-center gap-2 border-t border-line p-3">
+              {problem && <p id="msg-problem" role="alert" className="border-t border-line px-4 pt-3 text-sm text-warning">{BLOCKED[problem]}</p>}
+              {isBlocked ? <p className="border-t border-line p-4 text-center text-sm text-muted">You blocked this person. Unblock them to write again.</p> : <form onSubmit={send} className="flex items-center gap-2 border-t border-line p-3">
                 {order && <Link href={`/dashboard/orders/${order.id}`} aria-label="Share files on your order" title="Share files on your order" className="btn-secondary px-3"><Paperclip size={16} aria-hidden /></Link>}
                 <label htmlFor="msg" className="sr-only">Message</label>
-                <input id="msg" value={text} onChange={(e) => setText(e.target.value)} maxLength={4000} placeholder="Write a message" className="input" autoComplete="off" />
-                <button type="submit" className="btn-primary px-4" aria-label="Send"><Send size={16} /></button>
-              </form>
+                <input id="msg" value={text} onChange={(e) => setText(e.target.value)} maxLength={4000} placeholder="Write a message" aria-describedby={problem ? "msg-problem" : undefined} className="input" autoComplete="off" />
+                <button type="submit" disabled={!!problem} className="btn-primary px-4" aria-label="Send"><Send size={16} /></button>
+              </form>}
             </>
           )}
         </section>

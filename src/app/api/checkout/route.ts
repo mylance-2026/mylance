@@ -30,7 +30,7 @@ export async function POST(request: NextRequest) {
   const sb = await serverSupabase();
   const { data: auth } = await sb.auth.getUser();
   if (!auth.user) return fail("Please log in first.", 401);
-  const { data: order } = await sb.from("orders").select("id, client_id, title, status, currency, base_minor, client_fee_minor, client_discount_minor").eq("id", orderId).maybeSingle();
+  const { data: order } = await sb.from("orders").select("id, client_id, title, status, currency, base_minor, client_fee_minor, client_discount_minor, freelancer_id").eq("id", orderId).maybeSingle();
   if (!order || order.client_id !== auth.user.id) return fail("Order not found.", 404);
 
   if (step === "check") {
@@ -40,6 +40,9 @@ export async function POST(request: NextRequest) {
     return finish(pi, order.id);
   }
   if (order.status !== "pending_payment") return fail("This order is already paid or closed.", 409);
+  // A freelancer suspended after the order was placed must not be paid. Row level security hides suspended profiles.
+  const { data: seller, error: sellerError } = await sb.from("profiles").select("id").eq("id", order.freelancer_id).eq("suspended", false).maybeSingle();
+  if (!seller && !sellerError) return fail("This freelancer is no longer on Mylance, so the order can't be paid. You have not been charged.", 409);
 
   const full = Number(order.base_minor) + Number(order.client_fee_minor);
   const discount = Number(order.client_discount_minor);
@@ -84,9 +87,17 @@ export async function POST(request: NextRequest) {
   if (step === "price") return NextResponse.json({ european, full, saved, total, brand: card.brand, last4: card.last4 });
   if (body.total !== total) return fail("The price changed. Please check the total again.", 409);
 
+  // Thieves test stolen card numbers on small orders, so tries are limited (8 an hour, 15 a day).
+  const { data: mayTry, error: tryError } = await adminSupabase().rpc("try_card", { p_user: auth.user.id });
+  if (tryError) return fail("The payment could not go through. Please try again.", 502);
+  if (mayTry !== true) return fail("Too many card tries. Please wait an hour, or pay by bank transfer.", 429);
+
   let refused = "";
   const pi = await stripe<Intent>("payment_intents", {
     amount: total, currency, confirm: true, confirmation_token: token.id, allowed_payment_method_types: { 0: "card" },
+    // Asks the card's bank to check it is really its owner (3D Secure) whenever the card allows it. Usually invisible;
+    // for a card that passed, a later "stolen card" claim is normally the bank's loss, not ours.
+    payment_method_options: { card: { request_three_d_secure: "any" } },
     return_url: back, receipt_email: auth.user.email, description: `Mylance order ${order.id}`,
     metadata: { order_id: order.id, discount_minor: saved, flow: "card" },
   }, `card-${order.id}-${token.id}`).catch((e: unknown) => { refused = e instanceof Error ? e.message : ""; return log(order.id)(e); });

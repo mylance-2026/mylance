@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import type {
-  AuditRec, ContactRec, ConvRec, Db, DisputeRec, FavRec, NotifRec, OrderRec, PaymentRec, PayoutRec,
+  AuditRec, ContactRec, ConvRec, Db, DisputeRec, FavRec, FlagRec, NotifRec, OrderRec, PaymentRec, PayoutRec,
   PortfolioItem, ProjectRec, ProposalRec, ReportRec, ReviewRec, ServiceRec, User,
 } from "../demo/store";
 import type { OrderStatus, Package, Tier } from "../types";
@@ -17,7 +17,7 @@ export interface LiveData { db: Db; loading: boolean; error: string | null }
 
 const EMPTY_DB: Db = {
   ready: false, sessionUserId: null, users: [], services: [], projects: [], proposals: [], orders: [], payments: [],
-  convs: [], notifs: [], reviews: [], favs: [], resets: [], payouts: [], disputes: [], reports: [], audit: [], contacts: [],
+  convs: [], notifs: [], reviews: [], favs: [], resets: [], payouts: [], disputes: [], reports: [], flags: [], blocks: [], audit: [], contacts: [],
   settings: { clientFeeBps: 800, clientDiscountBps: 300, freelancerFeeBps: 500, requireModeration: false, autoCompleteDays: 3 },
 };
 const SERVER: LiveData = { db: EMPTY_DB, loading: true, error: null };
@@ -50,7 +50,7 @@ async function fetchAll(): Promise<Db> {
 
   const [
     profiles, portfolio, services, projects, reviews, settings,
-    proposals, orders, payments, convs, reads, notifs, favs, payouts, disputes, reports, audit, contacts, adminUsers,
+    proposals, orders, payments, convs, reads, notifs, favs, payouts, disputes, reports, audit, contacts, adminUsers, flags, blocks,
   ] = await Promise.all([
     q(sb.from("profiles").select("*")),
     q(sb.from("portfolio_items").select("*").order("created_at")),
@@ -71,6 +71,8 @@ async function fetchAll(): Promise<Db> {
     admin ? q(sb.from("audit_logs").select("*").order("created_at", { ascending: false }).limit(500)) : none,
     admin ? q(sb.from("contact_messages").select("*").order("created_at", { ascending: false })) : none,
     admin ? q(sb.rpc("admin_list_users") as unknown as PromiseLike<{ data: Row[] | null; error: unknown }>) : none,
+    admin ? q(sb.from("safety_flags").select("*").order("created_at", { ascending: false }).limit(300)) : none,
+    me ? q(sb.from("user_blocks").select("blocked_id")) : none,
   ]);
 
   const emails = new Map(adminUsers.map((u) => [u.id as string, u]));
@@ -124,6 +126,7 @@ async function fetchAll(): Promise<Db> {
       events: ((o.order_events ?? []) as Row[]).sort((a, b) => a.created_at.localeCompare(b.created_at)).map((e) => ({ at: e.created_at, text: capital(e.text) })),
       createdAt: o.created_at,
       closedAt: o.closed_at ?? null,
+      terms: o.terms ?? undefined,
       files: ((o.order_files ?? []) as Row[]).sort((a, b) => a.created_at.localeCompare(b.created_at)).map((f) => ({ id: f.id, name: f.name, sizeBytes: Number(f.size_bytes), path: f.path, uploaderId: f.uploader_id, at: f.created_at })),
     })),
     payments: payments.map((p): PaymentRec => ({
@@ -146,7 +149,9 @@ async function fetchAll(): Promise<Db> {
       fxRate: p.fx_rate == null ? undefined : Number(p.fx_rate), provider: p.provider ?? "", providerRef: p.provider_ref ?? "", paidAt: p.paid_at ?? undefined,
     })),
     disputes: disputes.map((d): DisputeRec => ({ id: d.id, orderId: d.order_id, openedBy: d.opened_by, reason: d.reason, status: d.status, resolution: d.resolution, at: d.created_at })),
-    reports: reports.map((r): ReportRec => ({ id: r.id, reporterId: r.reporter_id, serviceId: r.service_id, reason: r.reason, status: r.status, at: r.created_at })),
+    reports: reports.map((r): ReportRec => ({ id: r.id, reporterId: r.reporter_id, serviceId: r.service_id ?? undefined, userId: r.user_id ?? undefined, projectId: r.project_id ?? undefined, reason: r.reason, status: r.status, at: r.created_at, evidence: r.evidence ?? undefined })),
+    flags: flags.map((f): FlagRec => ({ id: f.id, userId: f.user_id, otherId: f.other_id ?? undefined, kind: f.kind, source: f.source, blocked: f.blocked, excerpt: f.excerpt, href: f.href, status: f.status, at: f.created_at })),
+    blocks: blocks.map((b) => b.blocked_id as string),
     audit: audit.map((a): AuditRec => ({ id: String(a.id), at: a.created_at, actor: a.actor_id ?? "system", action: a.action, entity: [a.entity, a.entity_id].filter(Boolean).join(":") })),
     contacts: contacts.map((c): ContactRec => ({ id: c.id, name: c.name, email: c.email, message: c.message, at: c.created_at })),
     settings: {

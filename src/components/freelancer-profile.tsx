@@ -6,6 +6,7 @@ import { isPublic, startConversation } from "@/lib/data";
 import { useSession } from "@/lib/demo/store";
 import { ServiceCard } from "./cards";
 import { Loading } from "./guards";
+import { PersonSafety } from "./person-safety";
 import { FreelancerRating, ReviewList } from "./rating";
 import { workReviews } from "@/lib/domain/ratings";
 import { useResult } from "./toast";
@@ -41,6 +42,7 @@ export function FreelancerProfile({ username }: { username: string }) {
             {f.languages.length > 0 && <span className="inline-flex items-center gap-1"><Languages size={14} aria-hidden />{f.languages.join(", ")}</span>}
             <span className="inline-flex items-center gap-1"><Globe size={14} aria-hidden />{f.level}</span>
             <FreelancerRating id={f.id} />
+            <span>Joined {new Date(f.createdAt).toLocaleDateString(undefined, { month: "long", year: "numeric" })}</span>
             {completed > 0 && <span>{completed} completed order{completed === 1 ? "" : "s"}</span>}
           </p>
         </div>
@@ -80,6 +82,7 @@ export function FreelancerProfile({ username }: { username: string }) {
         <h2 className="mb-4 text-xl font-semibold">Reviews</h2>
         <ReviewList reviews={reviews} empty="No ratings yet. Clients can rate a freelancer once an order is finished." />
       </section>
+      <PersonSafety userId={f.id} name={f.name} compact />
     </div>
   );
 }

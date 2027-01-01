@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Privacy Policy", description: "How M
 export default function Privacy() {
   return (
     <>
-      <PageHeader eyebrow="Legal" icon={ShieldCheck} title="Privacy Policy" subtitle="Last updated 24 December 2026." />
+      <PageHeader eyebrow="Legal" icon={ShieldCheck} title="Privacy Policy" subtitle="Last updated 1 January 2027." />
       <Prose>
         <p>The data controller for Mylance is {OWNER.legalName}, a sole trader registered in {OWNER.country} ({OWNER.registration}). We process personal data under the EU General Data Protection Regulation (GDPR). Contact: <a href={`mailto:${OWNER.email}`}>{OWNER.email}</a>.</p>
         <h2>Data we collect</h2>
@@ -22,6 +22,9 @@ export default function Privacy() {
         <h2>How we use it</h2>
         <p>To run the marketplace, process orders, prevent fraud and abuse, send service notifications and meet legal obligations. We do not sell personal data.</p>
         <p>Legal bases: performing our contract with you (your account, orders and messages), our legitimate interest in keeping the platform safe and improving it, and legal obligations (accounting and tax records).</p>
+        <h2>Protection against scams</h2>
+        <p>An automatic filter checks messages and published texts for signs of a scam, such as payment details, fake Mylance links or requests for a code. A message that breaks the rules is not sent. When the filter sees such a sign, staff can read a short extract (300 characters at most), never the whole conversation. When someone reports you in a conversation, the last 30 messages are sent to staff with the report. Only a person can suspend an account, except when the mailbox of a suspended account signs up again. After six refused messages in a day, sending is paused until the next day. If you think we got it wrong, write to us and a person will look at it.</p>
+        <p>Extracts are deleted after one year. If an account is suspended, we keep a coded fingerprint of its email address so the same person cannot simply sign up again.</p>
         <h2>Cookies and browser storage</h2>
         <p>We only use cookies needed to keep you signed in and the site secure. Your colour theme and display choices are saved in your own browser, not on our servers. We do not use advertising or tracking cookies.</p>
         <h2>Visitor statistics</h2>

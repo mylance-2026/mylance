@@ -56,6 +56,8 @@ export interface OrderRec {
   deliveries: { id: string; notes: string; at: string }[];
   events: { at: string; text: string }[]; createdAt: string;
   files?: OrderFile[];
+  /** What was sold or proposed, copied when the order was made: later edits do not change it. */
+  terms?: { title?: string; description?: string; package?: string; features?: string[]; delivery_days?: number };
   /** When the order was completed, cancelled or refunded. */
   closedAt?: string | null;
 }
@@ -73,7 +75,12 @@ export interface PayoutRec {
   feeMinor?: number; payoutCurrency?: string; payoutAmountMinor?: number; fxRate?: number; provider?: string; providerRef?: string; paidAt?: string;
 }
 export interface DisputeRec { id: string; orderId: string; openedBy: string; reason: string; status: "open" | "resolved"; resolution: string; at: string }
-export interface ReportRec { id: string; reporterId: string; serviceId: string; reason: string; status: "open" | "resolved"; at: string }
+export interface ReportRec { id: string; reporterId: string; serviceId?: string; userId?: string; projectId?: string; reason: string; status: "open" | "resolved"; at: string;
+  /** The last messages of the reported conversation, kept as proof. `mine` = written by the person who reports. */
+  evidence?: { mine: boolean; text: string; at: string }[];
+}
+/** A warning sign for admins. `blocked`: the text was refused, so nobody received it. */
+export interface FlagRec { id: string; userId: string; otherId?: string; kind: string; source: string; blocked: boolean; excerpt: string; href: string; status: "open" | "resolved"; at: string }
 export interface AuditRec { id: string; at: string; actor: string; action: string; entity: string }
 export interface ContactRec { id: string; name: string; email: string; message: string; at: string }
 
@@ -83,13 +90,13 @@ export interface Db {
   users: User[]; services: ServiceRec[]; projects: ProjectRec[]; proposals: ProposalRec[];
   orders: OrderRec[]; payments: PaymentRec[]; convs: ConvRec[]; notifs: NotifRec[]; reviews: ReviewRec[];
   favs: FavRec[]; resets: ResetRec[];
-  payouts: PayoutRec[]; disputes: DisputeRec[]; reports: ReportRec[]; audit: AuditRec[]; contacts: ContactRec[];
+  payouts: PayoutRec[]; disputes: DisputeRec[]; reports: ReportRec[]; flags: FlagRec[]; blocks: string[]; audit: AuditRec[]; contacts: ContactRec[];
   settings: { clientFeeBps: number; clientDiscountBps?: number; clientMinFeeMinor?: number; clientSmallBelowMinor?: number; clientSmallExtraMinor?: number; clientDiscountFromMinor?: number; freelancerFeeBps: number; requireModeration: boolean; autoCompleteDays?: number };
 }
 
 const blank = (ready: boolean): Db => ({
   ready, sessionUserId: null, users: [], services: [], projects: [], proposals: [], orders: [], payments: [],
-  convs: [], notifs: [], reviews: [], favs: [], resets: [], payouts: [], disputes: [], reports: [], audit: [], contacts: [],
+  convs: [], notifs: [], reviews: [], favs: [], resets: [], payouts: [], disputes: [], reports: [], flags: [], blocks: [], audit: [], contacts: [],
   settings: { clientFeeBps: 800, clientDiscountBps: 300, clientMinFeeMinor: 300, clientSmallBelowMinor: 2000, clientSmallExtraMinor: 100, clientDiscountFromMinor: 6000, freelancerFeeBps: 500, requireModeration: false },
 });
 const EMPTY = blank(false);

@@ -10,6 +10,7 @@ import { LIVE } from "@/lib/backend";
 import type { PayoutRec } from "@/lib/demo/store";
 import { FINANCE, METRICS } from "@/lib/admin";
 import { AdminVisitors } from "./admin-visitors";
+import { AdminSafety } from "./admin-safety";
 import { Field } from "./ui";
 import { StatusBadge } from "./cards";
 import { useResult } from "./toast";
@@ -90,6 +91,8 @@ export function AdminView({ slug }: { slug: string }) {
   switch (slug) {
     case "visitors":
       return <AdminVisitors />;
+    case "safety":
+      return <AdminSafety />;
     case "users":
       return <Table title="Users" empty="No users yet." columns={["Name", "Username", "Roles", "Status", "Joined", ""]} rows={db.users.map((u) => [
         u.name, `@${u.username}`, [u.isClient && "client", u.isFreelancer && "freelancer", u.isAdmin && "admin"].filter(Boolean).join(", "),
@@ -116,7 +119,7 @@ export function AdminView({ slug }: { slug: string }) {
         x.status === "open" ? <span key="x" className="flex flex-wrap gap-2">{btn("Complete", () => toast(resolveDispute(x.id, "completed"), "Order completed."))}{btn("Refund", () => toast(resolveDispute(x.id, "refunded"), "Order refunded."))}{btn("Cancel", () => toast(resolveDispute(x.id, "cancelled"), "Order cancelled."), true)}</span> : label(x.resolution),
       ])} />;
     case "reports":
-      return <Table title="Reports" empty="No reports." columns={["Service", "Reporter", "Reason", "Status", ""]} rows={db.reports.map((r) => [db.services.find((s) => s.id === r.serviceId)?.title ?? "—", name(db, r.reporterId), r.reason, <StatusBadge key="s" status={r.status} />, r.status === "open" ? btn("Resolve", () => toast(resolveReport(r.id), "Report resolved.")) : ""])} />;
+      return <Table title="Reports" empty="No reports." columns={["About", "Reporter", "Reason", "Status", ""]} rows={db.reports.map((r) => [r.userId ? <Link key="p" className="text-accent hover:underline" href="/admin/safety">{name(db, r.userId)}</Link> : db.services.find((s) => s.id === r.serviceId)?.title ?? "—", name(db, r.reporterId), r.reason, <StatusBadge key="s" status={r.status} />, r.status === "open" ? btn("Resolve", () => toast(resolveReport(r.id), "Report resolved.")) : ""])} />;
     case "audit-logs":
       return <Table title="Audit logs" empty="No audit entries." columns={["Time", "Actor", "Action", "Entity"]} rows={db.audit.map((a) => [new Date(a.at).toLocaleString(), name(db, a.actor), a.action, a.entity])} />;
     case "settings":

@@ -12,6 +12,7 @@ import { label, money } from "@/lib/format";
 import { EmptyState, Field } from "./ui";
 import { FeePreview, FeeRules } from "./fee-choice";
 import { Loading } from "./guards";
+import { PersonSafety } from "./person-safety";
 import { StatusBadge } from "./cards";
 import { useResult } from "./toast";
 
@@ -109,9 +110,15 @@ export function ProjectDetail({ id }: { id: string }) {
       <div>
         <h1 className="page-title">{p.title}</h1>
         <p className="mt-3 flex flex-wrap items-center gap-2 text-sm text-muted"><StatusBadge status={p.status} /> {label(p.budgetType)} · {money(p.minMinor, p.currency)} – {money(p.maxMinor, p.currency)}{p.deadline ? ` · due ${p.deadline}` : ""}</p>
-        <p className="mt-1 text-sm text-muted">Posted by {owner?.name}</p>
+        <p className="mt-1 text-sm text-muted">Posted by {owner?.name}{owner && ` · joined ${new Date(owner.createdAt).toLocaleDateString(undefined, { month: "long", year: "numeric" })}`}</p>
         <p className="mt-6 whitespace-pre-line leading-7 text-muted">{p.description}</p>
         <ul className="mt-6 flex flex-wrap gap-2">{p.skills.map((k) => <li key={k} className="glossy-pill px-3 py-1 text-xs">{k}</li>)}</ul>
+        {user && !isOwner && owner && (
+          <div className="mt-8 space-y-3 text-sm text-muted">
+            <p>A real client never asks you to pay first, to work for free as a test, or to be paid outside Mylance. Start only when your order says it is paid.</p>
+            <PersonSafety userId={owner.id} name={owner.name} projectId={p.id} block={false} compact />
+          </div>
+        )}
       </div>
       <div>
         {isOwner ? (
