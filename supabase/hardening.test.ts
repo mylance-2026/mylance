@@ -457,6 +457,9 @@ describe("before the opening", () => {
     await as("chief"); await q("select admin_moderate_service($1,'approved')", [id]);
     await as("fred"); await save(id, null, packages, "Changed after rejection");
     expect((await svc(slug)).moderation).toBe("approved");
+    for (let i = 0; i < 5; i++) { await as("fred"); await save(id, "paused", packages, `Changed ${i} times now`); await as("fred"); await save(id, "published", packages, `Changed ${i} times now`); }
+    await root();
+    expect(await q("select 1 from admin_alerts where body = 'Service ' || $1", [id])).toHaveLength(3);
     await root();
     await q("update platform_settings set value = '{\"require\":false}' where key = 'moderation'");
   });

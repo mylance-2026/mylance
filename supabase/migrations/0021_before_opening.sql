@@ -110,8 +110,8 @@ create function alert_admin_service() returns trigger language plpgsql security 
 begin
   if new.status = 'published' and new.moderation = 'pending'
      and (tg_op = 'INSERT' or old.status <> 'published' or old.moderation <> 'pending')
-     -- Publishing and pausing again and again is one alert a day, not a flood.
-     and not exists (select 1 from admin_alerts a where a.body = 'Service ' || new.id and a.created_at > now() - interval '1 day' and a.emailed_at is null) then
+     -- Publishing and pausing again and again gives at most three alerts a day, not a flood.
+     and (select count(*) from admin_alerts a where a.body = 'Service ' || new.id and a.created_at > now() - interval '1 day') < 3 then
     perform _alert_admin('A service waits for your approval: "' || new.title || '"', 'Service ' || new.id, '/admin/services');
   end if;
   return null;
