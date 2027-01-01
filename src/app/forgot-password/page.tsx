@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
-import { AuthBackdrop } from "@/components/auth-form";
+import { AuthShell } from "@/components/auth-shell";
 import { ForgotForm } from "@/components/reset-forms";
+import Link from "next/link";
 
 export const metadata: Metadata = { title: "Reset password", robots: { index: false } };
 
 export default function Forgot() {
   return (
-    <div className="relative isolate mx-auto grid min-h-[calc(100svh-9rem)] max-w-md content-center px-4 py-14">
-      <AuthBackdrop />
-      <h1 className="rise page-title"><span className="text-gradient">Reset your password</span></h1>
-      <p className="rise mt-2 text-sm text-muted" style={{ ["--d" as string]: 1 }}>Enter your email and we will send a reset link.</p>
+    <AuthShell title="Forgot it? No problem." text="We send you a link and you choose a new password.">
+      <h2 className="text-center text-2xl font-bold tracking-tight">Reset your password</h2>
       <ForgotForm />
-    </div>
+      <p className="mt-5 text-center text-sm"><Link href="/login" className="text-accent hover:underline">Back to log in</Link></p>
+    </AuthShell>
   );
 }

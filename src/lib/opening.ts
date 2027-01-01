@@ -10,8 +10,8 @@ export const INSTAGRAM = { url: "https://www.instagram.com/mylance.fr/", handle:
 export const OWNER_LOGIN = "/owner";
 
 const OPEN_PAGES = new Set(["/", OWNER_LOGIN, "/terms", "/privacy", "/community-guidelines", "/legal-notice"]);
-/** Called by Stripe, by scheduled jobs in the database and by the visitor counter. Each does its own checks. */
-const OPEN_APIS = new Set(["/api/stripe/webhook", "/api/notify", "/api/order-files/cleanup", "/api/stats"]);
+/** Called by Stripe, by scheduled jobs in the database, by the visitor counter and by someone logging in without their phone. Each does its own checks. */
+const OPEN_APIS = new Set(["/api/stripe/webhook", "/api/notify", "/api/order-files/cleanup", "/api/stats", "/api/two-step"]);
 
 /** What everyone may open while the site is closed. Anything not listed is for admins only. */
 export function openToAll(path: string): boolean {

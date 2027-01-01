@@ -4,7 +4,7 @@ import { FOOTER } from "./site";
 
 describe("opening soon", () => {
   it("keeps the homepage, legal pages and background calls open", () => {
-    const open = ["/", "/owner", "/owner/", ...FOOTER.Legal.map((l) => l.href), "/api/stripe/webhook", "/api/notify", "/api/order-files/cleanup", "/api/stats", "/opengraph-image-abc123"];
+    const open = ["/", "/owner", "/owner/", ...FOOTER.Legal.map((l) => l.href), "/api/stripe/webhook", "/api/notify", "/api/order-files/cleanup", "/api/stats", "/api/two-step", "/opengraph-image-abc123"];
     expect(open.filter((p) => !openToAll(p))).toEqual([]);
   });
   it("closes everything else", () => {

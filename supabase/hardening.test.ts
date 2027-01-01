@@ -351,3 +351,27 @@ describe("client fee discount and minimum", () => {
     await fails(q("select admin_update_settings(0, 0, false, 0, 0, 0, 0)"), /./);
   });
 });
+
+describe("recovery codes for two-step login", () => {
+  const check = async (who: string, hash: string) => (await q<{ r: string }>("select check_recovery_code($1, $2) r", [U[who], hash]))[0].r;
+  it("lock after five wrong tries, even for the right code", async () => {
+    await addUser("codes"); await addUser("nocodes");
+    await q("insert into recovery_codes (user_id, hashes) values ($1, '{aa,bb}')", [U.codes]);
+    expect(await check("nocodes", "aa")).toBe("none");
+    expect([await check("codes", "x"), await check("codes", "x"), await check("codes", "bb")]).toEqual(["wrong", "wrong", "ok"]);
+    const tries = []; for (let i = 0; i < 5; i++) tries.push(await check("codes", "x"));
+    expect(tries).toEqual(["wrong", "wrong", "wrong", "wrong", "locked"]);
+    expect(await check("codes", "aa")).toBe("locked");
+    await q("update recovery_codes set locked_until = now() - interval '1 second'");
+    expect(await check("codes", "aa")).toBe("ok");
+  });
+  it("cannot be read, changed or guessed from a browser, not even one's own", async () => {
+    for (const who of ["codes", null]) {
+      await as(who);
+      await fails(q("select * from recovery_codes"), /permission denied/);
+      await fails(q("insert into recovery_codes (user_id, hashes) values ($1, '{zz}')", [U.nocodes]), /permission denied/);
+      await fails(q("select check_recovery_code($1, 'aa')", [U.codes]), /permission denied/);
+    }
+    await root();
+  });
+});

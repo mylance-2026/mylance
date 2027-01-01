@@ -8,7 +8,7 @@ import { GoHomeWhenSignedIn, HomeReviews } from "@/components/home-feed";
 import { SectionTitle } from "@/components/ui";
 import { ThemeDots } from "@/components/look-panel";
 import { FAQ } from "@/lib/home-content";
-import { HeroOrbit } from "@/components/scene";
+import { HeroOrbit, PanelBackdrop } from "@/components/scene";
 import { InstagramLink } from "@/components/instagram";
 import { INSTAGRAM, OPENING_SOON } from "@/lib/opening";
 import { hasContent } from "@/lib/server/public-data";
@@ -44,8 +44,7 @@ export default async function Home() {
       {/* The welcome panel: the slogan, the two ways in and the visitor's own colours */}
       <section className={`${WRAP} pt-4 md:pt-6`} aria-labelledby="welcome">
         <div className="welcome-panel relative isolate overflow-hidden rounded-4xl px-6 pb-8 pt-9 text-white sm:px-10 md:py-12 lg:px-14 xl:px-16">
-          <div aria-hidden className="absolute inset-y-0 left-0 -z-10 w-[200%] bg-[linear-gradient(110deg,var(--deep),var(--primary),var(--primary-hover),var(--deep),var(--primary),var(--primary-hover),var(--deep))] [animation:band-slide_24s_linear_infinite]" />
-          <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_left,rgba(255,255,255,0.25),transparent_60%)]" />
+          <PanelBackdrop />
           <div className="grid items-center gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
             <div className="min-w-0">
               {OPENING_SOON && <p className="mb-5 inline-flex items-center gap-2.5 rounded-full border border-white/40 bg-white/15 px-4 py-1.5 text-sm font-semibold sm:text-base"><span aria-hidden className="h-2 w-2 rounded-full bg-white motion-safe:animate-pulse" />Opening soon</p>}

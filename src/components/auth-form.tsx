@@ -2,38 +2,17 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type FormEvent, type PointerEvent, type ReactNode } from "react";
-import { ArrowRight, Eye, EyeOff, Globe2, Lock, Mail, MailCheck, ShieldCheck, Sparkles, User } from "lucide-react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { ArrowRight, Eye, EyeOff, Lock, Mail, MailCheck, User } from "lucide-react";
 import { logIn, MIN_PASSWORD, resendConfirmation, signUp, type Role } from "@/lib/auth";
 import { safeNext } from "@/lib/backend";
 import { useSession } from "@/lib/demo/store";
 import { useQueryParam } from "@/lib/use-query";
-import { LogoMark } from "./logo";
+import { AuthShell } from "./auth-shell";
 import { useResult } from "./toast";
 
 const nextParam = () => new URLSearchParams(location.search).get("next");
 type Mode = "login" | "signup";
-
-/** Slow glowing shapes behind the glass, so the blur has colour to pick up. */
-export function AuthBackdrop() {
-  return (
-    <div aria-hidden className="auth-orbs">
-      <span className="auth-orb auth-orb-1" />
-      <span className="auth-orb auth-orb-2" />
-      <span className="auth-orb auth-orb-3" />
-    </div>
-  );
-}
-
-/** A frosted-glass panel whose highlight follows the pointer (CSS variables only, no re-render). */
-export function GlassPanel({ children, className = "" }: { children: ReactNode; className?: string }) {
-  const move = (e: PointerEvent<HTMLDivElement>) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
-    e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
-  };
-  return <div onPointerMove={move} className={`liquid-glass ${className}`}>{children}</div>;
-}
 
 function strength(pw: string) {
   let s = 0;
@@ -113,48 +92,15 @@ export function AuthForm({ mode: initial, loginOnly = false }: { mode: Mode; log
   const roleIndex = ROLES.findIndex(([v]) => v === role);
 
   return (
-    <section className="relative isolate mx-auto grid min-h-[calc(100svh-9rem)] max-w-6xl items-center gap-10 px-4 py-10 md:py-16 lg:grid-cols-[1.1fr_1fr] lg:gap-20 xl:gap-24">
-      <AuthBackdrop />
-
-      {/* left: welcome */}
-      <div className="hidden lg:block">
-        <span className="eyebrow rise" style={{ ["--d" as string]: 0 }}><Sparkles size={13} aria-hidden /> Mylance</span>
-        <h1 key={mode} className="swap mt-5 text-5xl font-bold leading-[1.05] tracking-tight lg:text-6xl">
-          {signup ? <>Start something<br /><span className="text-gradient">worth doing.</span></> : <>Welcome<br /><span className="text-gradient">back.</span></>}
-        </h1>
-        <p className="rise mt-5 max-w-md text-lg text-muted" style={{ ["--d" as string]: 2 }}>
-          {signup ? "Hire skilled freelancers from India, or offer your own services to clients around the world." : "Pick up your orders, messages and projects where you left them."}
-        </p>
-        <ul className="mt-10 space-y-3">
-          {[
-            [ShieldCheck, "Secure card payments are coming soon"],
-            [Globe2, "Clients pay in their currency, freelancers are paid in theirs"],
-            [Sparkles, "Clear fees, shown before you pay"],
-          ].map(([Icon, text], i) => {
-            const I = Icon as typeof ShieldCheck;
-            return (
-              <li key={i} className="rise" style={{ ["--d" as string]: 3 + i }}>
-                <div className="float-chip liquid-glass inline-flex items-center gap-3 rounded-2xl px-4 py-3 text-sm" style={{ ["--d" as string]: i }}>
-                  <span className="grid h-8 w-8 place-items-center rounded-xl bg-primary/20 text-accent ring-1 ring-accent/30"><I size={16} aria-hidden /></span>
-                  {text as string}
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
-
-      {/* right: the form */}
-      <div className="pop-in mx-auto w-full max-w-md">
-        <GlassPanel className="p-6 sm:p-8">
+    <AuthShell
+      title={signup ? "Start something worth doing." : "Welcome back."}
+      text={signup ? "Find skilled people for your work, or find work for your skills." : "Your orders, messages and projects are where you left them."}
+    >
+      {sentTo ? <CheckEmail email={sentTo} /> : (
           <div className={shake ? "shake" : undefined} onAnimationEnd={(e) => { if (e.animationName === "shake") setShake(false); }}>
-            <div className="flex flex-col items-center text-center">
-              <LogoMark className="h-11" priority />
-              <h2 key={mode} className="swap mt-4 text-2xl font-semibold tracking-tight">{signup ? "Create your account" : "Log in to Mylance"}</h2>
-              <p key={`${mode}-sub`} className="swap mt-1 text-sm text-muted">{signup ? "It takes less than a minute." : "Good to see you again."}</p>
-            </div>
+            <h2 key={mode} className="swap text-center text-2xl font-bold tracking-tight">{signup ? "Create your account" : "Log in to Mylance"}</h2>
 
-            {!loginOnly && <div className="segmented mt-6" style={{ ["--n" as string]: 2, ["--i" as string]: signup ? 1 : 0 }} role="group" aria-label="Log in or sign up">
+            {!loginOnly && <div className="segmented mt-5" style={{ ["--n" as string]: 2, ["--i" as string]: signup ? 1 : 0 }} role="group" aria-label="Log in or sign up">
               <span className="segmented-thumb" aria-hidden />
               <button type="button" aria-pressed={!signup} onClick={() => switchTo("login")}>Log in</button>
               <button type="button" aria-pressed={signup} onClick={() => switchTo("signup")}>Sign up</button>
@@ -238,11 +184,8 @@ export function AuthForm({ mode: initial, loginOnly = false }: { mode: Mode; log
               </div>
             </form>
           </div>
-        </GlassPanel>
-      </div>
-
-      {sentTo && <CheckEmail email={sentTo} />}
-    </section>
+      )}
+    </AuthShell>
   );
 }
 
@@ -255,16 +198,12 @@ function CheckEmail({ email }: { email: string }) {
     setBusy(false);
   };
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-background/60 px-4 [animation:swap_.4s_ease_both]">
-      <div className="pop-in w-full max-w-md">
-        <GlassPanel className="flex flex-col items-center p-8 text-center">
-          <span className="float-chip grid h-16 w-16 place-items-center rounded-2xl bg-gradient-to-br from-primary/40 to-primary/5 text-accent ring-1 ring-accent/40 shadow-[0_0_40px_-8px_var(--halo)]"><MailCheck size={28} aria-hidden /></span>
-          <h1 className="mt-6 text-2xl font-semibold tracking-tight">Check your email</h1>
-          <p className="mt-3 text-sm text-muted">We sent a confirmation link to <strong className="text-fg">{email}</strong>. Open it to activate your account; it signs you in and takes you to your profile setup.</p>
-          <p className="mt-4 text-xs text-muted">Nothing after a few minutes? Check your spam folder, or send it again.</p>
-          <button type="button" onClick={resend} disabled={busy} className="btn-secondary mt-6">{busy ? <><span className="spinner" aria-hidden /> Sending…</> : "Send the link again"}</button>
-        </GlassPanel>
-      </div>
+    <div className="swap flex flex-col items-center py-4 text-center">
+      <span className="grid h-16 w-16 place-items-center rounded-2xl bg-primary/15 text-accent ring-1 ring-accent/25"><MailCheck size={28} aria-hidden /></span>
+      <h2 className="mt-6 text-2xl font-bold tracking-tight">Check your email</h2>
+      <p className="mt-3 text-sm text-muted">We sent a confirmation link to <strong className="copyable text-fg">{email}</strong>. Open it to activate your account; it signs you in and takes you to your profile setup.</p>
+      <p className="mt-4 text-xs text-muted">Nothing after a few minutes? Check your spam folder, or send it again.</p>
+      <button type="button" onClick={resend} disabled={busy} className="btn-secondary mt-6">{busy ? <><span className="spinner" aria-hidden /> Sending…</> : "Send the link again"}</button>
     </div>
   );
 }

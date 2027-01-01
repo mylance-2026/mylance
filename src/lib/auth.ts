@@ -158,7 +158,8 @@ export async function deleteAccount(): Promise<Res<undefined>> {
 }
 
 // ---------- two-step login (codes from an authenticator app) ----------
-export interface TwoStepSetup { factorId: string; qr: string; secret: string }
+export interface TwoStepSetup { factorId: string; qr: string; secret: string; uri: string }
+export interface RecoveryCodes { codes: string[]; emailed: boolean }
 
 /** "needed" when this account has two-step login on and this session has not passed it yet. */
 export async function twoStepState(): Promise<"off" | "needed" | "passed"> {
@@ -168,30 +169,53 @@ export async function twoStepState(): Promise<"off" | "needed" | "passed"> {
   return data.currentLevel === "aal2" ? "passed" : "needed";
 }
 
+/** Also used to move to a new phone: the old one keeps working until the new one is confirmed. */
 export async function startTwoStep(): Promise<Res<TwoStepSetup>> {
   const mfa = supabase().auth.mfa;
   const { data: list, error: listError } = await mfa.listFactors();
   if (listError) return fail(friendly(listError.message));
   // Clear setups that were started but never finished.
   for (const f of list.all) if (f.status === "unverified") await mfa.unenroll({ factorId: f.id });
-  const { data, error } = await mfa.enroll({ factorType: "totp", issuer: "Mylance", friendlyName: "Authenticator app" });
+  // Names must differ while an old phone is still linked.
+  const { data, error } = await mfa.enroll({ factorType: "totp", issuer: "Mylance", friendlyName: `Authenticator app ${new Date().toISOString()}` });
   if (error) return fail(friendly(error.message));
-  return ok({ factorId: data.id, qr: data.totp.qr_code, secret: data.totp.secret });
+  return ok({ factorId: data.id, qr: data.totp.qr_code, secret: data.totp.secret, uri: data.totp.uri });
 }
 
-/** Checks a 6-digit code; on success the session counts as fully signed in. */
+/** Checks a 6-digit code; on success the session counts as fully signed in. With factorId, that phone becomes the only one. */
 export async function confirmTwoStep(code: string, factorId?: string): Promise<Res<undefined>> {
   const digits = code.replace(/\s/g, "");
   if (!/^\d{6}$/.test(digits)) return fail("Enter the 6-digit code from your app.");
   const mfa = supabase().auth.mfa;
-  let id = factorId;
-  if (!id) {
-    const { data } = await mfa.listFactors();
-    id = data?.totp[0]?.id;
-  }
+  const { data: list } = await mfa.listFactors();
+  const id = factorId ?? list?.totp[0]?.id;
   if (!id) return fail("Two-step login is not set up on this account.");
   const { error } = await mfa.challengeAndVerify({ factorId: id, code: digits });
   if (error) return fail(/invalid|expired/i.test(error.message) ? "That code is not right. Wait for the next one and try again." : friendly(error.message));
+  if (factorId)
+    for (const f of list?.totp ?? []) if (f.id !== factorId) {
+      const r = await mfa.unenroll({ factorId: f.id });
+      if (r.error) return fail("Your new phone works, but the old one could not be removed. Turn two-step login off and on again.");
+    }
+  return ok(undefined);
+}
+
+async function recovery<T>(body?: { action: "new" | "saved" | "use" | "off"; code?: string }): Promise<Res<T>> {
+  const res = await fetch("/api/two-step", body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : undefined).catch(() => null);
+  const data = (await res?.json().catch(() => null)) as (T & { error?: string }) | null;
+  return res?.ok && data ? ok(data) : fail(data?.error ?? "Something went wrong. Please try again.");
+}
+
+export const recoveryStatus = () => recovery<{ made: boolean; saved: boolean }>();
+/** A fresh set, emailed too. The old set stops working. */
+export const newRecoveryCodes = () => recovery<RecoveryCodes>({ action: "new" });
+export const recoveryCodesSaved = () => recovery<{ ok: true }>({ action: "saved" });
+
+/** The way in without the phone. It switches two-step login off, so the person can link a new phone. */
+export async function enterRecoveryCode(code: string): Promise<Res<undefined>> {
+  const r = await recovery<{ ok: true }>({ action: "use", code });
+  if (!r.ok) return r;
+  await supabase().auth.refreshSession();
   return ok(undefined);
 }
 
@@ -204,5 +228,6 @@ export async function stopTwoStep(): Promise<Res<undefined>> {
     if (r.error) return fail(friendly(r.error.message));
   }
   await supabase().auth.refreshSession();
+  await recovery({ action: "off" });
   return ok(undefined);
 }

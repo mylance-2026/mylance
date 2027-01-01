@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
-import { AuthBackdrop } from "@/components/auth-form";
+import { AuthShell } from "@/components/auth-shell";
 import { ResetForm } from "@/components/reset-forms";
 
 export const metadata: Metadata = { title: "Choose a new password", robots: { index: false } };
 
 export default function Reset() {
   return (
-    <div className="relative isolate mx-auto grid min-h-[calc(100svh-9rem)] max-w-md content-center px-4 py-14">
-      <AuthBackdrop />
-      <h1 className="rise page-title"><span className="text-gradient">Choose a new password</span></h1>
+    <AuthShell title="Almost done." text="Pick a password you do not use anywhere else.">
+      <h2 className="text-center text-2xl font-bold tracking-tight">Choose a new password</h2>
       <ResetForm />
-    </div>
+    </AuthShell>
   );
 }

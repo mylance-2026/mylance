@@ -79,3 +79,13 @@ export function HeroOrbit() {
     </div>
   );
 }
+
+/** The moving colours behind the big coloured panels (front page, login). */
+export function PanelBackdrop() {
+  return (
+    <>
+        <div aria-hidden className="absolute inset-y-0 left-0 -z-10 w-[200%] bg-[linear-gradient(110deg,var(--deep),var(--primary),var(--primary-hover),var(--deep),var(--primary),var(--primary-hover),var(--deep))] [animation:band-slide_24s_linear_infinite]" />
+        <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_left,rgba(255,255,255,0.25),transparent_60%)]" />
+    </>
+  );
+}
