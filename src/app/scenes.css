@@ -28,13 +28,33 @@
 /* the big welcome panel: its rings and light are white, whatever the theme */
 .welcome-panel .hero-scene { --g1: #fff; --g2: #fff; --g3: #fff; --blob: 0.75; }
 
-/* login, sign-up and the other account steps: a still panel where a single light moves */
-.auth-panel { background: radial-gradient(ellipse 70% 90% at 0% 0%, rgba(255,255,255,0.2), transparent 65%), linear-gradient(115deg, var(--primary), var(--primary-hover) 45%, var(--deep)); }
-.auth-circle { width: clamp(12.5rem, calc(100svh - 29.5rem), 23rem); }
-.auth-light { background: conic-gradient(transparent 66%, #fff); animation: orbit 16s linear infinite; will-change: transform;
-  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2px), #000 calc(100% - 1px), transparent);
-          mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2px), #000 calc(100% - 1px), transparent); }
-.auth-card .glass-field input:not(:focus) { box-shadow: none; background: color-mix(in srgb, var(--primary) 5%, transparent); border-color: color-mix(in srgb, var(--primary) 16%, transparent); }
+/* login, sign-up and the other account steps: a night sky in the theme's colours, the globe (globe.tsx)
+   rising from the bottom edge, and a card with a light running round its rim */
+.auth-panel {
+  --text-primary: #f6f8ff; --text-secondary: #b4bcd6; --background: #070a1c; --surface: #10142e; --surface-elevated: #252b52;
+  --accent: color-mix(in srgb, var(--g1) 45%, #fff);
+  --globe-dot: #b9c8ff; --globe-from: #5b8cff; --globe-to: #7ff0ff;
+  --globe-r: 0.56; --globe-x: 0.34; --globe-show: 14.5; /* radius and centre as parts of the width; rem showing above the bottom edge */
+  background: radial-gradient(60% 80% at 100% 0%, color-mix(in srgb, var(--g3) 42%, transparent), transparent 70%),
+    radial-gradient(50% 70% at 0% 0%, color-mix(in srgb, var(--g2) 45%, transparent), transparent 70%), #060818;
+}
+.globe { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.globe canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.globe-glow { position: absolute; left: calc(var(--globe-x) * 100%); top: calc(100% - var(--globe-show) * 1rem); width: calc(var(--globe-r) * 200%); aspect-ratio: 1; translate: -50% 0; border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, #070a20 55%, color-mix(in srgb, var(--g2) 45%, #070a20) 100%);
+  box-shadow: 0 -1px 2px #dfe8ff, 0 -4px 24px color-mix(in srgb, var(--g1) 75%, #fff), 0 -12px 90px 10px color-mix(in srgb, var(--g1) 65%, transparent), inset 0 10px 50px color-mix(in srgb, var(--g1) 60%, transparent); }
+.auth-logo { box-shadow: 0 0 0 1px rgba(255,255,255,0.4), 0 0 44px color-mix(in srgb, var(--g1) 80%, transparent); }
+.auth-title { background: linear-gradient(100deg, #fff 30%, color-mix(in srgb, var(--g1) 45%, #fff) 70%, color-mix(in srgb, var(--g3) 50%, #fff)); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: 0.08em; }
+.auth-card { background: rgba(255,255,255,0.16); box-shadow: 0 30px 80px -20px #000, 0 0 90px -20px color-mix(in srgb, var(--g2) 90%, transparent); }
+.auth-card-in { background: linear-gradient(160deg, #1a1f45, #0c1028 65%); }
+.auth-rim { position: absolute; z-index: -1; left: 50%; top: 50%; width: 150%; aspect-ratio: 1; margin: -75% 0 0 -75%; animation: orbit 7s linear infinite; will-change: transform;
+  background: conic-gradient(transparent 0 30%, var(--globe-from) 42%, var(--globe-to) 49%, transparent 50% 80%, color-mix(in srgb, var(--g3) 80%, #fff) 99%, transparent); }
+.auth-card .glass-field input:not(:focus) { box-shadow: none; background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.16); }
+.auth-card .btn-primary { box-shadow: inset 0 0 0 1px rgba(255,255,255,0.18), 0 10px 34px -8px color-mix(in srgb, var(--g1) 80%, transparent); }
+@media (min-width: 1024px) and (min-height: 820px) { .auth-panel { --globe-show: 22; } }
+@media (max-height: 819px) { .auth-logo { display: none; } }
+html[data-theme="paper"]:not([data-accent]) .auth-card .btn-primary { background-color: #fff; color: #09090b; }
+@media (max-width: 1023px) { .auth-panel { --globe-r: 0.85; --globe-x: 0.5; --globe-show: 13; padding-bottom: 8rem; } }
 
 /* behind a big coloured panel the page background stays still: moving both halves the frame rate */
 body:has(.welcome-panel) .scene :is(.orbit-turn, .orbit-token) { animation: none; will-change: auto; }
