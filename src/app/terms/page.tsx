@@ -22,7 +22,7 @@ export default function Terms() {
         <h2>3. Orders, fees and payments</h2>
         <ul>
           <li>The price, any client fee and the total are shown before you pay. Fees are recorded with each order and do not change after the order is placed.</li>
-          <li>The client service fee is 8% of the price. It is reduced to 5% when the client pays with a card issued in the European Economic Area or by euro bank transfer. The standard fee is at least €5; the reduced fee is at least €3, or €4 when the price is under €20. The exact total is shown before the payment is confirmed.</li>
+          <li>The client service fee is 8% of the price. It is reduced to 5% when the price is €60 or more and the client pays with a card issued in the European Economic Area or by euro bank transfer. The fee is never less than €3, or €4 when the price is under €20. The exact total is shown before the payment is confirmed.</li>
           <li>Freelancers see the platform fee deducted from their earnings before they accept work.</li>
           <li>Payments are processed by a third-party payment provider. Mylance does not store card details. Card payments are being switched on; until then, orders cannot be paid on the site.</li>
           <li>Prices are set in euros (EUR). Amounts shown in another currency are estimates. You pay in euros; if your account uses another currency, your bank converts the payment and may charge for it.</li>

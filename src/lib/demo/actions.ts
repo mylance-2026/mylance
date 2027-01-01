@@ -188,7 +188,7 @@ function createOrder(d: Db, p: { clientId: string; freelancerId: string; title: 
     id: uid(), clientId: p.clientId, freelancerId: p.freelancerId, title: p.title, serviceId: p.serviceId, tier: p.tier,
     proposalId: p.proposalId, projectId: p.projectId, status: "pending_payment", currency: p.currency, baseMinor: p.baseMinor,
     clientFeeBps: f.clientFeeBps, freelancerFeeBps: f.freelancerFeeBps, clientFeeMinor: Number(f.clientFee), freelancerFeeMinor: Number(f.freelancerFee),
-    clientDiscountBps: d.settings.clientDiscountBps ?? 0, clientDiscountMinor: fees.full - fees.low,
+    clientDiscountBps: fees.discountBps, clientDiscountMinor: fees.full - fees.low,
     requirements: p.requirements, deadline: new Date(Date.now() + p.days * 86400000).toISOString().slice(0, 10),
     revisionsAllowed: p.revisions, revisionsUsed: 0, deliveries: [], events: [], createdAt: now(),
   };
@@ -453,16 +453,16 @@ export function setSuspended(userId: string, suspended: boolean) {
     log(d, me!.id, suspended ? "user.suspend" : "user.restore", userId);
   });
 }
-export function updateSettings(clientFeeBps: number, freelancerFeeBps: number, requireModeration: boolean, clientDiscountBps?: number, clientMinFeeMinor?: number, small?: { belowMinor: number; extraMinor: number; fullMinMinor: number }) {
+export function updateSettings(clientFeeBps: number, freelancerFeeBps: number, requireModeration: boolean, clientDiscountBps?: number, clientMinFeeMinor?: number, small?: { belowMinor: number; extraMinor: number; discountFromMinor: number }) {
   return run((d, me) => {
     if (!me!.isAdmin) throw new Error("Admins only.");
     for (const v of [clientFeeBps, freelancerFeeBps]) if (!Number.isInteger(v) || v < 0 || v > 10000) throw new Error("Fee must be between 0% and 100%.");
     const discount = clientDiscountBps ?? d.settings.clientDiscountBps ?? 0;
     if (!Number.isInteger(discount) || discount < 0 || discount > clientFeeBps) throw new Error("The discount cannot be more than the client fee.");
     const min = clientMinFeeMinor ?? d.settings.clientMinFeeMinor ?? 0;
-    const below = small?.belowMinor ?? d.settings.clientSmallBelowMinor ?? 0, extra = small?.extraMinor ?? d.settings.clientSmallExtraMinor ?? 0, fullMin = small?.fullMinMinor ?? d.settings.clientFullMinFeeMinor ?? 0;
-    if ([min, below, extra, fullMin].some((v) => !Number.isInteger(v) || v < 0 || v > 100000)) throw new Error("Enter a valid minimum fee.");
-    d.settings = { clientFeeBps, clientDiscountBps: discount, clientMinFeeMinor: min, clientSmallBelowMinor: below, clientSmallExtraMinor: extra, clientFullMinFeeMinor: fullMin, freelancerFeeBps, requireModeration };
+    const below = small?.belowMinor ?? d.settings.clientSmallBelowMinor ?? 0, extra = small?.extraMinor ?? d.settings.clientSmallExtraMinor ?? 0, discountFrom = small?.discountFromMinor ?? d.settings.clientDiscountFromMinor ?? 0;
+    if ([min, below, extra, discountFrom].some((v) => !Number.isInteger(v) || v < 0 || v > 100000)) throw new Error("Enter a valid minimum fee.");
+    d.settings = { clientFeeBps, clientDiscountBps: discount, clientMinFeeMinor: min, clientSmallBelowMinor: below, clientSmallExtraMinor: extra, clientDiscountFromMinor: discountFrom, freelancerFeeBps, requireModeration };
     log(d, me!.id, "settings.update", `fees ${clientFeeBps}/${freelancerFeeBps} bps, moderation ${requireModeration}`);
   });
 }

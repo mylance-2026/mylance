@@ -28,18 +28,26 @@ export function FeeChoice({ low, full }: { low: Side; full: Side }) {
   );
 }
 
-/** The same two totals for a price the client is considering, or for a budget from the lowest to the highest price. */
+/** What a client would pay for a price they are considering, or for a budget from the lowest to the highest price. */
 export function FeePreview({ prices, currency }: { prices: number[]; currency: string }) {
   const { db } = useSession();
-  const s = db.settings, lowBps = s.clientFeeBps - (s.clientDiscountBps ?? 0);
+  const s = db.settings;
   const range = (f: (price: number) => number) => [...new Set(prices.map((p) => money(f(p), currency)))].join(" to ");
-  const rates = (f: (price: number) => string) => [...new Set(prices.map(f))].join(" or ");
-  const fee = (p: number) => clientFees(p, s);
+  const side = (key: "low" | "full"): Side => ({
+    total: range((p) => p + clientFees(p, s)[key]),
+    fee: range((p) => clientFees(p, s)[key]),
+    rate: [...new Set(prices.map((p) => { const f = clientFees(p, s); return feeRate(p, f[key], s.clientFeeBps - (key === "low" ? f.discountBps : 0)); }))].join(" or "),
+  });
+  if (prices.some((p) => { const f = clientFees(p, s); return f.full > f.low; })) return <FeeChoice low={side("low")} full={side("full")} />;
+  const from = s.clientDiscountFromMinor ?? 0, one = side("full");
   return (
-    <FeeChoice
-      low={{ total: range((p) => p + fee(p).low), fee: range((p) => fee(p).low), rate: rates((p) => feeRate(p, fee(p).low, lowBps)) }}
-      full={{ total: range((p) => p + fee(p).full), fee: range((p) => fee(p).full), rate: rates((p) => feeRate(p, fee(p).full, s.clientFeeBps)) }}
-    />
+    <div className="text-sm">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 rounded-2xl border border-primary p-3">
+        <p><span className="block font-medium">Any card or bank transfer</span><span className="text-muted">Service fee {one.fee} ({one.rate})</span></p>
+        <strong className="text-base">{one.total}</strong>
+      </div>
+      {from > 0 && (s.clientDiscountBps ?? 0) > 0 && <p className="mt-2 text-xs text-muted">From {money(from, currency)}, the fee is {(s.clientFeeBps - (s.clientDiscountBps ?? 0)) / 100}% with a European card or a euro bank transfer.</p>}
+    </div>
   );
 }
 
@@ -47,11 +55,12 @@ export function FeePreview({ prices, currency }: { prices: number[]; currency: s
 export function FeeRules({ currency }: { currency: string }) {
   const { db } = useSession();
   const s = db.settings, m = (v: number) => money(v, currency);
-  const min = s.clientMinFeeMinor ?? 0, small = s.clientSmallBelowMinor ?? 0, extra = s.clientSmallExtraMinor ?? 0, fullMin = s.clientFullMinFeeMinor ?? 0;
+  const min = s.clientMinFeeMinor ?? 0, small = s.clientSmallBelowMinor ?? 0, extra = s.clientSmallExtraMinor ?? 0, from = s.clientDiscountFromMinor ?? 0;
   return (
     <ul className="list-disc space-y-1 pl-5 text-sm text-muted">
-      <li><strong className="text-fg">{(s.clientFeeBps - (s.clientDiscountBps ?? 0)) / 100}%</strong> with a European card or a euro bank transfer{min > 0 && <>, at least {m(min)}{small > 0 && extra > 0 && <> ({m(min + extra)} under {m(small)})</>}</>}.</li>
-      <li><strong className="text-fg">{s.clientFeeBps / 100}%</strong> standard fee with any other card{fullMin > 0 && <>, at least {m(fullMin)}</>}.</li>
+      <li><strong className="text-fg">{(s.clientFeeBps - (s.clientDiscountBps ?? 0)) / 100}%</strong> with a European card or a euro bank transfer{from > 0 && <>, for prices from {m(from)}</>}.</li>
+      <li><strong className="text-fg">{s.clientFeeBps / 100}%</strong> standard fee {from > 0 && <>under {m(from)}, or </>}with any other card.</li>
+      {min > 0 && <li>The fee is at least {m(min)}{small > 0 && extra > 0 && <>, or {m(min + extra)} under {m(small)}</>}.</li>}
       <li>What counts is the bank: a Visa or Mastercard from a European bank is a European card.</li>
     </ul>
   );

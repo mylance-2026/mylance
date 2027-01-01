@@ -88,7 +88,7 @@ export function categoryFaq(name: string): { q: string; a: string }[] {
     },
     {
       q: "How much does it cost?",
-      a: "Freelancers set their own prices. Clients pay a 5% service fee with a European card or a euro bank transfer. With any other card, the standard 8% fee applies. The lower fee is at least €3 (€4 for a price under €20), and the standard fee at least €5. You see the exact total before you pay. There is no subscription and joining is free.",
+      a: "Freelancers set their own prices. Clients pay a 5% service fee on projects of €60 or more with a European card or a euro bank transfer. The standard 8% fee applies to smaller projects and other cards. The fee is at least €3, or €4 for a price under €20. You see the exact total before you pay. There is no subscription and joining is free.",
     },
     {
       q: "Which currency do I pay in?",

@@ -84,13 +84,13 @@ export interface Db {
   orders: OrderRec[]; payments: PaymentRec[]; convs: ConvRec[]; notifs: NotifRec[]; reviews: ReviewRec[];
   favs: FavRec[]; resets: ResetRec[];
   payouts: PayoutRec[]; disputes: DisputeRec[]; reports: ReportRec[]; audit: AuditRec[]; contacts: ContactRec[];
-  settings: { clientFeeBps: number; clientDiscountBps?: number; clientMinFeeMinor?: number; clientSmallBelowMinor?: number; clientSmallExtraMinor?: number; clientFullMinFeeMinor?: number; freelancerFeeBps: number; requireModeration: boolean; autoCompleteDays?: number };
+  settings: { clientFeeBps: number; clientDiscountBps?: number; clientMinFeeMinor?: number; clientSmallBelowMinor?: number; clientSmallExtraMinor?: number; clientDiscountFromMinor?: number; freelancerFeeBps: number; requireModeration: boolean; autoCompleteDays?: number };
 }
 
 const blank = (ready: boolean): Db => ({
   ready, sessionUserId: null, users: [], services: [], projects: [], proposals: [], orders: [], payments: [],
   convs: [], notifs: [], reviews: [], favs: [], resets: [], payouts: [], disputes: [], reports: [], audit: [], contacts: [],
-  settings: { clientFeeBps: 800, clientDiscountBps: 300, clientMinFeeMinor: 300, clientSmallBelowMinor: 2000, clientSmallExtraMinor: 100, clientFullMinFeeMinor: 500, freelancerFeeBps: 500, requireModeration: false },
+  settings: { clientFeeBps: 800, clientDiscountBps: 300, clientMinFeeMinor: 300, clientSmallBelowMinor: 2000, clientSmallExtraMinor: 100, clientDiscountFromMinor: 6000, freelancerFeeBps: 500, requireModeration: false },
 });
 const EMPTY = blank(false);
 

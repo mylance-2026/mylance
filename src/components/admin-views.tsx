@@ -126,7 +126,7 @@ export function AdminView({ slug }: { slug: string }) {
           const c = Math.round(Number(cf ?? db.settings.clientFeeBps / 100) * 100), f = Math.round(Number(ff ?? db.settings.freelancerFeeBps / 100) * 100);
           const disc = Math.round(Number(cd ?? (db.settings.clientDiscountBps ?? 0) / 100) * 100);
           const min = Math.round(Number(mf ?? (db.settings.clientMinFeeMinor ?? 0) / 100) * 100);
-          const small = { belowMinor: Math.round(Number(sb ?? (db.settings.clientSmallBelowMinor ?? 0) / 100) * 100), extraMinor: Math.round(Number(se ?? (db.settings.clientSmallExtraMinor ?? 0) / 100) * 100), fullMinMinor: Math.round(Number(fm ?? (db.settings.clientFullMinFeeMinor ?? 0) / 100) * 100) };
+          const small = { belowMinor: Math.round(Number(sb ?? (db.settings.clientSmallBelowMinor ?? 0) / 100) * 100), extraMinor: Math.round(Number(se ?? (db.settings.clientSmallExtraMinor ?? 0) / 100) * 100), discountFromMinor: Math.round(Number(fm ?? (db.settings.clientDiscountFromMinor ?? 0) / 100) * 100) };
           const dd = Number(days ?? db.settings.autoCompleteDays ?? 3);
           void (async () => {
             if (!(await toast(updateSettings(c, f, mod ?? db.settings.requireModeration, disc, min, small)))) return;
@@ -141,8 +141,8 @@ export function AdminView({ slug }: { slug: string }) {
             <div className="grid gap-4 sm:grid-cols-2">
               <Field id="cf" label="Client fee (%)"><input id="cf" type="number" step="0.01" min={0} max={100} value={cf ?? db.settings.clientFeeBps / 100} onChange={(e) => setCf(e.target.value)} className="input" /></Field>
               <Field id="cd" label="Discount for European card or transfer (%)"><input id="cd" type="number" step="0.01" min={0} max={100} value={cd ?? (db.settings.clientDiscountBps ?? 0) / 100} onChange={(e) => setCd(e.target.value)} className="input" /></Field>
-              <Field id="mf" label={`Minimum fee, European card or transfer (${BASE_CURRENCY})`}><input id="mf" type="number" step="0.01" min={0} max={1000} value={mf ?? (db.settings.clientMinFeeMinor ?? 0) / 100} onChange={(e) => setMf(e.target.value)} className="input" /></Field>
-              <Field id="fm" label={`Minimum fee, any other card (${BASE_CURRENCY})`}><input id="fm" type="number" step="0.01" min={0} max={1000} value={fm ?? (db.settings.clientFullMinFeeMinor ?? 0) / 100} onChange={(e) => setFm(e.target.value)} className="input" /></Field>
+              <Field id="mf" label={`Minimum client fee (${BASE_CURRENCY}, 0 = off)`}><input id="mf" type="number" step="0.01" min={0} max={1000} value={mf ?? (db.settings.clientMinFeeMinor ?? 0) / 100} onChange={(e) => setMf(e.target.value)} className="input" /></Field>
+              <Field id="fm" label={`Discount starts at a price of (${BASE_CURRENCY})`}><input id="fm" type="number" step="0.01" min={0} max={1000} value={fm ?? (db.settings.clientDiscountFromMinor ?? 0) / 100} onChange={(e) => setFm(e.target.value)} className="input" /></Field>
               <Field id="sb" label={`Small order: price under (${BASE_CURRENCY})`}><input id="sb" type="number" step="0.01" min={0} max={1000} value={sb ?? (db.settings.clientSmallBelowMinor ?? 0) / 100} onChange={(e) => setSb(e.target.value)} className="input" /></Field>
               <Field id="se" label={`Small order: added to the minimum (${BASE_CURRENCY})`}><input id="se" type="number" step="0.01" min={0} max={1000} value={se ?? (db.settings.clientSmallExtraMinor ?? 0) / 100} onChange={(e) => setSe(e.target.value)} className="input" /></Field>
               <Field id="ff" label="Freelancer fee (%)"><input id="ff" type="number" step="0.01" min={0} max={100} value={ff ?? db.settings.freelancerFeeBps / 100} onChange={(e) => setFf(e.target.value)} className="input" /></Field>

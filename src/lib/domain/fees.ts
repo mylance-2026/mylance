@@ -24,17 +24,17 @@ const larger = (a: bigint, b: bigint) => (a > b ? a : b);
 export interface ClientFeeSettings {
   clientFeeBps: number;
   clientDiscountBps?: number;
-  /** Least fee with a European card or bank transfer, plus an extra on orders under a price. */
+  /** The discount is for prices from this one; smaller orders always pay the standard fee. */
+  clientDiscountFromMinor?: number;
+  /** Least fee, plus an extra on orders under a price. */
   clientMinFeeMinor?: number; clientSmallBelowMinor?: number; clientSmallExtraMinor?: number;
-  /** Least standard fee (any other card). */
-  clientFullMinFeeMinor?: number;
 }
 /** The client's two possible fees on a price: the standard one, and the lower one for a European card or bank transfer. Same rules as the database. */
-export function clientFees(baseMinor: number, s: ClientFeeSettings): { full: number; low: number } {
+export function clientFees(baseMinor: number, s: ClientFeeSettings): { full: number; low: number; discountBps: number } {
   const base = BigInt(baseMinor);
   const min = BigInt((s.clientMinFeeMinor ?? 0) + (baseMinor < (s.clientSmallBelowMinor ?? 0) ? s.clientSmallExtraMinor ?? 0 : 0));
-  const low = larger(bpsOf(base, s.clientFeeBps - Math.min(s.clientDiscountBps ?? 0, s.clientFeeBps)), min);
-  return { low: Number(low), full: Number(larger(larger(bpsOf(base, s.clientFeeBps), low), BigInt(s.clientFullMinFeeMinor ?? 0))) };
+  const discountBps = baseMinor < (s.clientDiscountFromMinor ?? 0) ? 0 : Math.min(s.clientDiscountBps ?? 0, s.clientFeeBps);
+  return { full: Number(larger(bpsOf(base, s.clientFeeBps), min)), low: Number(larger(bpsOf(base, s.clientFeeBps - discountBps), min)), discountBps };
 }
 
 /** `minFee` is the least a client pays in fees, for small orders. 0 switches it off. */

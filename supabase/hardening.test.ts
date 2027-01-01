@@ -344,8 +344,10 @@ describe("client fee discount and minimum", () => {
     expect(await order(s)).toEqual({ f: 900, d: 0, fr: 500, a: false });
     await set({ client_fee_bps: 800, freelancer_fee_bps: 500, client_discount_bps: 300, client_min_fee_minor: 900, client_small_below_minor: 10001, client_small_extra_minor: 100 });
     expect(await order(s)).toEqual({ f: 1000, d: 0, fr: 500, a: false });
-    await set({ client_fee_bps: 800, freelancer_fee_bps: 500, client_discount_bps: 300, client_min_fee_minor: 900, client_full_min_fee_minor: 1100 });
-    expect(await order(s)).toEqual({ f: 1100, d: 200, fr: 500, a: false });
+    await set({ client_fee_bps: 800, freelancer_fee_bps: 500, client_discount_bps: 300, client_discount_from_minor: 10000 });
+    expect(await order(s)).toEqual({ f: 800, d: 300, fr: 500, a: false });
+    await set({ client_fee_bps: 800, freelancer_fee_bps: 500, client_discount_bps: 300, client_discount_from_minor: 10001 });
+    expect(await order(s)).toEqual({ f: 800, d: 0, fr: 500, a: false });
   });
   it("does not let a client give themselves the discount or change the settings", async () => {
     await as("feebuyer");
