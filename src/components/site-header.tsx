@@ -57,14 +57,14 @@ export function SiteHeader({ has }: { has: HasContent }) {
 
   return (
     <header className={`liquid-glass glass-bar sticky top-3 z-40 mx-3 mt-3 !rounded-[calc(2rem*var(--r))] md:mx-auto md:w-[calc(100%-3rem)] md:max-w-[1344px] lg:w-[calc(100%-6rem)]`}>
-      <div className="grid h-16 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 pl-7 pr-3 md:pl-8 md:pr-3">
+      <div className="grid h-16 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 pl-7 pr-3 max-[379px]:gap-2 max-[379px]:pl-4 md:pl-8 md:pr-3">
         <Logo mark={false} href={user && !closed ? "/home" : "/"} />
         {!closed && <nav aria-label="Primary" className={`hidden min-w-0 justify-center overflow-hidden transition-opacity duration-300 xl:flex ${ready ? "" : "opacity-0"}`}>
           <Suspense fallback={<DesktopLinks key={links[0].href} nav={links} path="" />}><WithPath>{(p) => <DesktopLinks key={links[0].href} nav={links} path={p} />}</WithPath></Suspense>
         </nav>}
         <div className="col-start-3 flex items-center justify-end gap-2.5">
         <LookButton />
-        {closed ? <InstagramLink>Instagram</InstagramLink> : <>
+        {closed ? <InstagramLink><span className="max-[339px]:sr-only">Instagram</span></InstagramLink> : <>
         <div className="hidden items-center gap-2.5 xl:flex">{account}</div>
         <button
           type="button"
